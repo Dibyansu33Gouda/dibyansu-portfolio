@@ -1,16 +1,42 @@
 {
-  "updatedAt": "2026-11-28T11:42:22.859Z",
+  "updatedAt": "2026-11-29T11:54:22.235Z",
   "roadmap": "Striver's A2Z DSA Sheet",
   "profiles": {
     "leetcode": "https://leetcode.com/u/dibyansu_44/",
     "takeUForward": "https://takeuforward.org/profile/dibyansu_44",
     "solutions": "https://github.com/Dibyansu33Gouda/DSA_practice_Dib"
   },
-  "solved": 16,
+  "solved": 22,
   "currentStreak": 1,
   "longestStreak": 2,
   "topics": [],
   "activity": [
+    {
+      "date": "2026-11-29",
+      "count": 5,
+      "problems": [
+        {
+          "name": "merge sort in different writing style",
+          "url": "https://github.com/Dibyansu33Gouda/DSA_practice_Dib/commit/e22df132589195df11ed5c3c921a6737afddada4"
+        },
+        {
+          "name": " mcm algo",
+          "url": "https://github.com/Dibyansu33Gouda/DSA_practice_Dib/commit/df94814db42591623a91d6859f168712efbf4592"
+        },
+        {
+          "name": "lcs with  backtracking method",
+          "url": "https://github.com/Dibyansu33Gouda/DSA_practice_Dib/commit/d231d543c48e426fb1ce6315011e87550d49445e"
+        },
+        {
+          "name": "LCS algo in c",
+          "url": "https://github.com/Dibyansu33Gouda/DSA_practice_Dib/commit/98774d926f2fb8d02dc7671feaaca8a5266155de"
+        },
+        {
+          "name": "Learned krushkals algorith,",
+          "url": "https://github.com/Dibyansu33Gouda/DSA_practice_Dib/commit/38e4087972b23262db0a32491da8429696ccbf92"
+        }
+      ]
+    },
     {
       "date": "2026-11-22",
       "count": 2,
@@ -164,40 +190,40 @@
   ],
   "recent": [
     {
+      "date": "2026-11-29",
+      "name": "merge sort in different writing style",
+      "topic": "DSA practice",
+      "url": "https://github.com/Dibyansu33Gouda/DSA_practice_Dib/commit/e22df132589195df11ed5c3c921a6737afddada4"
+    },
+    {
+      "date": "2026-11-29",
+      "name": " mcm algo",
+      "topic": "DSA practice",
+      "url": "https://github.com/Dibyansu33Gouda/DSA_practice_Dib/commit/df94814db42591623a91d6859f168712efbf4592"
+    },
+    {
+      "date": "2026-11-29",
+      "name": "lcs with  backtracking method",
+      "topic": "DSA practice",
+      "url": "https://github.com/Dibyansu33Gouda/DSA_practice_Dib/commit/d231d543c48e426fb1ce6315011e87550d49445e"
+    },
+    {
+      "date": "2026-11-29",
+      "name": "LCS algo in c",
+      "topic": "DSA practice",
+      "url": "https://github.com/Dibyansu33Gouda/DSA_practice_Dib/commit/98774d926f2fb8d02dc7671feaaca8a5266155de"
+    },
+    {
+      "date": "2026-11-29",
+      "name": "Learned krushkals algorith,",
+      "topic": "DSA practice",
+      "url": "https://github.com/Dibyansu33Gouda/DSA_practice_Dib/commit/38e4087972b23262db0a32491da8429696ccbf92"
+    },
+    {
       "date": "2026-11-22",
       "name": "Rabin krap string matching",
       "topic": "DSA practice",
       "url": "https://github.com/Dibyansu33Gouda/DSA_practice_Dib/commit/7992fae3400170a343a3bf00b637ccca2c2acbe8"
-    },
-    {
-      "date": "2026-11-22",
-      "name": "kmp string matching algo",
-      "topic": "DSA practice",
-      "url": "https://github.com/Dibyansu33Gouda/DSA_practice_Dib/commit/e1cb053730c5685b7f3fce3b6f2914c8d2225dfa"
-    },
-    {
-      "date": "2026-10-24",
-      "name": "huffman code progess",
-      "topic": "DSA practice",
-      "url": "https://github.com/Dibyansu33Gouda/DSA_practice_Dib/commit/f1cc0b51165ac2c21ce06694796f30f4feddb74d"
-    },
-    {
-      "date": "2026-10-23",
-      "name": "Add js_hindi folder inside repository",
-      "topic": "DSA practice",
-      "url": "https://github.com/Dibyansu33Gouda/DSA_practice_Dib/commit/f37a52db2dc6bbe4f7b2300a9d49c68013d6fd95"
-    },
-    {
-      "date": "2026-10-18",
-      "name": "next greater element using monotonic stack",
-      "topic": "DSA practice",
-      "url": "https://github.com/Dibyansu33Gouda/DSA_practice_Dib/commit/18baebcbf686b74831645178a8785c200f479841"
-    },
-    {
-      "date": "2026-10-14",
-      "name": "two sum problem",
-      "topic": "DSA practice",
-      "url": "https://github.com/Dibyansu33Gouda/DSA_practice_Dib/commit/51dce6596b33572575eacc12cb12d6367b2d4b0c"
     }
   ]
 }
