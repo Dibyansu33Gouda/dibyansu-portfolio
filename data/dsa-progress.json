@@ -1,20 +1,34 @@
 {
-  "updatedAt": "2026-11-29T11:54:22.235Z",
+  "updatedAt": "2026-11-30T13:36:27.204Z",
   "roadmap": "Striver's A2Z DSA Sheet",
   "profiles": {
     "leetcode": "https://leetcode.com/u/dibyansu_44/",
     "takeUForward": "https://takeuforward.org/profile/dibyansu_44",
     "solutions": "https://github.com/Dibyansu33Gouda/DSA_practice_Dib"
   },
-  "solved": 22,
-  "currentStreak": 1,
+  "solved": 27,
+  "currentStreak": 2,
   "longestStreak": 2,
   "topics": [],
   "activity": [
     {
-      "date": "2026-11-29",
-      "count": 5,
+      "date": "2026-11-30",
+      "count": 1,
       "problems": [
+        {
+          "name": "knapsack(both fractional and 01) , heapsort , prims algos",
+          "url": "https://github.com/Dibyansu33Gouda/DSA_practice_Dib/commit/bac92f869886ca18fff118f7a8fe0d6c9491e07f"
+        }
+      ]
+    },
+    {
+      "date": "2026-11-29",
+      "count": 6,
+      "problems": [
+        {
+          "name": "quick sort again",
+          "url": "https://github.com/Dibyansu33Gouda/DSA_practice_Dib/commit/d838bf6ca4d75b89c3fe5089a188df443165d4f0"
+        },
         {
           "name": "merge sort in different writing style",
           "url": "https://github.com/Dibyansu33Gouda/DSA_practice_Dib/commit/e22df132589195df11ed5c3c921a6737afddada4"
@@ -190,6 +204,18 @@
   ],
   "recent": [
     {
+      "date": "2026-11-30",
+      "name": "knapsack(both fractional and 01) , heapsort , prims algos",
+      "topic": "DSA practice",
+      "url": "https://github.com/Dibyansu33Gouda/DSA_practice_Dib/commit/bac92f869886ca18fff118f7a8fe0d6c9491e07f"
+    },
+    {
+      "date": "2026-11-29",
+      "name": "quick sort again",
+      "topic": "DSA practice",
+      "url": "https://github.com/Dibyansu33Gouda/DSA_practice_Dib/commit/d838bf6ca4d75b89c3fe5089a188df443165d4f0"
+    },
+    {
       "date": "2026-11-29",
       "name": "merge sort in different writing style",
       "topic": "DSA practice",
@@ -212,18 +238,6 @@
       "name": "LCS algo in c",
       "topic": "DSA practice",
       "url": "https://github.com/Dibyansu33Gouda/DSA_practice_Dib/commit/98774d926f2fb8d02dc7671feaaca8a5266155de"
-    },
-    {
-      "date": "2026-11-29",
-      "name": "Learned krushkals algorith,",
-      "topic": "DSA practice",
-      "url": "https://github.com/Dibyansu33Gouda/DSA_practice_Dib/commit/38e4087972b23262db0a32491da8429696ccbf92"
-    },
-    {
-      "date": "2026-11-22",
-      "name": "Rabin krap string matching",
-      "topic": "DSA practice",
-      "url": "https://github.com/Dibyansu33Gouda/DSA_practice_Dib/commit/7992fae3400170a343a3bf00b637ccca2c2acbe8"
     }
   ]
 }
