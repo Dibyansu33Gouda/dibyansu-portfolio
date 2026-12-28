@@ -1,0 +1,853 @@
+{
+  "profile": {
+    "name": "Dibyansu Gouda",
+    "role": "B.Tech CSE · Sem 3 · NIST University · Applied AI & Full-Stack Engineer",
+    "location": "Berhampur, Odisha, India",
+    "email": "babugoudaa44@gmail.com",
+    "github": "https://github.com/Dibyansu33Gouda",
+    "leetcode": "https://leetcode.com/u/dibyansu_44/",
+    "takeUForward": "https://takeuforward.org/profile/dibyansu_44",
+    "dsaRepo": "https://github.com/Dibyansu33Gouda/DSA_practice_Dib",
+    "availability": "Open to Applied AI, Backend Python/FastAPI, or Full-Stack Next.js/TypeScript internships — remote or India on-site."
+  },
+  "projects": [
+    {
+      "slug": "career-compass-ai",
+      "name": "CareerCompass AI",
+      "cat": "ai",
+      "status": "Live · Flagship",
+      "tag": "Next.js 15 + FastAPI + Groq Llama 3.3",
+      "summary": "Resume-to-roadmap generator built for the Google Vibe Coding Hackathon with strict Pydantic V2 schemas and 380ms P95 inference.",
+      "stack": [
+        "Next.js",
+        "FastAPI",
+        "Llama 3.3",
+        "Vercel + Render"
+      ],
+      "logs": [
+        "+ Switched inference to Groq Llama 3.3 70B",
+        "+ Strict Pydantic V2 schema validation",
+        "- Fixed CORS preflight & Unicode deploy bugs"
+      ],
+      "sourceUrl": "https://github.com/Dibyansu33Gouda/career-compass-ai",
+      "demoUrl": "https://career-compass-ai-belv-56zacrjzk-dibyansu-coding.vercel.app/",
+      "views": 142,
+      "featuredOrder": 1
+    },
+    {
+      "slug": "fifa-2026-player-analysis",
+      "name": "FIFA 2026 Player EDA",
+      "cat": "data",
+      "status": "Complete",
+      "tag": "Pandas + NumPy Per-90 Pipeline",
+      "summary": "Cleaned and analysed FIFA World Cup 2026 player performance data with groupby aggregation and warning-free per-90 normalization.",
+      "stack": [
+        "Python",
+        "Pandas",
+        "NumPy",
+        "EDA"
+      ],
+      "logs": [
+        "+ Vectorized per-90 normalization metric chains",
+        "- Eliminated SettingWithCopyWarning via .copy().assign()"
+      ],
+      "sourceUrl": "https://github.com/Dibyansu33Gouda/kaggle_practice_dataset",
+      "demoUrl": null,
+      "views": 89,
+      "featuredOrder": 2
+    },
+    {
+      "slug": "python-todo-cli",
+      "name": "Python Todo CLI",
+      "cat": "cli",
+      "status": "Complete",
+      "tag": "JSON Persistent CLI",
+      "summary": "Command-line task manager in Python supporting ID-based add, search, delete, and atomic JSON persistence with priority sorting.",
+      "stack": [
+        "Python",
+        "JSON",
+        "CLI"
+      ],
+      "logs": [
+        "+ Persistent JSON store with priority & deadline sorting"
+      ],
+      "sourceUrl": "https://github.com/Dibyansu33Gouda/python-todo-cli2",
+      "demoUrl": null,
+      "views": 64,
+      "featuredOrder": 3
+    },
+    {
+      "slug": "snake-game",
+      "name": "Python Snake Game",
+      "cat": "cli",
+      "status": "Archive",
+      "tag": "Tkinter Event Loop",
+      "summary": "Grid-based arcade Snake in Python & Tkinter with collision detection, food spawning, and live score tracking.",
+      "stack": [
+        "Python",
+        "Tkinter"
+      ],
+      "logs": [
+        "+ Frame-locked canvas loop & collision boundary validation"
+      ],
+      "sourceUrl": null,
+      "demoUrl": null,
+      "views": 41,
+      "featuredOrder": 4
+    },
+    {
+      "slug": "calculator",
+      "name": "Desktop Calculator",
+      "cat": "cli",
+      "status": "Archive",
+      "tag": "Tkinter Arithmetic Grid",
+      "summary": "Responsive desktop calculator with keyboard bindings, expression parser, and zero-division safety guards.",
+      "stack": [
+        "Python",
+        "Tkinter"
+      ],
+      "logs": [
+        "+ Clean button grid & zero-division safety guards"
+      ],
+      "sourceUrl": null,
+      "demoUrl": null,
+      "views": 33,
+      "featuredOrder": 5
+    }
+  ],
+  "certifications": [
+    {
+      "slug": "cisco-python-essentials-1",
+      "name": "Cisco Python Essentials 1",
+      "cat": "python",
+      "issuer": "Cisco",
+      "description": "Syntax, control flow, functions & data structures.",
+      "thumbPath": "assets/certs/thumbs/cisco-python-essentials-1.png",
+      "assetPath": "assets/certs/cisco-python-essentials-1.pdf",
+      "sortOrder": 1
+    },
+    {
+      "slug": "cisco-python-essentials-2",
+      "name": "Cisco Python Essentials 2",
+      "cat": "python",
+      "issuer": "Cisco",
+      "description": "File handling, OOP, modules & exceptions in Python.",
+      "thumbPath": "assets/certs/thumbs/cisco-python-essentials-2.png",
+      "assetPath": "assets/certs/cisco-python-essentials-2.pdf",
+      "sortOrder": 2
+    },
+    {
+      "slug": "microsoft-genai-and-agents",
+      "name": "Microsoft GenAI & Agents",
+      "cat": "ai",
+      "issuer": "Microsoft",
+      "description": "Generative AI foundations and agentic architectures.",
+      "thumbPath": "assets/certs/thumbs/microsoft-genai-and-agents.png",
+      "assetPath": "assets/certs/microsoft-genai-and-agents.pdf",
+      "sortOrder": 3
+    },
+    {
+      "slug": "ibm-ai-fundamentals",
+      "name": "IBM AI Fundamentals",
+      "cat": "ai",
+      "issuer": "IBM",
+      "description": "Language, vision & responsible AI principles.",
+      "thumbPath": "assets/certs/thumbs/ibm-ai-fundamentals.png",
+      "assetPath": "assets/certs/ibm-ai-fundamentals.pdf",
+      "sortOrder": 4
+    },
+    {
+      "slug": "kaggle-pandas",
+      "name": "Kaggle Pandas",
+      "cat": "python",
+      "issuer": "Kaggle",
+      "description": "Indexing, grouping & dataset cleaning workflows.",
+      "thumbPath": "assets/certs/thumbs/kaggle-pandas.png",
+      "assetPath": "assets/certs/kaggle-pandas.png",
+      "sortOrder": 5
+    },
+    {
+      "slug": "hp-life-ai-for-beginners",
+      "name": "HP LIFE AI for Beginners",
+      "cat": "ai",
+      "issuer": "HP LIFE",
+      "description": "Core AI concepts and applied use cases.",
+      "thumbPath": "assets/certs/thumbs/hp-life-ai-for-beginners.png",
+      "assetPath": "assets/certs/hp-life-ai-for-beginners.pdf",
+      "sortOrder": 6
+    },
+    {
+      "slug": "vibe2ship-hackathon",
+      "name": "VIBE2SHIP Hackathon",
+      "cat": "hackathon",
+      "issuer": "Google × CN",
+      "description": "Google × Coding Ninjas hackathon.",
+      "thumbPath": "assets/certs/thumbs/vibe2ship-hackathon.png",
+      "assetPath": "assets/certs/vibe2ship-hackathon.pdf",
+      "sortOrder": 7
+    }
+  ],
+  "skills": [
+    {
+      "slug": "python-3-12",
+      "name": "Python 3.12",
+      "category": "ai",
+      "groupLabel": "Languages",
+      "levelPct": 94,
+      "cadenceTag": "Daily",
+      "description": "Async backends, Pydantic V2 schemas, data normalization & CLI systems.",
+      "sortOrder": 1
+    },
+    {
+      "slug": "typescript-js",
+      "name": "TypeScript / JS",
+      "category": "frontend",
+      "groupLabel": "Languages",
+      "levelPct": 88,
+      "cadenceTag": null,
+      "description": "Strict App Router interfaces, Drizzle ORM types & Web API BFF handlers.",
+      "sortOrder": 2
+    },
+    {
+      "slug": "sql-postgres",
+      "name": "SQL (Postgres)",
+      "category": "data",
+      "groupLabel": "Languages",
+      "levelPct": 84,
+      "cadenceTag": null,
+      "description": "Relational modeling, pgvector similarity search, FTS GIN & role isolation.",
+      "sortOrder": 3
+    },
+    {
+      "slug": "c-core-systems",
+      "name": "C (Core Systems)",
+      "category": "data",
+      "groupLabel": "Languages",
+      "levelPct": 80,
+      "cadenceTag": null,
+      "description": "Memory layout, pointers, algorithmic fundamentals & university coursework.",
+      "sortOrder": 4
+    },
+    {
+      "slug": "fastapi-pydantic",
+      "name": "FastAPI / Pydantic",
+      "category": "ai",
+      "groupLabel": "Frameworks & Infra",
+      "levelPct": 92,
+      "cadenceTag": null,
+      "description": "Sub-400ms REST APIs, strict V2 contract parsing & Render cloud deployments.",
+      "sortOrder": 5
+    },
+    {
+      "slug": "nextjs-react",
+      "name": "Next.js 15 / React",
+      "category": "frontend",
+      "groupLabel": "Frameworks & Infra",
+      "levelPct": 90,
+      "cadenceTag": null,
+      "description": "Server Components, Edge BFF APIs, streaming UI & Vercel deployments.",
+      "sortOrder": 6
+    },
+    {
+      "slug": "redis-neon-pg",
+      "name": "Redis + Neon PG",
+      "category": "data",
+      "groupLabel": "Frameworks & Infra",
+      "levelPct": 86,
+      "cadenceTag": "Live",
+      "description": "Sliding-window rate limiting, read-through caching & serverless Postgres.",
+      "sortOrder": 7
+    },
+    {
+      "slug": "canvas-3d-webgl",
+      "name": "Canvas 3D / WebGL",
+      "category": "frontend",
+      "groupLabel": "Frameworks & Infra",
+      "levelPct": 82,
+      "cadenceTag": null,
+      "description": "Interactive dotted globes, multi-mode 3D geometry & high-FPS animations.",
+      "sortOrder": 8
+    },
+    {
+      "slug": "groq-llama-rag",
+      "name": "Groq Llama 3.3 RAG",
+      "category": "ai",
+      "groupLabel": "Data & AI Pipelines",
+      "levelPct": 91,
+      "cadenceTag": null,
+      "description": "Hybrid pgvector + FTS grounding, failover routing & structured JSON outputs.",
+      "sortOrder": 9
+    },
+    {
+      "slug": "pandas-numpy",
+      "name": "Pandas & NumPy",
+      "category": "data",
+      "groupLabel": "Data & AI Pipelines",
+      "levelPct": 89,
+      "cadenceTag": "Daily",
+      "description": "Vectorized analytics, warning-free groupby chains & reproducible EDA.",
+      "sortOrder": 10
+    },
+    {
+      "slug": "schema-validation",
+      "name": "Schema Validation",
+      "category": "ai",
+      "groupLabel": "Data & AI Pipelines",
+      "levelPct": 90,
+      "cadenceTag": null,
+      "description": "Pydantic V2 extra=forbid & Zod API boundary sanitization.",
+      "sortOrder": 11
+    },
+    {
+      "slug": "per-90-eda-chains",
+      "name": "Per-90 EDA Chains",
+      "category": "data",
+      "groupLabel": "Data & AI Pipelines",
+      "levelPct": 87,
+      "cadenceTag": null,
+      "description": "Sports player telemetry normalization pipelines tested on FIFA 2026 datasets.",
+      "sortOrder": 12
+    }
+  ],
+  "notes": [
+    {
+      "slug": "careercompass-groq-llama-3-3",
+      "tag": "AI Inference · Post-Mortem",
+      "readTime": "4 min read",
+      "title": "Switching CareerCompass AI to Groq Llama 3.3",
+      "teaser": "Cutting roadmap latency with strict Pydantic V2 structured JSON outputs.",
+      "body": "During the Google Vibe Coding Hackathon, initial roadmap generation experienced cold latency spikes too slow for an interactive Next.js frontend. Moving the FastAPI inference route to Groq Llama 3.3 70B with strict Pydantic V2 validation stabilized structured JSON parsing reliably.",
+      "code": "roadmap = RoadmapSchema.model_validate_json(\n  groq_client.chat.completions.create(\n    model=\"llama-3.3-70b-versatile\",\n    response_format={\"type\": \"json_object\"}\n  ).choices[0].message.content\n)",
+      "codeLang": "python",
+      "sortOrder": 1
+    },
+    {
+      "slug": "fastapi-cors-pydantic-v2-render",
+      "tag": "Backend · Deployment",
+      "readTime": "3 min read",
+      "title": "Fixing FastAPI CORS & Pydantic V2 Pins on Render",
+      "teaser": "Resolving Vercel-to-Render preflight mismatches and encoding errors.",
+      "body": "Deploying Next.js on Vercel and FastAPI on Render surfaced CORS preflight rejections when wildcards clashed with credential headers, alongside Windows-vs-Linux encoding hiccups. Explicit origin allowlists and model_dump() cleared the deploy errors.",
+      "code": "app.add_middleware(\n  CORSMiddleware,\n  allow_origins=[\"https://career-compass-ai.vercel.app\"],\n  allow_credentials=True,\n  allow_methods=[\"GET\", \"POST\"],\n)",
+      "codeLang": "python",
+      "sortOrder": 2
+    },
+    {
+      "slug": "pandas-per-90-chained-assignment",
+      "tag": "Data Pipeline · Pandas",
+      "readTime": "5 min read",
+      "title": "Pandas Per-90 Chained-Assignment Refactor",
+      "teaser": "Eliminating SettingWithCopyWarning in FIFA 2026 player normalization.",
+      "body": "Filtering by minutes played before dividing player output metrics raised SettingWithCopyWarning. Refactoring the workflow into explicit .copy() + .assign() chains made normalization reproducible and warning-free.",
+      "code": "df_clean = (\n  df.loc[df[\"minutes_played\"] >= 450]\n    .copy()\n    .assign(goals_per_90=lambda d: (d[\"goals\"] / d[\"minutes_played\"]) * 90)\n)",
+      "codeLang": "python",
+      "sortOrder": 3
+    }
+  ],
+  "dsa": {
+    "sourceRepo": "Dibyansu33Gouda/DSA_practice_Dib",
+    "roadmap": "Striver's A2Z DSA Sheet",
+    "solved": 8,
+    "currentStreak": 1,
+    "longestStreak": 2,
+    "totalCommits": 9,
+    "profiles": {
+      "leetcode": "https://leetcode.com/u/dibyansu_44/",
+      "takeUForward": "https://takeuforward.org/profile/dibyansu_44",
+      "solutions": "https://github.com/Dibyansu33Gouda/DSA_practice_Dib"
+    },
+    "topics": [
+      "Arrays",
+      "Binary Search",
+      "Linked List",
+      "Recursion",
+      "Heaps"
+    ]
+  },
+  "dsaCommits": [
+    {
+      "sha": "c8ec92b8134f5f72eaccede1cea507af7896ff1d",
+      "commitDate": "2026-08-14",
+      "name": "Implement next greater element function",
+      "topic": "Arrays",
+      "complexity": "O(n)",
+      "url": "https://github.com/Dibyansu33Gouda/DSA_practice_Dib/commit/c8ec92b8134f5f72eaccede1cea507af7896ff1d"
+    },
+    {
+      "sha": "0ead86699b68f0d01de1e8219ed38098b9e89faf",
+      "commitDate": "2026-08-14",
+      "name": "Implement binary search algorithm",
+      "topic": "Binary Search",
+      "complexity": "O(log n)",
+      "url": "https://github.com/Dibyansu33Gouda/DSA_practice_Dib/commit/0ead86699b68f0d01de1e8219ed38098b9e89faf"
+    },
+    {
+      "sha": "b9dbbff522cc3a5496d3ad6dbdf2a5f647d2a4da",
+      "commitDate": "2026-08-04",
+      "name": "Counting sort algorithm using python",
+      "topic": "Arrays",
+      "complexity": "O(n + k)",
+      "url": "https://github.com/Dibyansu33Gouda/DSA_practice_Dib/commit/b9dbbff522cc3a5496d3ad6dbdf2a5f647d2a4da"
+    },
+    {
+      "sha": "b6674f75822c8048fe5cae6be03635ef63125a84",
+      "commitDate": "2026-08-03",
+      "name": "Heapify up implementation",
+      "topic": "Heaps",
+      "complexity": "O(log n)",
+      "url": "https://github.com/Dibyansu33Gouda/DSA_practice_Dib/commit/b6674f75822c8048fe5cae6be03635ef63125a84"
+    },
+    {
+      "sha": "3c792157bee09d4381ecc80643258172900b755e",
+      "commitDate": "2026-07-28",
+      "name": "Add two numbers represented by linked lists",
+      "topic": "Linked List",
+      "complexity": "O(max(m, n))",
+      "url": "https://github.com/Dibyansu33Gouda/DSA_practice_Dib/commit/3c792157bee09d4381ecc80643258172900b755e"
+    },
+    {
+      "sha": "c64d1e0923410655c4d15ee797e89829473ed172",
+      "commitDate": "2026-07-28",
+      "name": "Recursive implementation of atoi function",
+      "topic": "Recursion",
+      "complexity": "O(n)",
+      "url": "https://github.com/Dibyansu33Gouda/DSA_practice_Dib/commit/c64d1e0923410655c4d15ee797e89829473ed172"
+    },
+    {
+      "sha": "106c1590502ba6b40dc3d7527f63d2f2063735b0",
+      "commitDate": "2026-07-15",
+      "name": "Delete all occurrences of key in DLL",
+      "topic": "Linked List",
+      "complexity": "O(n)",
+      "url": "https://github.com/Dibyansu33Gouda/DSA_practice_Dib/commit/106c1590502ba6b40dc3d7527f63d2f2063735b0"
+    },
+    {
+      "sha": "6cae1631ba3ed6d544c9236ef7a0f8bcb293646f",
+      "commitDate": "2026-07-15",
+      "name": "Doubly linked list deletion helper",
+      "topic": "Linked List",
+      "complexity": "O(n)",
+      "url": "https://github.com/Dibyansu33Gouda/DSA_practice_Dib/commit/6cae1631ba3ed6d544c9236ef7a0f8bcb293646f"
+    },
+    {
+      "sha": "5863fc85b868cd475c8fee32b157efaf9944e799",
+      "commitDate": "2026-07-13",
+      "name": "Initial DSA repository setup",
+      "topic": "Arrays",
+      "complexity": "O(1)",
+      "url": "https://github.com/Dibyansu33Gouda/DSA_practice_Dib/commit/5863fc85b868cd475c8fee32b157efaf9944e799"
+    }
+  ],
+  "milestones": [
+    {
+      "slug": "btech-cse-nist",
+      "tag": "2025 – 2029 · Education",
+      "title": "B.Tech CSE · NIST University",
+      "description": "Berhampur, Odisha · 3rd Semester · Building core CS foundations in Python data pipelines, database schemas, and applied AI engineering.",
+      "footerLabel": "Coursework: DSA, OOP, DBMS & Linear Algebra",
+      "tone": "muted",
+      "sortOrder": 1
+    },
+    {
+      "slug": "vibe2ship-hackathon",
+      "tag": "2026 · Hackathon Ship",
+      "title": "Google × Coding Ninjas VIBE2SHIP",
+      "description": "Architected and deployed CareerCompass AI end-to-end with Next.js 15, FastAPI Pydantic V2 contracts, and Groq Llama 3.3.",
+      "footerLabel": "Shipped Live on Vercel + Render",
+      "tone": "green",
+      "sortOrder": 2
+    },
+    {
+      "slug": "striver-a2z-pandas",
+      "tag": "2026 · Open Source & DSA",
+      "title": "Striver A2Z & Pandas Pipelines",
+      "description": "Logging daily Python DSA implementations (Binary Search, Linked Lists, Heaps) alongside reproducible FIFA 2026 Per-90 EDA notebooks.",
+      "footerLabel": "Synced directly from GitHub",
+      "tone": "accent",
+      "sortOrder": 3
+    }
+  ],
+  "chunks": [
+    {
+      "chunkKey": "profile:dibyansu-gouda",
+      "sourceType": "profile",
+      "sourceSlug": "owner",
+      "title": "Dibyansu Gouda — Profile & Availability",
+      "content": "Dibyansu Gouda (B.Tech CSE · Sem 3 · NIST University · Applied AI & Full-Stack Engineer) in Berhampur, Odisha, India. Open to Applied AI, Backend Python/FastAPI, or Full-Stack Next.js/TypeScript internships — remote or India on-site. Contact: babugoudaa44@gmail.com. GitHub: https://github.com/Dibyansu33Gouda.",
+      "metadata": {
+        "route": "home",
+        "email": "babugoudaa44@gmail.com"
+      }
+    },
+    {
+      "chunkKey": "project:career-compass-ai",
+      "sourceType": "project",
+      "sourceSlug": "career-compass-ai",
+      "title": "Project: CareerCompass AI (Live · Flagship)",
+      "content": "CareerCompass AI — Next.js 15 + FastAPI + Groq Llama 3.3. Resume-to-roadmap generator built for the Google Vibe Coding Hackathon with strict Pydantic V2 schemas and 380ms P95 inference. Tech stack: Next.js, FastAPI, Llama 3.3, Vercel + Render. Changelog: + Switched inference to Groq Llama 3.3 70B | + Strict Pydantic V2 schema validation | - Fixed CORS preflight & Unicode deploy bugs.",
+      "metadata": {
+        "route": "projects",
+        "slug": "career-compass-ai",
+        "sourceUrl": "https://github.com/Dibyansu33Gouda/career-compass-ai",
+        "demoUrl": "https://career-compass-ai-belv-56zacrjzk-dibyansu-coding.vercel.app/"
+      }
+    },
+    {
+      "chunkKey": "project:fifa-2026-player-analysis",
+      "sourceType": "project",
+      "sourceSlug": "fifa-2026-player-analysis",
+      "title": "Project: FIFA 2026 Player EDA (Complete)",
+      "content": "FIFA 2026 Player EDA — Pandas + NumPy Per-90 Pipeline. Cleaned and analysed FIFA World Cup 2026 player performance data with groupby aggregation and warning-free per-90 normalization. Tech stack: Python, Pandas, NumPy, EDA. Changelog: + Vectorized per-90 normalization metric chains | - Eliminated SettingWithCopyWarning via .copy().assign().",
+      "metadata": {
+        "route": "projects",
+        "slug": "fifa-2026-player-analysis",
+        "sourceUrl": "https://github.com/Dibyansu33Gouda/kaggle_practice_dataset",
+        "demoUrl": null
+      }
+    },
+    {
+      "chunkKey": "project:python-todo-cli",
+      "sourceType": "project",
+      "sourceSlug": "python-todo-cli",
+      "title": "Project: Python Todo CLI (Complete)",
+      "content": "Python Todo CLI — JSON Persistent CLI. Command-line task manager in Python supporting ID-based add, search, delete, and atomic JSON persistence with priority sorting. Tech stack: Python, JSON, CLI. Changelog: + Persistent JSON store with priority & deadline sorting.",
+      "metadata": {
+        "route": "projects",
+        "slug": "python-todo-cli",
+        "sourceUrl": "https://github.com/Dibyansu33Gouda/python-todo-cli2",
+        "demoUrl": null
+      }
+    },
+    {
+      "chunkKey": "project:snake-game",
+      "sourceType": "project",
+      "sourceSlug": "snake-game",
+      "title": "Project: Python Snake Game (Archive)",
+      "content": "Python Snake Game — Tkinter Event Loop. Grid-based arcade Snake in Python & Tkinter with collision detection, food spawning, and live score tracking. Tech stack: Python, Tkinter. Changelog: + Frame-locked canvas loop & collision boundary validation.",
+      "metadata": {
+        "route": "projects",
+        "slug": "snake-game",
+        "sourceUrl": null,
+        "demoUrl": null
+      }
+    },
+    {
+      "chunkKey": "project:calculator",
+      "sourceType": "project",
+      "sourceSlug": "calculator",
+      "title": "Project: Desktop Calculator (Archive)",
+      "content": "Desktop Calculator — Tkinter Arithmetic Grid. Responsive desktop calculator with keyboard bindings, expression parser, and zero-division safety guards. Tech stack: Python, Tkinter. Changelog: + Clean button grid & zero-division safety guards.",
+      "metadata": {
+        "route": "projects",
+        "slug": "calculator",
+        "sourceUrl": null,
+        "demoUrl": null
+      }
+    },
+    {
+      "chunkKey": "cert:cisco-python-essentials-1",
+      "sourceType": "certification",
+      "sourceSlug": "cisco-python-essentials-1",
+      "title": "Certification: Cisco Python Essentials 1 (Cisco)",
+      "content": "Cisco Python Essentials 1 issued by Cisco (python). Syntax, control flow, functions & data structures.",
+      "metadata": {
+        "route": "certifications",
+        "slug": "cisco-python-essentials-1",
+        "assetPath": "assets/certs/cisco-python-essentials-1.pdf"
+      }
+    },
+    {
+      "chunkKey": "cert:cisco-python-essentials-2",
+      "sourceType": "certification",
+      "sourceSlug": "cisco-python-essentials-2",
+      "title": "Certification: Cisco Python Essentials 2 (Cisco)",
+      "content": "Cisco Python Essentials 2 issued by Cisco (python). File handling, OOP, modules & exceptions in Python.",
+      "metadata": {
+        "route": "certifications",
+        "slug": "cisco-python-essentials-2",
+        "assetPath": "assets/certs/cisco-python-essentials-2.pdf"
+      }
+    },
+    {
+      "chunkKey": "cert:microsoft-genai-and-agents",
+      "sourceType": "certification",
+      "sourceSlug": "microsoft-genai-and-agents",
+      "title": "Certification: Microsoft GenAI & Agents (Microsoft)",
+      "content": "Microsoft GenAI & Agents issued by Microsoft (ai). Generative AI foundations and agentic architectures.",
+      "metadata": {
+        "route": "certifications",
+        "slug": "microsoft-genai-and-agents",
+        "assetPath": "assets/certs/microsoft-genai-and-agents.pdf"
+      }
+    },
+    {
+      "chunkKey": "cert:ibm-ai-fundamentals",
+      "sourceType": "certification",
+      "sourceSlug": "ibm-ai-fundamentals",
+      "title": "Certification: IBM AI Fundamentals (IBM)",
+      "content": "IBM AI Fundamentals issued by IBM (ai). Language, vision & responsible AI principles.",
+      "metadata": {
+        "route": "certifications",
+        "slug": "ibm-ai-fundamentals",
+        "assetPath": "assets/certs/ibm-ai-fundamentals.pdf"
+      }
+    },
+    {
+      "chunkKey": "cert:kaggle-pandas",
+      "sourceType": "certification",
+      "sourceSlug": "kaggle-pandas",
+      "title": "Certification: Kaggle Pandas (Kaggle)",
+      "content": "Kaggle Pandas issued by Kaggle (python). Indexing, grouping & dataset cleaning workflows.",
+      "metadata": {
+        "route": "certifications",
+        "slug": "kaggle-pandas",
+        "assetPath": "assets/certs/kaggle-pandas.png"
+      }
+    },
+    {
+      "chunkKey": "cert:hp-life-ai-for-beginners",
+      "sourceType": "certification",
+      "sourceSlug": "hp-life-ai-for-beginners",
+      "title": "Certification: HP LIFE AI for Beginners (HP LIFE)",
+      "content": "HP LIFE AI for Beginners issued by HP LIFE (ai). Core AI concepts and applied use cases.",
+      "metadata": {
+        "route": "certifications",
+        "slug": "hp-life-ai-for-beginners",
+        "assetPath": "assets/certs/hp-life-ai-for-beginners.pdf"
+      }
+    },
+    {
+      "chunkKey": "cert:vibe2ship-hackathon",
+      "sourceType": "certification",
+      "sourceSlug": "vibe2ship-hackathon",
+      "title": "Certification: VIBE2SHIP Hackathon (Google × CN)",
+      "content": "VIBE2SHIP Hackathon issued by Google × CN (hackathon). Google × Coding Ninjas hackathon.",
+      "metadata": {
+        "route": "certifications",
+        "slug": "vibe2ship-hackathon",
+        "assetPath": "assets/certs/vibe2ship-hackathon.pdf"
+      }
+    },
+    {
+      "chunkKey": "skill:python-3-12",
+      "sourceType": "skill",
+      "sourceSlug": "python-3-12",
+      "title": "Skill: Python 3.12 (Languages)",
+      "content": "Python 3.12 — 94% proficiency (Daily). Async backends, Pydantic V2 schemas, data normalization & CLI systems.",
+      "metadata": {
+        "route": "skills",
+        "category": "ai",
+        "levelPct": 94
+      }
+    },
+    {
+      "chunkKey": "skill:typescript-js",
+      "sourceType": "skill",
+      "sourceSlug": "typescript-js",
+      "title": "Skill: TypeScript / JS (Languages)",
+      "content": "TypeScript / JS — 88% proficiency. Strict App Router interfaces, Drizzle ORM types & Web API BFF handlers.",
+      "metadata": {
+        "route": "skills",
+        "category": "frontend",
+        "levelPct": 88
+      }
+    },
+    {
+      "chunkKey": "skill:sql-postgres",
+      "sourceType": "skill",
+      "sourceSlug": "sql-postgres",
+      "title": "Skill: SQL (Postgres) (Languages)",
+      "content": "SQL (Postgres) — 84% proficiency. Relational modeling, pgvector similarity search, FTS GIN & role isolation.",
+      "metadata": {
+        "route": "skills",
+        "category": "data",
+        "levelPct": 84
+      }
+    },
+    {
+      "chunkKey": "skill:c-core-systems",
+      "sourceType": "skill",
+      "sourceSlug": "c-core-systems",
+      "title": "Skill: C (Core Systems) (Languages)",
+      "content": "C (Core Systems) — 80% proficiency. Memory layout, pointers, algorithmic fundamentals & university coursework.",
+      "metadata": {
+        "route": "skills",
+        "category": "data",
+        "levelPct": 80
+      }
+    },
+    {
+      "chunkKey": "skill:fastapi-pydantic",
+      "sourceType": "skill",
+      "sourceSlug": "fastapi-pydantic",
+      "title": "Skill: FastAPI / Pydantic (Frameworks & Infra)",
+      "content": "FastAPI / Pydantic — 92% proficiency. Sub-400ms REST APIs, strict V2 contract parsing & Render cloud deployments.",
+      "metadata": {
+        "route": "skills",
+        "category": "ai",
+        "levelPct": 92
+      }
+    },
+    {
+      "chunkKey": "skill:nextjs-react",
+      "sourceType": "skill",
+      "sourceSlug": "nextjs-react",
+      "title": "Skill: Next.js 15 / React (Frameworks & Infra)",
+      "content": "Next.js 15 / React — 90% proficiency. Server Components, Edge BFF APIs, streaming UI & Vercel deployments.",
+      "metadata": {
+        "route": "skills",
+        "category": "frontend",
+        "levelPct": 90
+      }
+    },
+    {
+      "chunkKey": "skill:redis-neon-pg",
+      "sourceType": "skill",
+      "sourceSlug": "redis-neon-pg",
+      "title": "Skill: Redis + Neon PG (Frameworks & Infra)",
+      "content": "Redis + Neon PG — 86% proficiency (Live). Sliding-window rate limiting, read-through caching & serverless Postgres.",
+      "metadata": {
+        "route": "skills",
+        "category": "data",
+        "levelPct": 86
+      }
+    },
+    {
+      "chunkKey": "skill:canvas-3d-webgl",
+      "sourceType": "skill",
+      "sourceSlug": "canvas-3d-webgl",
+      "title": "Skill: Canvas 3D / WebGL (Frameworks & Infra)",
+      "content": "Canvas 3D / WebGL — 82% proficiency. Interactive dotted globes, multi-mode 3D geometry & high-FPS animations.",
+      "metadata": {
+        "route": "skills",
+        "category": "frontend",
+        "levelPct": 82
+      }
+    },
+    {
+      "chunkKey": "skill:groq-llama-rag",
+      "sourceType": "skill",
+      "sourceSlug": "groq-llama-rag",
+      "title": "Skill: Groq Llama 3.3 RAG (Data & AI Pipelines)",
+      "content": "Groq Llama 3.3 RAG — 91% proficiency. Hybrid pgvector + FTS grounding, failover routing & structured JSON outputs.",
+      "metadata": {
+        "route": "skills",
+        "category": "ai",
+        "levelPct": 91
+      }
+    },
+    {
+      "chunkKey": "skill:pandas-numpy",
+      "sourceType": "skill",
+      "sourceSlug": "pandas-numpy",
+      "title": "Skill: Pandas & NumPy (Data & AI Pipelines)",
+      "content": "Pandas & NumPy — 89% proficiency (Daily). Vectorized analytics, warning-free groupby chains & reproducible EDA.",
+      "metadata": {
+        "route": "skills",
+        "category": "data",
+        "levelPct": 89
+      }
+    },
+    {
+      "chunkKey": "skill:schema-validation",
+      "sourceType": "skill",
+      "sourceSlug": "schema-validation",
+      "title": "Skill: Schema Validation (Data & AI Pipelines)",
+      "content": "Schema Validation — 90% proficiency. Pydantic V2 extra=forbid & Zod API boundary sanitization.",
+      "metadata": {
+        "route": "skills",
+        "category": "ai",
+        "levelPct": 90
+      }
+    },
+    {
+      "chunkKey": "skill:per-90-eda-chains",
+      "sourceType": "skill",
+      "sourceSlug": "per-90-eda-chains",
+      "title": "Skill: Per-90 EDA Chains (Data & AI Pipelines)",
+      "content": "Per-90 EDA Chains — 87% proficiency. Sports player telemetry normalization pipelines tested on FIFA 2026 datasets.",
+      "metadata": {
+        "route": "skills",
+        "category": "data",
+        "levelPct": 87
+      }
+    },
+    {
+      "chunkKey": "note:careercompass-groq-llama-3-3",
+      "sourceType": "note",
+      "sourceSlug": "careercompass-groq-llama-3-3",
+      "title": "Field Note: Switching CareerCompass AI to Groq Llama 3.3",
+      "content": "AI Inference · Post-Mortem (4 min read): Cutting roadmap latency with strict Pydantic V2 structured JSON outputs. During the Google Vibe Coding Hackathon, initial roadmap generation experienced cold latency spikes too slow for an interactive Next.js frontend. Moving the FastAPI inference route to Groq Llama 3.3 70B with strict Pydantic V2 validation stabilized structured JSON parsing reliably.",
+      "metadata": {
+        "route": "notes",
+        "slug": "careercompass-groq-llama-3-3"
+      }
+    },
+    {
+      "chunkKey": "note:fastapi-cors-pydantic-v2-render",
+      "sourceType": "note",
+      "sourceSlug": "fastapi-cors-pydantic-v2-render",
+      "title": "Field Note: Fixing FastAPI CORS & Pydantic V2 Pins on Render",
+      "content": "Backend · Deployment (3 min read): Resolving Vercel-to-Render preflight mismatches and encoding errors. Deploying Next.js on Vercel and FastAPI on Render surfaced CORS preflight rejections when wildcards clashed with credential headers, alongside Windows-vs-Linux encoding hiccups. Explicit origin allowlists and model_dump() cleared the deploy errors.",
+      "metadata": {
+        "route": "notes",
+        "slug": "fastapi-cors-pydantic-v2-render"
+      }
+    },
+    {
+      "chunkKey": "note:pandas-per-90-chained-assignment",
+      "sourceType": "note",
+      "sourceSlug": "pandas-per-90-chained-assignment",
+      "title": "Field Note: Pandas Per-90 Chained-Assignment Refactor",
+      "content": "Data Pipeline · Pandas (5 min read): Eliminating SettingWithCopyWarning in FIFA 2026 player normalization. Filtering by minutes played before dividing player output metrics raised SettingWithCopyWarning. Refactoring the workflow into explicit .copy() + .assign() chains made normalization reproducible and warning-free.",
+      "metadata": {
+        "route": "notes",
+        "slug": "pandas-per-90-chained-assignment"
+      }
+    },
+    {
+      "chunkKey": "dsa:summary",
+      "sourceType": "dsa",
+      "sourceSlug": "dsa-tracker",
+      "title": "DSA Progress — Striver's A2Z DSA Sheet",
+      "content": "Solved 8 core problems across Arrays, Binary Search, Linked List, Recursion, Heaps with 9 verified GitHub commits, current streak 1d, longest streak 2d. Recent commits: Implement next greater element function (Arrays, O(n)); Implement binary search algorithm (Binary Search, O(log n)); Counting sort algorithm using python (Arrays, O(n + k)); Heapify up implementation (Heaps, O(log n)); Add two numbers represented by linked lists (Linked List, O(max(m, n))); Recursive implementation of atoi function (Recursion, O(n)); Delete all occurrences of key in DLL (Linked List, O(n)); Doubly linked list deletion helper (Linked List, O(n)); Initial DSA repository setup (Arrays, O(1)).",
+      "metadata": {
+        "route": "dsa",
+        "repo": "Dibyansu33Gouda/DSA_practice_Dib"
+      }
+    },
+    {
+      "chunkKey": "milestone:btech-cse-nist",
+      "sourceType": "milestone",
+      "sourceSlug": "btech-cse-nist",
+      "title": "Milestone: B.Tech CSE · NIST University",
+      "content": "2025 – 2029 · Education — B.Tech CSE · NIST University: Berhampur, Odisha · 3rd Semester · Building core CS foundations in Python data pipelines, database schemas, and applied AI engineering. (Coursework: DSA, OOP, DBMS & Linear Algebra)",
+      "metadata": {
+        "route": "home",
+        "slug": "btech-cse-nist"
+      }
+    },
+    {
+      "chunkKey": "milestone:vibe2ship-hackathon",
+      "sourceType": "milestone",
+      "sourceSlug": "vibe2ship-hackathon",
+      "title": "Milestone: Google × Coding Ninjas VIBE2SHIP",
+      "content": "2026 · Hackathon Ship — Google × Coding Ninjas VIBE2SHIP: Architected and deployed CareerCompass AI end-to-end with Next.js 15, FastAPI Pydantic V2 contracts, and Groq Llama 3.3. (Shipped Live on Vercel + Render)",
+      "metadata": {
+        "route": "home",
+        "slug": "vibe2ship-hackathon"
+      }
+    },
+    {
+      "chunkKey": "milestone:striver-a2z-pandas",
+      "sourceType": "milestone",
+      "sourceSlug": "striver-a2z-pandas",
+      "title": "Milestone: Striver A2Z & Pandas Pipelines",
+      "content": "2026 · Open Source & DSA — Striver A2Z & Pandas Pipelines: Logging daily Python DSA implementations (Binary Search, Linked Lists, Heaps) alongside reproducible FIFA 2026 Per-90 EDA notebooks. (Synced directly from GitHub)",
+      "metadata": {
+        "route": "home",
+        "slug": "striver-a2z-pandas"
+      }
+    }
+  ]
+}
