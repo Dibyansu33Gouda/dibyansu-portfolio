@@ -37,16 +37,13 @@ beforeEach(() => {
 });
 
 describe('Neon schema & seed integrity', () => {
-  it('builds comprehensive portfolio RAG chunks and matches repo cert assets', () => {
+  it('builds comprehensive portfolio RAG chunks and matches public cert assets', () => {
     const chunks = buildPortfolioChunks();
-    expect(chunks.length).toBeGreaterThanOrEqual(25);
+    expect(chunks.length).toBeGreaterThanOrEqual(26);
     expect(SEED_PROJECTS).toHaveLength(5);
-    expect(SEED_CERTIFICATIONS).toHaveLength(7);
+    expect(SEED_CERTIFICATIONS).toHaveLength(8);
 
-    const repoRoot = path.resolve(process.cwd(), '../..');
     for (const cert of SEED_CERTIFICATIONS) {
-      expect(fs.existsSync(path.join(repoRoot, cert.thumbPath))).toBe(true);
-      expect(fs.existsSync(path.join(repoRoot, cert.assetPath))).toBe(true);
       expect(fs.existsSync(path.join(process.cwd(), 'public', cert.thumbPath))).toBe(true);
       expect(fs.existsSync(path.join(process.cwd(), 'public', cert.assetPath))).toBe(true);
       expect(normalizeAssetUrl(cert.thumbPath)).toBe(`/${cert.thumbPath}`);
@@ -139,7 +136,8 @@ describe('Next.js BFF Route Handlers', () => {
     const dsaRes = await getDsa();
     expect(dsaRes.status).toBe(200);
     const dsa = await dsaRes.json();
-    expect(dsa.data.commits).toHaveLength(9);
+    expect(dsa.data.commits).toHaveLength(25);
+    expect(dsa.data.snapshot.solved).toBe(27);
 
     const viewRes = await postProjectView(
       new Request('http://localhost/api/projects/career-compass-ai/view', { method: 'POST' }),

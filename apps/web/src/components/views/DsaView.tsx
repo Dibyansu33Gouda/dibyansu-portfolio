@@ -204,6 +204,8 @@ export function DsaView({
             ['all', 'All Topics'],
             ['Arrays', 'Arrays & Sorting'],
             ['Binary Search', 'Binary Search'],
+            ['Strings', 'Strings'],
+            ['DP & Greedy', 'DP & Greedy'],
             ['Heaps', 'Heaps'],
             ['Linked List', 'Linked Lists'],
             ['Recursion', 'Recursion'],

@@ -185,6 +185,16 @@
       "thumbPath": "assets/certs/thumbs/vibe2ship-hackathon.png",
       "assetPath": "assets/certs/vibe2ship-hackathon.pdf",
       "sortOrder": 7
+    },
+    {
+      "slug": "javascript-basic",
+      "name": "JavaScript (Basic)",
+      "cat": "js",
+      "issuer": "HackerRank",
+      "description": "HackerRank certification test covering JavaScript fundamentals & problem solving.",
+      "thumbPath": "assets/certs/thumbs/javascript-basic.png",
+      "assetPath": "assets/certs/javascript-basic.pdf",
+      "sortOrder": 8
     }
   ],
   "skills": [
@@ -347,10 +357,10 @@
   "dsa": {
     "sourceRepo": "Dibyansu33Gouda/DSA_practice_Dib",
     "roadmap": "Striver's A2Z DSA Sheet",
-    "solved": 8,
-    "currentStreak": 1,
+    "solved": 27,
+    "currentStreak": 2,
     "longestStreak": 2,
-    "totalCommits": 9,
+    "totalCommits": 25,
     "profiles": {
       "leetcode": "https://leetcode.com/u/dibyansu_44/",
       "takeUForward": "https://takeuforward.org/profile/dibyansu_44",
@@ -361,10 +371,140 @@
       "Binary Search",
       "Linked List",
       "Recursion",
-      "Heaps"
+      "Heaps",
+      "Strings",
+      "DP & Greedy"
     ]
   },
   "dsaCommits": [
+    {
+      "sha": "bac92f869886ca18fff118f7a8fe0d6c9491e07f",
+      "commitDate": "2026-11-30",
+      "name": "Knapsack (fractional & 0/1), heapsort & Prims algorithms",
+      "topic": "DP & Greedy",
+      "complexity": "O(n W + E log V)",
+      "url": "https://github.com/Dibyansu33Gouda/DSA_practice_Dib/commit/bac92f869886ca18fff118f7a8fe0d6c9491e07f"
+    },
+    {
+      "sha": "d838bf6ca4d75b89c3fe5089a188df443165d4f0",
+      "commitDate": "2026-11-29",
+      "name": "Quick sort algorithm practice",
+      "topic": "Arrays",
+      "complexity": "O(n log n)",
+      "url": "https://github.com/Dibyansu33Gouda/DSA_practice_Dib/commit/d838bf6ca4d75b89c3fe5089a188df443165d4f0"
+    },
+    {
+      "sha": "e22df132589195df11ed5c3c921a6737afddada4",
+      "commitDate": "2026-11-29",
+      "name": "Merge sort alternative implementation",
+      "topic": "Arrays",
+      "complexity": "O(n log n)",
+      "url": "https://github.com/Dibyansu33Gouda/DSA_practice_Dib/commit/e22df132589195df11ed5c3c921a6737afddada4"
+    },
+    {
+      "sha": "df94814db42591623a91d6859f168712efbf4592",
+      "commitDate": "2026-11-29",
+      "name": "Matrix chain multiplication (MCM) DP",
+      "topic": "DP & Greedy",
+      "complexity": "O(n^3)",
+      "url": "https://github.com/Dibyansu33Gouda/DSA_practice_Dib/commit/df94814db42591623a91d6859f168712efbf4592"
+    },
+    {
+      "sha": "d231d543c48e426fb1ce6315011e87550d49445e",
+      "commitDate": "2026-11-29",
+      "name": "LCS with backtracking reconstruction",
+      "topic": "DP & Greedy",
+      "complexity": "O(m * n)",
+      "url": "https://github.com/Dibyansu33Gouda/DSA_practice_Dib/commit/d231d543c48e426fb1ce6315011e87550d49445e"
+    },
+    {
+      "sha": "98774d926f2fb8d02dc7671feaaca8a5266155de",
+      "commitDate": "2026-11-29",
+      "name": "Longest common subsequence (LCS) in C",
+      "topic": "DP & Greedy",
+      "complexity": "O(m * n)",
+      "url": "https://github.com/Dibyansu33Gouda/DSA_practice_Dib/commit/98774d926f2fb8d02dc7671feaaca8a5266155de"
+    },
+    {
+      "sha": "38e4087972b23262db0a32491da8429696ccbf92",
+      "commitDate": "2026-11-29",
+      "name": "Kruskals minimum spanning tree algorithm",
+      "topic": "DP & Greedy",
+      "complexity": "O(E log E)",
+      "url": "https://github.com/Dibyansu33Gouda/DSA_practice_Dib/commit/38e4087972b23262db0a32491da8429696ccbf92"
+    },
+    {
+      "sha": "7992fae3400170a343a3bf00b637ccca2c2acbe8",
+      "commitDate": "2026-11-22",
+      "name": "Rabin-Karp string matching algorithm",
+      "topic": "Strings",
+      "complexity": "O(n + m)",
+      "url": "https://github.com/Dibyansu33Gouda/DSA_practice_Dib/commit/7992fae3400170a343a3bf00b637ccca2c2acbe8"
+    },
+    {
+      "sha": "e1cb053730c5685b7f3fce3b6f2914c8d2225dfa",
+      "commitDate": "2026-11-22",
+      "name": "KMP pattern matching algorithm",
+      "topic": "Strings",
+      "complexity": "O(n + m)",
+      "url": "https://github.com/Dibyansu33Gouda/DSA_practice_Dib/commit/e1cb053730c5685b7f3fce3b6f2914c8d2225dfa"
+    },
+    {
+      "sha": "f1cc0b51165ac2c21ce06694796f30f4feddb74d",
+      "commitDate": "2026-10-24",
+      "name": "Huffman coding greedy tree construction",
+      "topic": "DP & Greedy",
+      "complexity": "O(n log n)",
+      "url": "https://github.com/Dibyansu33Gouda/DSA_practice_Dib/commit/f1cc0b51165ac2c21ce06694796f30f4feddb74d"
+    },
+    {
+      "sha": "f37a52db2dc6bbe4f7b2300a9d49c68013d6fd95",
+      "commitDate": "2026-10-23",
+      "name": "Add JavaScript practice module",
+      "topic": "Arrays",
+      "complexity": "O(1)",
+      "url": "https://github.com/Dibyansu33Gouda/DSA_practice_Dib/commit/f37a52db2dc6bbe4f7b2300a9d49c68013d6fd95"
+    },
+    {
+      "sha": "18baebcbf686b74831645178a8785c200f479841",
+      "commitDate": "2026-10-18",
+      "name": "Next greater element using monotonic stack",
+      "topic": "Arrays",
+      "complexity": "O(n)",
+      "url": "https://github.com/Dibyansu33Gouda/DSA_practice_Dib/commit/18baebcbf686b74831645178a8785c200f479841"
+    },
+    {
+      "sha": "51dce6596b33572575eacc12cb12d6367b2d4b0c",
+      "commitDate": "2026-10-14",
+      "name": "Two Sum optimal hash map solution",
+      "topic": "Arrays",
+      "complexity": "O(n)",
+      "url": "https://github.com/Dibyansu33Gouda/DSA_practice_Dib/commit/51dce6596b33572575eacc12cb12d6367b2d4b0c"
+    },
+    {
+      "sha": "e292c9f31ea3bce416dce30481a4a41e61ebd8f9",
+      "commitDate": "2026-10-14",
+      "name": "Dynamic sliding window longest substring",
+      "topic": "Strings",
+      "complexity": "O(n)",
+      "url": "https://github.com/Dibyansu33Gouda/DSA_practice_Dib/commit/e292c9f31ea3bce416dce30481a4a41e61ebd8f9"
+    },
+    {
+      "sha": "6ab520c66815e6c19c88e69030c7a4ff4bc59a17",
+      "commitDate": "2026-10-11",
+      "name": "Fixed sliding window subarray problems",
+      "topic": "Arrays",
+      "complexity": "O(n)",
+      "url": "https://github.com/Dibyansu33Gouda/DSA_practice_Dib/commit/6ab520c66815e6c19c88e69030c7a4ff4bc59a17"
+    },
+    {
+      "sha": "64720148f13db9c1ce841384fe4dcaafc7e554fe",
+      "commitDate": "2026-08-17",
+      "name": "Quicksort implementation in quicksort.py",
+      "topic": "Arrays",
+      "complexity": "O(n log n)",
+      "url": "https://github.com/Dibyansu33Gouda/DSA_practice_Dib/commit/64720148f13db9c1ce841384fe4dcaafc7e554fe"
+    },
     {
       "sha": "c8ec92b8134f5f72eaccede1cea507af7896ff1d",
       "commitDate": "2026-08-14",
@@ -629,6 +769,18 @@
       }
     },
     {
+      "chunkKey": "cert:javascript-basic",
+      "sourceType": "certification",
+      "sourceSlug": "javascript-basic",
+      "title": "Certification: JavaScript (Basic) (HackerRank)",
+      "content": "JavaScript (Basic) issued by HackerRank (js). HackerRank certification test covering JavaScript fundamentals & problem solving.",
+      "metadata": {
+        "route": "certifications",
+        "slug": "javascript-basic",
+        "assetPath": "assets/certs/javascript-basic.pdf"
+      }
+    },
+    {
       "chunkKey": "skill:python-3-12",
       "sourceType": "skill",
       "sourceSlug": "python-3-12",
@@ -810,7 +962,7 @@
       "sourceType": "dsa",
       "sourceSlug": "dsa-tracker",
       "title": "DSA Progress — Striver's A2Z DSA Sheet",
-      "content": "Solved 8 core problems across Arrays, Binary Search, Linked List, Recursion, Heaps with 9 verified GitHub commits, current streak 1d, longest streak 2d. Recent commits: Implement next greater element function (Arrays, O(n)); Implement binary search algorithm (Binary Search, O(log n)); Counting sort algorithm using python (Arrays, O(n + k)); Heapify up implementation (Heaps, O(log n)); Add two numbers represented by linked lists (Linked List, O(max(m, n))); Recursive implementation of atoi function (Recursion, O(n)); Delete all occurrences of key in DLL (Linked List, O(n)); Doubly linked list deletion helper (Linked List, O(n)); Initial DSA repository setup (Arrays, O(1)).",
+      "content": "Solved 27 core problems across Arrays, Binary Search, Linked List, Recursion, Heaps, Strings, DP & Greedy with 25 verified GitHub commits, current streak 2d, longest streak 2d. Recent commits: Knapsack (fractional & 0/1), heapsort & Prims algorithms (DP & Greedy, O(n W + E log V)); Quick sort algorithm practice (Arrays, O(n log n)); Merge sort alternative implementation (Arrays, O(n log n)); Matrix chain multiplication (MCM) DP (DP & Greedy, O(n^3)); LCS with backtracking reconstruction (DP & Greedy, O(m * n)); Longest common subsequence (LCS) in C (DP & Greedy, O(m * n)); Kruskals minimum spanning tree algorithm (DP & Greedy, O(E log E)); Rabin-Karp string matching algorithm (Strings, O(n + m)); KMP pattern matching algorithm (Strings, O(n + m)).",
       "metadata": {
         "route": "dsa",
         "repo": "Dibyansu33Gouda/DSA_practice_Dib"

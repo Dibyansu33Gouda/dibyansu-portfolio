@@ -99,9 +99,9 @@ def _call_gemini(prompt_text: str, system_instruction: str, api_key: str) -> str
 
 def _infer_offline_redirect(query: str) -> str | None:
     lowered = query.lower()
-    if any(k in lowered for k in ("cert", "cisco", "ibm", "microsoft", "vibe2ship", "hackathon")):
+    if any(k in lowered for k in ("cert", "cisco", "ibm", "microsoft", "vibe2ship", "hackathon", "hackerrank", "javascript")):
         return "certifications"
-    if any(k in lowered for k in ("dsa", "leetcode", "striver", "heap", "binary search", "linked list")):
+    if any(k in lowered for k in ("dsa", "leetcode", "striver", "heap", "binary search", "linked list", "knapsack", "kmp", "rabin", "lcs")):
         return "dsa"
     if any(k in lowered for k in ("skill", "stack", "python", "typescript", "fastapi")):
         return "skills"

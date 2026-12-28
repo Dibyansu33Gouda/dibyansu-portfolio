@@ -11,7 +11,7 @@ interface CertsViewProps {
 }
 
 export function CertsView({ certifications, onQuickLook, onTick }: CertsViewProps) {
-  const [cat, setCat] = useState<'all' | 'ai' | 'python' | 'hackathon'>('all');
+  const [cat, setCat] = useState<'all' | 'ai' | 'python' | 'js' | 'hackathon'>('all');
   const [page, setPage] = useState(0);
 
   const filtered = certifications.filter((c) => cat === 'all' || c.cat === cat);
@@ -36,6 +36,7 @@ export function CertsView({ certifications, onQuickLook, onTick }: CertsViewProp
                 ['all', `All (${certifications.length})`],
                 ['ai', 'AI & Agents'],
                 ['python', 'Python & Data'],
+                ['js', 'JavaScript'],
                 ['hackathon', 'Hackathons'],
               ] as const
             ).map(([k, label]) => (
