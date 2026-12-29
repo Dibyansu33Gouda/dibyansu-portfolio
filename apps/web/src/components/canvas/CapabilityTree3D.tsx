@@ -23,12 +23,12 @@ import type {
 const TUBULAR_SEGMENTS = 48;
 const RADIAL_SEGMENTS = 10;
 const FULL_DRAW_COUNT = TUBULAR_SEGMENTS * RADIAL_SEGMENTS * 6;
+const TRUNK_GROW_SEC = 0.28;
+const HUB_GROW_SEC = 0.24;
 const BRANCH_STAGGER_SEC = 0.125;
 const BRANCH_DRAW_SEC = 0.38;
-const ROOT_GROW_SEC = 0.34;
 const RETRACT_SEC = 0.28;
 
-// Reusable scratch vectors to keep useFrame allocation-free
 const _camTargetPos = new THREE.Vector3();
 const _camLookTarget = new THREE.Vector3();
 const _sparkPos = new THREE.Vector3();
@@ -77,7 +77,7 @@ function springOvershoot(u: number): number {
   if (u <= 0) return 0;
   if (u >= 1) return 1;
   const base = 1 - Math.pow(1 - u, 3);
-  const bounce = Math.sin(u * Math.PI) * 0.22 * (1 - u);
+  const bounce = Math.sin(u * Math.PI) * 0.2 * (1 - u);
   return base + bounce;
 }
 
@@ -121,22 +121,29 @@ function createStarSpriteTexture(): THREE.CanvasTexture | null {
   return tex;
 }
 
-function buildBranchCurve(
+function buildTrunkCurve(
+  basePos: [number, number, number],
+  rootPos: [number, number, number],
+): THREE.CatmullRomCurve3 {
+  const p0 = new THREE.Vector3(...basePos);
+  const p3 = new THREE.Vector3(...rootPos);
+  const p1 = new THREE.Vector3(0, THREE.MathUtils.lerp(p0.y, p3.y, 0.35), 0.05);
+  const p2 = new THREE.Vector3(0, THREE.MathUtils.lerp(p0.y, p3.y, 0.72), -0.04);
+  return new THREE.CatmullRomCurve3([p0, p1, p2, p3]);
+}
+
+function buildCanopyBranchCurve(
   rootPos: [number, number, number],
   branch: SkillBranchNode,
 ): THREE.CatmullRomCurve3 {
   const p0 = new THREE.Vector3(...rootPos);
   const p3 = new THREE.Vector3(...branch.position);
   const p1 = new THREE.Vector3(
-    THREE.MathUtils.lerp(p0.x, p3.x, 0.28) + branch.curveLift[0] * 0.25,
-    THREE.MathUtils.lerp(p0.y, p3.y, 0.2) + 0.48,
-    THREE.MathUtils.lerp(p0.z, p3.z, 0.25) + branch.curveLift[2] * 0.35,
+    branch.curveLift[0] * 0.52,
+    THREE.MathUtils.lerp(p0.y, branch.curveLift[1], 0.58) + 0.12,
+    branch.curveLift[2] * 0.52,
   );
-  const p2 = new THREE.Vector3(
-    THREE.MathUtils.lerp(p0.x, p3.x, 0.72) + branch.curveLift[0] * 0.1,
-    THREE.MathUtils.lerp(p0.y, p3.y, 0.78) + branch.curveLift[1] * 0.25,
-    THREE.MathUtils.lerp(p0.z, p3.z, 0.75) + branch.curveLift[2] * 0.2,
-  );
+  const p2 = new THREE.Vector3(...branch.curveLift);
   return new THREE.CatmullRomCurve3([p0, p1, p2, p3]);
 }
 
@@ -160,7 +167,7 @@ function StarfieldBackdrop({ accentHex, reducedMotion }: StarfieldBackdropProps)
   const ring2Ref = useRef<THREE.Mesh | null>(null);
 
   const { geometry, spriteTexture } = useMemo(() => {
-    const count = 240;
+    const count = 220;
     const positions = new Float32Array(count * 3);
     const colors = new Float32Array(count * 3);
     const accent = new THREE.Color(accentHex);
@@ -217,12 +224,12 @@ function StarfieldBackdrop({ accentHex, reducedMotion }: StarfieldBackdropProps)
       pointsRef.current.rotation.y += delta * 0.015;
       pointsRef.current.position.x = THREE.MathUtils.lerp(
         pointsRef.current.position.x,
-        state.pointer.x * 0.35,
+        state.pointer.x * 0.32,
         0.04,
       );
       pointsRef.current.position.y = THREE.MathUtils.lerp(
         pointsRef.current.position.y,
-        state.pointer.y * 0.2,
+        state.pointer.y * 0.18,
         0.04,
       );
     }
@@ -249,23 +256,23 @@ function StarfieldBackdrop({ accentHex, reducedMotion }: StarfieldBackdropProps)
         />
       </points>
 
-      <primitive object={gridHelper} position={[0, -2.15, 0]} />
+      <primitive object={gridHelper} position={[0, -2.08, 0]} />
 
-      <mesh ref={ring1Ref} position={[0, -2.12, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-        <ringGeometry args={[2.1, 2.15, 64]} />
+      <mesh ref={ring1Ref} position={[0, -2.05, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <ringGeometry args={[1.65, 1.7, 64]} />
         <meshBasicMaterial
           color={accentHex}
           transparent
-          opacity={0.26}
+          opacity={0.32}
           side={THREE.DoubleSide}
         />
       </mesh>
-      <mesh ref={ring2Ref} position={[0, -2.13, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-        <ringGeometry args={[3.7, 3.74, 72]} />
+      <mesh ref={ring2Ref} position={[0, -2.06, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <ringGeometry args={[3.4, 3.44, 72]} />
         <meshBasicMaterial
           color="#64748b"
           transparent
-          opacity={0.18}
+          opacity={0.2}
           side={THREE.DoubleSide}
         />
       </mesh>
@@ -425,7 +432,7 @@ function BranchUnit({
   const packet1Ref = useRef<THREE.Mesh | null>(null);
   const packet2Ref = useRef<THREE.Mesh | null>(null);
   const nodeGroupRef = useRef<THREE.Group | null>(null);
-  const crystalRef = useRef<THREE.Mesh | null>(null);
+  const latticeRef = useRef<THREE.Mesh | null>(null);
   const orbitRingRef = useRef<THREE.Mesh | null>(null);
   const haloFlashRef = useRef<THREE.Mesh | null>(null);
   const haloMatRef = useRef<THREE.MeshBasicMaterial | null>(null);
@@ -433,9 +440,9 @@ function BranchUnit({
   const wasRevealedRef = useRef(reducedMotion);
 
   const { curve, coreGeom, auraGeom } = useMemo(() => {
-    const c = buildBranchCurve(pillar.rootPosition, branch);
-    const cg = new THREE.TubeGeometry(c, TUBULAR_SEGMENTS, 0.044, RADIAL_SEGMENTS, false);
-    const ag = new THREE.TubeGeometry(c, TUBULAR_SEGMENTS, 0.105, RADIAL_SEGMENTS, false);
+    const c = buildCanopyBranchCurve(pillar.rootPosition, branch);
+    const cg = new THREE.TubeGeometry(c, TUBULAR_SEGMENTS, 0.036, RADIAL_SEGMENTS, false);
+    const ag = new THREE.TubeGeometry(c, TUBULAR_SEGMENTS, 0.088, RADIAL_SEGMENTS, false);
     if (!reducedMotion) {
       cg.setDrawRange(0, 0);
       ag.setDrawRange(0, 0);
@@ -474,7 +481,7 @@ function BranchUnit({
 
   useFrame((state, delta) => {
     const elapsed = growthTimeRef.current;
-    const startSec = ROOT_GROW_SEC * 0.45 + index * BRANCH_STAGGER_SEC;
+    const startSec = TRUNK_GROW_SEC + HUB_GROW_SEC * 0.5 + index * BRANCH_STAGGER_SEC;
 
     let branchProgress = 1;
     let nodeReveal = 1;
@@ -483,7 +490,7 @@ function BranchUnit({
       const retractU = Math.min(1, retractTimeRef.current / RETRACT_SEC);
       branchProgress = 1 - easeOutCubic(retractU);
       nodeReveal = Math.max(0, 1 - retractU * 1.45);
-      if (labelTriggeredRef.current && retractU > 0.25) {
+      if (labelTriggeredRef.current && retractU > 0.2) {
         labelTriggeredRef.current = false;
         setLabelVisible(false);
       }
@@ -491,7 +498,7 @@ function BranchUnit({
       const rawU = (elapsed - startSec) / BRANCH_DRAW_SEC;
       branchProgress = easeOutCubic(rawU);
       const nodeElapsed = Math.max(0, elapsed - (startSec + BRANCH_DRAW_SEC * 0.88));
-      nodeReveal = springOvershoot(Math.min(1, nodeElapsed / 0.36));
+      nodeReveal = springOvershoot(Math.min(1, nodeElapsed / 0.34));
 
       if (!labelTriggeredRef.current && branchProgress >= 0.92) {
         labelTriggeredRef.current = true;
@@ -523,7 +530,7 @@ function BranchUnit({
         haloProgressRef.current = Math.min(1, haloProgressRef.current + delta * 2.2);
         const hp = haloProgressRef.current;
         haloFlashRef.current.visible = true;
-        const s = 0.4 + hp * 1.9;
+        const s = 0.4 + hp * 1.85;
         haloFlashRef.current.scale.set(s, s, s);
         haloMatRef.current.opacity = (1 - hp) * 0.85;
       } else {
@@ -537,11 +544,11 @@ function BranchUnit({
         : isSelected
           ? 1
           : isDimmed
-            ? 0.25
+            ? 0.24
             : isHovered
               ? 0.96
-              : 0.72;
-      const targetEmissive = isSelected ? 2.1 : isDimmed ? 0.28 : isHovered ? 1.5 : 0.92;
+              : 0.78;
+      const targetEmissive = isSelected ? 2.15 : isDimmed ? 0.25 : isHovered ? 1.5 : 0.95;
       coreMatRef.current.opacity = THREE.MathUtils.lerp(
         coreMatRef.current.opacity,
         targetOpacity,
@@ -556,14 +563,14 @@ function BranchUnit({
 
     if (auraMatRef.current) {
       const targetAura = isClosing
-        ? branchProgress * 0.25
+        ? branchProgress * 0.24
         : isSelected
           ? 0.34
           : isDimmed
             ? 0.04
             : isHovered
-              ? 0.22
-              : 0.12;
+              ? 0.24
+              : 0.14;
       auraMatRef.current.opacity = THREE.MathUtils.lerp(
         auraMatRef.current.opacity,
         targetAura,
@@ -572,7 +579,7 @@ function BranchUnit({
     }
 
     const packetsActive = branchProgress >= 0.98 && !isClosing && !reducedMotion;
-    const speed = isSelected ? 0.56 : 0.32;
+    const speed = isSelected ? 0.58 : 0.34;
     const pktScale = isSelected ? 1.35 : isDimmed ? 0.55 : 1;
 
     if (packet1Ref.current) {
@@ -602,7 +609,7 @@ function BranchUnit({
       );
       const bobY = reducedMotion
         ? 0
-        : Math.sin(state.clock.elapsedTime * 1.45 + index * 1.25) * 0.055;
+        : Math.sin(state.clock.elapsedTime * 1.45 + index * 1.25) * 0.048;
       nodeGroupRef.current.position.set(
         branch.position[0],
         branch.position[1] + bobY,
@@ -610,28 +617,39 @@ function BranchUnit({
       );
     }
 
-    if (crystalRef.current && !reducedMotion) {
-      crystalRef.current.rotation.y += delta * (isSelected ? 1.1 : 0.48);
-      crystalRef.current.rotation.x += delta * 0.25;
+    if (latticeRef.current && !reducedMotion) {
+      latticeRef.current.rotation.y += delta * (isSelected ? 0.85 : 0.36);
+      latticeRef.current.rotation.x += delta * 0.18;
     }
 
     if (orbitRingRef.current && !reducedMotion) {
-      orbitRingRef.current.rotation.z += delta * (isSelected ? 1.35 : 0.55);
-      orbitRingRef.current.rotation.x = Math.PI / 2.6 + Math.sin(state.clock.elapsedTime + index) * 0.14;
+      orbitRingRef.current.rotation.z += delta * (isSelected ? 1.25 : 0.52);
+      orbitRingRef.current.rotation.x = Math.PI / 2.55 + Math.sin(state.clock.elapsedTime + index) * 0.12;
     }
   });
+
   return (
     <group>
+      {/* Upward Bough Junction Node */}
+      <mesh position={branch.curveLift}>
+        <sphereGeometry args={[0.055, 14, 14]} />
+        <meshBasicMaterial
+          color={branchColor}
+          transparent
+          opacity={isDimmed ? 0.18 : 0.72}
+        />
+      </mesh>
+
       <mesh geometry={coreGeom}>
         <meshStandardMaterial
           ref={coreMatRef}
           color={branchColor}
           emissive={branchColor}
-          emissiveIntensity={0.92}
-          roughness={0.25}
-          metalness={0.45}
+          emissiveIntensity={0.95}
+          roughness={0.22}
+          metalness={0.48}
           transparent
-          opacity={0.75}
+          opacity={0.78}
         />
       </mesh>
       <mesh geometry={auraGeom}>
@@ -646,21 +664,21 @@ function BranchUnit({
       </mesh>
 
       <mesh ref={sparkRef} visible={false}>
-        <sphereGeometry args={[0.075, 14, 14]} />
+        <sphereGeometry args={[0.072, 14, 14]} />
         <meshBasicMaterial color="#ffffff" />
       </mesh>
 
       <mesh ref={packet1Ref} visible={false}>
-        <sphereGeometry args={[0.052, 12, 12]} />
+        <sphereGeometry args={[0.05, 12, 12]} />
         <meshBasicMaterial color="#ffffff" />
       </mesh>
       <mesh ref={packet2Ref} visible={false}>
-        <sphereGeometry args={[0.044, 12, 12]} />
+        <sphereGeometry args={[0.042, 12, 12]} />
         <meshBasicMaterial color={branchColor} />
       </mesh>
 
       <mesh ref={haloFlashRef} position={branch.position} visible={false}>
-        <ringGeometry args={[0.28, 0.34, 36]} />
+        <ringGeometry args={[0.26, 0.32, 36]} />
         <meshBasicMaterial
           ref={haloMatRef}
           color={branchColor}
@@ -672,6 +690,7 @@ function BranchUnit({
         />
       </mesh>
 
+      {/* Spatial Glass Capsule Leaf Node */}
       <group
         ref={nodeGroupRef}
         position={branch.position}
@@ -696,41 +715,69 @@ function BranchUnit({
           <meshBasicMaterial />
         </mesh>
 
-        <mesh ref={crystalRef}>
-          <octahedronGeometry args={[0.21, 0]} />
+        {/* Metallic Branch Socket Collar */}
+        <mesh position={[0, -0.18, 0]}>
+          <cylinderGeometry args={[0.052, 0.082, 0.075, 20]} />
+          <meshStandardMaterial
+            color="#94a3b8"
+            emissive={branchColor}
+            emissiveIntensity={isSelected ? 0.8 : 0.25}
+            metalness={0.85}
+            roughness={0.22}
+          />
+        </mesh>
+
+        {/* Smooth Inner Luminous Core Orb */}
+        <mesh>
+          <sphereGeometry args={[0.135, 28, 28]} />
           <meshStandardMaterial
             color={branchColor}
             emissive={branchColor}
-            emissiveIntensity={isSelected ? 1.8 : isDimmed ? 0.25 : 0.85}
+            emissiveIntensity={isSelected ? 2.0 : isDimmed ? 0.28 : 1.05}
             roughness={0.18}
-            metalness={0.6}
-            
+            metalness={0.4}
           />
         </mesh>
 
+        {/* Frosted Translucent Outer Glass Shell */}
+        <mesh>
+          <sphereGeometry args={[0.195, 24, 24]} />
+          <meshStandardMaterial
+            color="#e2e8f0"
+            emissive={branchColor}
+            emissiveIntensity={isSelected ? 0.35 : 0.1}
+            roughness={0.1}
+            metalness={0.15}
+            transparent
+            opacity={isDimmed ? 0.1 : 0.24}
+          />
+        </mesh>
+
+        {/* Geodesic Lattice Cage */}
+        <mesh ref={latticeRef}>
+          <icosahedronGeometry args={[0.23, 1]} />
+          <meshBasicMaterial
+            color={isSelected ? '#ffffff' : branchColor}
+            wireframe
+            transparent
+            opacity={isSelected ? 0.48 : isDimmed ? 0.08 : 0.26}
+          />
+        </mesh>
+
+        {/* Precision Equatorial Halo Ring */}
         <mesh ref={orbitRingRef}>
-          <torusGeometry args={[0.31, 0.016, 12, 48]} />
+          <torusGeometry args={[0.285, 0.013, 14, 52]} />
           <meshBasicMaterial
             color={isSelected ? '#ffffff' : branchColor}
             transparent
-            opacity={isSelected ? 0.95 : isDimmed ? 0.22 : 0.68}
+            opacity={isSelected ? 0.95 : isDimmed ? 0.2 : 0.68}
           />
         </mesh>
 
-        <mesh>
-          <sphereGeometry args={[0.36, 18, 18]} />
-          <meshBasicMaterial
-            color={branchColor}
-            transparent
-            opacity={isSelected ? 0.2 : isDimmed ? 0.03 : 0.09}
-            depthWrite={false}
-            blending={THREE.AdditiveBlending}
-          />
-        </mesh>
-
+        {/* Sleek Spatial Glass Chip Label */}
         {labelVisible && !isClosing && (
           <Html
-            position={[0, -0.46, 0]}
+            position={[0, -0.4, 0]}
             center
             zIndexRange={[8, 1]}
             style={{ pointerEvents: 'auto' }}
@@ -745,11 +792,15 @@ function BranchUnit({
               }}
             >
               <span className="tree-3d-node-dot" />
-              <span>{branch.name}</span>
+              <span className="tree-3d-node-text">
+                <strong>{branch.name}</strong>
+                <small>{branch.role}</small>
+              </span>
             </button>
           </Html>
         )}
 
+        {/* Desktop Floating Proof-of-Work Glassmorphic Dossier */}
         {!isMobile && isSelected && !isClosing && (
           <Html
             position={[0.42, 0.14, 0]}
@@ -774,7 +825,6 @@ function BranchUnit({
     </group>
   );
 }
-
 interface TreeSceneContentProps {
   pillar: SkillTreePillar;
   selectedBranchId: string | null;
@@ -802,14 +852,17 @@ function TreeSceneContent({
   const controlsRef = useRef<{ target: THREE.Vector3; update: () => void } | null>(null);
   const rigGroupRef = useRef<THREE.Group | null>(null);
   const rootGroupRef = useRef<THREE.Group | null>(null);
-  const rootInnerRef = useRef<THREE.Mesh | null>(null);
-  const rootRingRef = useRef<THREE.Mesh | null>(null);
+  const rootRing1Ref = useRef<THREE.Mesh | null>(null);
+  const rootRing2Ref = useRef<THREE.Mesh | null>(null);
   const rootPulseRef = useRef<THREE.Mesh | null>(null);
   const rootPulseMatRef = useRef<THREE.MeshBasicMaterial | null>(null);
+  const trunkSparkRef = useRef<THREE.Mesh | null>(null);
+  const trunkPacketRef = useRef<THREE.Mesh | null>(null);
 
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [rootLabelVisible, setRootLabelVisible] = useState(reducedMotion);
   const rootLabelTriggeredRef = useRef(reducedMotion);
+
   const growthTimeRef = useRef(0);
   const retractTimeRef = useRef(0);
   const retractDoneRef = useRef(false);
@@ -820,6 +873,24 @@ function TreeSceneContent({
     () => pillar.branches.find((b) => b.id === selectedBranchId) ?? null,
     [pillar, selectedBranchId],
   );
+
+  const { trunkCurve, trunkCoreGeom, trunkAuraGeom } = useMemo(() => {
+    const tc = buildTrunkCurve(pillar.trunkBasePosition, pillar.rootPosition);
+    const cg = new THREE.TubeGeometry(tc, TUBULAR_SEGMENTS, 0.068, RADIAL_SEGMENTS, false);
+    const ag = new THREE.TubeGeometry(tc, TUBULAR_SEGMENTS, 0.145, RADIAL_SEGMENTS, false);
+    if (!reducedMotion) {
+      cg.setDrawRange(0, 0);
+      ag.setDrawRange(0, 0);
+    }
+    return { trunkCurve: tc, trunkCoreGeom: cg, trunkAuraGeom: ag };
+  }, [pillar.trunkBasePosition, pillar.rootPosition, reducedMotion]);
+
+  useEffect(() => {
+    return () => {
+      trunkCoreGeom.dispose();
+      trunkAuraGeom.dispose();
+    };
+  }, [trunkCoreGeom, trunkAuraGeom]);
 
   useEffect(() => {
     growthTimeRef.current = 0;
@@ -856,32 +927,64 @@ function TreeSceneContent({
       growthTimeRef.current += dt;
     }
 
+    const trunkU = reducedMotion
+      ? 1
+      : isClosing
+        ? Math.max(0, 1 - retractTimeRef.current / RETRACT_SEC)
+        : easeOutCubic(growthTimeRef.current / TRUNK_GROW_SEC);
+
+    const trunkSegs = Math.floor(trunkU * TUBULAR_SEGMENTS);
+    const trunkCount = Math.max(0, Math.min(FULL_DRAW_COUNT, trunkSegs * RADIAL_SEGMENTS * 6));
+    trunkCoreGeom.setDrawRange(0, trunkCount);
+    trunkAuraGeom.setDrawRange(0, trunkCount);
+
+    if (trunkSparkRef.current) {
+      if (trunkU > 0.02 && trunkU < 0.99 && !isClosing && !reducedMotion) {
+        trunkCurve.getPointAt(trunkU, _sparkPos);
+        trunkSparkRef.current.visible = true;
+        trunkSparkRef.current.position.copy(_sparkPos);
+      } else {
+        trunkSparkRef.current.visible = false;
+      }
+    }
+
+    if (trunkPacketRef.current) {
+      const trunkFlow = trunkU >= 0.98 && !isClosing && !reducedMotion;
+      trunkPacketRef.current.visible = trunkFlow;
+      if (trunkFlow) {
+        const pu = (state.clock.elapsedTime * 0.65) % 1;
+        trunkCurve.getPointAt(pu, _packetPos);
+        trunkPacketRef.current.position.copy(_packetPos);
+      }
+    }
+
+    const hubElapsed = Math.max(0, growthTimeRef.current - TRUNK_GROW_SEC * 0.85);
     const rootU = reducedMotion
       ? 1
       : isClosing
         ? Math.max(0, 1 - retractTimeRef.current / RETRACT_SEC)
-        : Math.min(1, growthTimeRef.current / ROOT_GROW_SEC);
+        : Math.min(1, hubElapsed / HUB_GROW_SEC);
 
     if (!rootLabelTriggeredRef.current && rootU >= 0.82 && !isClosing) {
       rootLabelTriggeredRef.current = true;
       setRootLabelVisible(true);
     }
+
     if (rootGroupRef.current) {
       const s = isClosing ? rootU : springOvershoot(rootU);
       rootGroupRef.current.scale.setScalar(Math.max(0.0001, s));
-      const floatY = reducedMotion ? 0 : Math.sin(state.clock.elapsedTime * 1.2) * 0.05;
+      const floatY = reducedMotion ? 0 : Math.sin(state.clock.elapsedTime * 1.2) * 0.032;
       rootGroupRef.current.position.set(
         pillar.rootPosition[0],
         pillar.rootPosition[1] + floatY,
         pillar.rootPosition[2],
       );
     }
-    if (rootInnerRef.current && !reducedMotion) {
-      rootInnerRef.current.rotation.y += dt * 0.45;
-      rootInnerRef.current.rotation.x += dt * 0.18;
+    if (rootRing1Ref.current && !reducedMotion) {
+      rootRing1Ref.current.rotation.z -= dt * 0.58;
     }
-    if (rootRingRef.current && !reducedMotion) {
-      rootRingRef.current.rotation.z -= dt * 0.65;
+    if (rootRing2Ref.current && !reducedMotion) {
+      rootRing2Ref.current.rotation.z += dt * 0.42;
     }
     if (rootPulseRef.current && rootPulseMatRef.current) {
       if (reducedMotion || isClosing) {
@@ -889,15 +992,15 @@ function TreeSceneContent({
       } else {
         const pulseCycle = (growthTimeRef.current * 0.65) % 1;
         rootPulseRef.current.visible = true;
-        const ps = 0.65 + pulseCycle * 1.7;
+        const ps = 0.65 + pulseCycle * 1.55;
         rootPulseRef.current.scale.setScalar(ps);
-        rootPulseMatRef.current.opacity = (1 - pulseCycle) * 0.45;
+        rootPulseMatRef.current.opacity = (1 - pulseCycle) * 0.4;
       }
     }
 
     if (rigGroupRef.current && !reducedMotion) {
-      const targetRotY = state.pointer.x * 0.09;
-      const targetRotX = -state.pointer.y * 0.055;
+      const targetRotY = state.pointer.x * 0.08;
+      const targetRotX = -state.pointer.y * 0.045;
       rigGroupRef.current.rotation.y = THREE.MathUtils.lerp(
         rigGroupRef.current.rotation.y,
         targetRotY,
@@ -913,33 +1016,33 @@ function TreeSceneContent({
     if (selectedBranch) {
       if (isMobile) {
         _camTargetPos.set(
-          selectedBranch.position[0] * 0.72,
-          selectedBranch.position[1] + 0.45,
-          selectedBranch.position[2] + 6.3,
+          selectedBranch.position[0] * 0.68,
+          selectedBranch.position[1] + 0.16,
+          selectedBranch.position[2] + 6.0,
         );
         _camLookTarget.set(
           selectedBranch.position[0],
-          selectedBranch.position[1] - 0.85,
+          selectedBranch.position[1] - 0.65,
           selectedBranch.position[2],
         );
       } else {
         _camTargetPos.set(
-          selectedBranch.position[0] * 0.62 - 0.45,
-          selectedBranch.position[1] + 0.48,
-          selectedBranch.position[2] + 4.25,
+          selectedBranch.position[0] * 0.56 - 0.52,
+          selectedBranch.position[1] + 0.14,
+          selectedBranch.position[2] + 4.15,
         );
         _camLookTarget.set(
-          selectedBranch.position[0] + 0.95,
+          selectedBranch.position[0] + 1.02,
           selectedBranch.position[1] - 0.06,
           selectedBranch.position[2],
         );
       }
     } else if (isMobile) {
-      _camTargetPos.set(0, 0.85, 10.6);
-      _camLookTarget.set(0, -0.45, 0);
+      _camTargetPos.set(0, 0.45, 10.6);
+      _camLookTarget.set(0, -0.25, 0);
     } else {
-      _camTargetPos.set(0, 0.6, 7.85);
-      _camLookTarget.set(0, 0.12, 0);
+      _camTargetPos.set(0, 0.35, 7.75);
+      _camLookTarget.set(0, 0.1, 0);
     }
 
     if (focusLerpActiveRef.current && !userDraggingRef.current) {
@@ -964,26 +1067,64 @@ function TreeSceneContent({
     },
     [onSelectBranch, onTick, selectedBranchId],
   );
+
   return (
     <>
-      <ambientLight intensity={0.62} />
-      <pointLight position={[0, 4.5, 4]} intensity={22} color="#dbeafe" distance={18} />
-      <pointLight
-        position={[0, 2.2, 1.5]}
-        intensity={18}
-        color={pillar.accentHex}
-        distance={14}
-      />
-      <pointLight
-        position={[-4, -1.5, 3]}
-        intensity={10}
-        color={pillar.secondaryHex}
-        distance={14}
-      />
+      <ambientLight intensity={0.64} />
+      <pointLight position={[0, 4.5, 4.2]} intensity={22} color="#dbeafe" distance={18} />
+      <pointLight position={[0, -0.4, 2.2]} intensity={18} color={pillar.accentHex} distance={14} />
+      <pointLight position={[-4, 1.5, 3]} intensity={10} color={pillar.secondaryHex} distance={14} />
 
       <StarfieldBackdrop accentHex={pillar.accentHex} reducedMotion={reducedMotion} />
 
       <group ref={rigGroupRef}>
+        {/* Grounded Base Energy Pedestal */}
+        <group position={pillar.trunkBasePosition}>
+          <mesh position={[0, 0.03, 0]}>
+            <cylinderGeometry args={[0.36, 0.52, 0.07, 36]} />
+            <meshStandardMaterial
+              color="#1e293b"
+              emissive={pillar.accentHex}
+              emissiveIntensity={0.75}
+              metalness={0.8}
+              roughness={0.25}
+            />
+          </mesh>
+          <mesh position={[0, 0.02, 0]} rotation={[Math.PI / 2, 0, 0]}>
+            <torusGeometry args={[0.52, 0.02, 12, 48]} />
+            <meshBasicMaterial color={pillar.accentHex} transparent opacity={0.85} />
+          </mesh>
+        </group>
+
+        {/* Rising Illuminated Central Trunk */}
+        <mesh geometry={trunkCoreGeom}>
+          <meshStandardMaterial
+            color={pillar.accentHex}
+            emissive={pillar.accentHex}
+            emissiveIntensity={1.25}
+            roughness={0.2}
+            metalness={0.5}
+          />
+        </mesh>
+        <mesh geometry={trunkAuraGeom}>
+          <meshBasicMaterial
+            color={pillar.accentHex}
+            transparent
+            opacity={0.2}
+            depthWrite={false}
+            blending={THREE.AdditiveBlending}
+          />
+        </mesh>
+        <mesh ref={trunkSparkRef} visible={false}>
+          <sphereGeometry args={[0.09, 14, 14]} />
+          <meshBasicMaterial color="#ffffff" />
+        </mesh>
+        <mesh ref={trunkPacketRef} visible={false}>
+          <sphereGeometry args={[0.06, 12, 12]} />
+          <meshBasicMaterial color="#ffffff" />
+        </mesh>
+
+        {/* Pillar Core Hub (Glass Gyro Assembly) */}
         <group
           ref={rootGroupRef}
           position={pillar.rootPosition}
@@ -1001,23 +1142,38 @@ function TreeSceneContent({
             if (typeof document !== 'undefined') document.body.style.cursor = '';
           }}
         >
-          <mesh ref={rootInnerRef}>
-            <icosahedronGeometry args={[0.38, 1]} />
+          <mesh>
+            <sphereGeometry args={[0.25, 32, 32]} />
             <meshStandardMaterial
               color={pillar.accentHex}
               emissive={pillar.accentHex}
-              emissiveIntensity={1.45}
+              emissiveIntensity={1.65}
               roughness={0.16}
-              metalness={0.72}
-              
+              metalness={0.45}
             />
           </mesh>
-          <mesh ref={rootRingRef} rotation={[Math.PI / 2.3, 0, 0]}>
-            <torusGeometry args={[0.56, 0.02, 14, 64]} />
-            <meshBasicMaterial color="#ffffff" transparent opacity={0.75} />
+          <mesh>
+            <sphereGeometry args={[0.35, 32, 32]} />
+            <meshStandardMaterial
+              color="#e2e8f0"
+              emissive={pillar.accentHex}
+              emissiveIntensity={0.25}
+              roughness={0.1}
+              metalness={0.2}
+              transparent
+              opacity={0.24}
+            />
+          </mesh>
+          <mesh ref={rootRing1Ref} rotation={[Math.PI / 2.4, 0.25, 0]}>
+            <torusGeometry args={[0.46, 0.015, 16, 64]} />
+            <meshBasicMaterial color="#ffffff" transparent opacity={0.8} />
+          </mesh>
+          <mesh ref={rootRing2Ref} rotation={[-Math.PI / 2.8, -0.3, 0]}>
+            <torusGeometry args={[0.40, 0.012, 16, 64]} />
+            <meshBasicMaterial color={pillar.secondaryHex} transparent opacity={0.72} />
           </mesh>
           <mesh ref={rootPulseRef}>
-            <ringGeometry args={[0.45, 0.51, 48]} />
+            <ringGeometry args={[0.42, 0.48, 48]} />
             <meshBasicMaterial
               ref={rootPulseMatRef}
               color={pillar.accentHex}
@@ -1030,7 +1186,7 @@ function TreeSceneContent({
           </mesh>
 
           {rootLabelVisible && !isClosing && (
-            <Html position={[0, 0.56, 0]} center zIndexRange={[10, 2]}>
+            <Html position={[0, -0.56, 0]} center zIndexRange={[10, 2]}>
               <button
                 type="button"
                 className="tree-3d-root-pill"
@@ -1050,7 +1206,7 @@ function TreeSceneContent({
 
         {pillar.branches.map((branch, idx) => (
           <BranchUnit
-            key={`${pillar.id}-${branch.id}`}
+            key={`${pillar.id}-${branch.id}-${reducedMotion ? 'rm' : 'anim'}`}
             pillar={pillar}
             branch={branch}
             index={idx}
@@ -1084,8 +1240,8 @@ function TreeSceneContent({
         enableDamping
         dampingFactor={0.08}
         rotateSpeed={0.55}
-        minPolarAngle={Math.PI * 0.22}
-        maxPolarAngle={Math.PI * 0.68}
+        minPolarAngle={Math.PI * 0.24}
+        maxPolarAngle={Math.PI * 0.65}
         onStart={() => {
           userDraggingRef.current = true;
           focusLerpActiveRef.current = false;
@@ -1173,11 +1329,11 @@ export function CapabilityTree3D({
           <div className="tree-hud-title-wrap">
             <span className="tree-hud-pulse-dot" />
             <div>
-              <strong>{pillar.name} · 3D Capability Constellation</strong>
+              <strong>{pillar.name} · 3D Capability Tree</strong>
               <span>
                 {activeBranch
                   ? `Focused on ${activeBranch.name} — ${activeBranch.role}`
-                  : `${pillar.tagline} · Click any glowing node to inspect proof`}
+                  : `${pillar.tagline} · Click any canopy node to inspect proof`}
               </span>
             </div>
           </div>
@@ -1212,7 +1368,7 @@ export function CapabilityTree3D({
           <WebGLErrorBoundary fallback={fallbackUi}>
             <Canvas
               dpr={[1, 2]}
-              camera={{ position: [0, 0.6, 7.85], fov: 44, near: 0.1, far: 60 }}
+              camera={{ position: [0, 0.35, 7.75], fov: 44, near: 0.1, far: 60 }}
               gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
               onPointerMissed={() => {
                 if (selectedBranchId) {

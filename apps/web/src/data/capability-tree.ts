@@ -37,8 +37,10 @@ export interface SkillTreePillar {
   cadence: string;
   tone: 'accent' | 'green';
   accentHex: string;
+  lightAccentHex: string;
   secondaryHex: string;
   tagline: string;
+  trunkBasePosition: [number, number, number];
   rootPosition: [number, number, number];
   rootSummary: string;
   rootAchievements: string[];
@@ -53,9 +55,11 @@ export const SKILL_TREE_PILLARS: SkillTreePillar[] = [
     cadence: 'Daily Driver',
     tone: 'green',
     accentHex: '#30d158',
+    lightAccentHex: '#16803c',
     secondaryHex: '#38bdf8',
     tagline: 'Backend APIs, Pandas pipelines & Striver DSA',
-    rootPosition: [0, 1.55, 0],
+    trunkBasePosition: [0, -2.02, 0],
+    rootPosition: [0, -0.52, 0],
     rootSummary:
       'Daily primary runtime powering CareerCompass AI, FIFA 2026 Per-90 EDA, CLI tooling, and Striver A2Z algorithmic practice.',
     rootAchievements: [
@@ -70,8 +74,8 @@ export const SKILL_TREE_PILLARS: SkillTreePillar[] = [
         badge: 'Daily · Certified',
         tone: 'green',
         role: 'Groupby & Per-90 EDA',
-        position: [-3.35, 0.25, 0.55],
-        curveLift: [-1.4, 0.95, 0.45],
+        position: [-2.95, 0.55, 0.45],
+        curveLift: [-1.15, 0.1, 0.25],
         evidenceTitle: 'FIFA 2026 Player EDA + Kaggle Pandas Certificate',
         evidenceDetail:
           'Refactored minutes-played filtering and per-90 normalization into explicit .copy().assign() chains with zero SettingWithCopyWarning.',
@@ -98,8 +102,8 @@ export const SKILL_TREE_PILLARS: SkillTreePillar[] = [
         badge: 'Daily Data',
         tone: 'green',
         role: 'Vectorized Array Math',
-        position: [-2.05, -0.75, 1.15],
-        curveLift: [-0.95, 0.5, 0.85],
+        position: [-1.85, 1.48, 0.85],
+        curveLift: [-0.95, 0.28, 0.42],
         evidenceTitle: 'FIFA 2026 Numeric Telemetry Normalization',
         evidenceDetail:
           'Vectorized array aggregations, boolean masking, and zero-division guards replacing pure-Python loops for scouting metrics.',
@@ -125,8 +129,8 @@ export const SKILL_TREE_PILLARS: SkillTreePillar[] = [
         badge: 'Live in Prod',
         tone: 'accent',
         role: 'Async REST & CORS APIs',
-        position: [-0.7, -1.15, -0.25],
-        curveLift: [-0.35, 0.45, -0.35],
+        position: [-0.68, 1.72, -0.35],
+        curveLift: [-0.32, 0.42, -0.18],
         evidenceTitle: 'CareerCompass AI & Portfolio RAG Backend (Render)',
         evidenceDetail:
           'Non-blocking async endpoints, strict CORS allowlists, lifespan DB pooling, and HMAC-signed BFF boundaries under sub-400ms P95.',
@@ -154,8 +158,8 @@ export const SKILL_TREE_PILLARS: SkillTreePillar[] = [
         badge: 'Live in Prod',
         tone: 'accent',
         role: 'Strict Schema Contracts',
-        position: [0.85, -1.05, 0.95],
-        curveLift: [0.45, 0.45, 0.75],
+        position: [0.76, 1.68, 0.62],
+        curveLift: [0.38, 0.42, 0.32],
         evidenceTitle: 'CareerCompass AI Structured JSON Validation',
         evidenceDetail:
           'Enforces extra="forbid" model validation on LLM responses and API inputs so parse drift never reaches Postgres or the UI.',
@@ -181,8 +185,8 @@ export const SKILL_TREE_PILLARS: SkillTreePillar[] = [
         badge: 'Shipped',
         tone: 'neutral',
         role: 'CI Suites & JSON Stores',
-        position: [2.25, -0.55, -0.35],
-        curveLift: [1.15, 0.55, -0.25],
+        position: [1.92, 1.38, -0.32],
+        curveLift: [0.98, 0.28, -0.18],
         evidenceTitle: 'Python Todo CLI + FastAPI Verification Suite',
         evidenceDetail:
           'Deterministic ID-based JSON task manager paired with isolated pytest checks covering failover routing and HMAC verification.',
@@ -208,8 +212,8 @@ export const SKILL_TREE_PILLARS: SkillTreePillar[] = [
         badge: '25+ Commits',
         tone: 'green',
         role: 'Algorithms & Event Loops',
-        position: [3.35, 0.35, 0.65],
-        curveLift: [1.65, 1.0, 0.45],
+        position: [2.98, 0.52, 0.48],
+        curveLift: [1.2, 0.08, 0.24],
         evidenceTitle: 'DSA_practice_Dib Tracker + Python Snake & Calculator',
         evidenceDetail:
           'Consistent GitHub commits across Binary Search, Heaps (heapq), Monotonic Stacks, DP, and frame-locked desktop GUIs.',
@@ -239,9 +243,11 @@ export const SKILL_TREE_PILLARS: SkillTreePillar[] = [
     cadence: 'Live in Prod',
     tone: 'accent',
     accentHex: '#2997ff',
+    lightAccentHex: '#0071e3',
     secondaryHex: '#818cf8',
     tagline: 'Groq / Gemini routing & hybrid vector search',
-    rootPosition: [0, 1.55, 0],
+    trunkBasePosition: [0, -2.02, 0],
+    rootPosition: [0, -0.52, 0],
     rootSummary:
       'Production LLM routing across Groq & Gemini, 1536d Neon pgvector + FTS fusion, and cryptographic BFF guardrails.',
     rootAchievements: [
@@ -257,8 +263,8 @@ export const SKILL_TREE_PILLARS: SkillTreePillar[] = [
         badge: 'Live in Prod',
         tone: 'accent',
         role: 'Fast Structured LLMs',
-        position: [-2.95, 0.2, 0.6],
-        curveLift: [-1.45, 0.9, 0.45],
+        position: [-2.65, 0.52, 0.5],
+        curveLift: [-1.1, 0.08, 0.25],
         evidenceTitle: 'CareerCompass AI + Portfolio Assistant Primary Router',
         evidenceDetail:
           'Runs low-latency structured completions (gpt-oss-120b / Llama 3.3) with automatic cloud provider failover.',
@@ -286,8 +292,8 @@ export const SKILL_TREE_PILLARS: SkillTreePillar[] = [
         badge: 'Live in Prod',
         tone: 'accent',
         role: '1536d Embeddings & Fallback',
-        position: [-1.05, -0.95, 1.05],
-        curveLift: [-0.55, 0.45, 0.85],
+        position: [-1.08, 1.56, -0.28],
+        curveLift: [-0.62, 0.32, -0.15],
         evidenceTitle: 'gemini-embedding-001 + Resilient Gemini Failover',
         evidenceDetail:
           'Embeds portfolio chunks into 1536-dimensional vectors stored in Neon pgvector and backs up Groq during rate limits.',
@@ -313,8 +319,8 @@ export const SKILL_TREE_PILLARS: SkillTreePillar[] = [
         badge: 'Live in Prod',
         tone: 'green',
         role: 'Vector + Postgres FTS',
-        position: [1.05, -0.9, -0.25],
-        curveLift: [0.6, 0.45, -0.35],
+        position: [1.12, 1.6, 0.58],
+        curveLift: [0.62, 0.32, 0.28],
         evidenceTitle: 'Dual-Signal Reciprocal Rank Fusion over Portfolio Chunks',
         evidenceDetail:
           'Merges HNSW cosine similarity with Postgres GIN full-text ranking through an isolated read-only DB role.',
@@ -337,8 +343,8 @@ export const SKILL_TREE_PILLARS: SkillTreePillar[] = [
         badge: 'Hardened',
         tone: 'accent',
         role: 'HMAC, Zod & BotGuard',
-        position: [2.95, 0.25, 0.7],
-        curveLift: [1.5, 0.95, 0.45],
+        position: [2.68, 0.48, -0.25],
+        curveLift: [1.12, 0.08, -0.12],
         evidenceTitle: 'Signed Vercel BFF to Render API Boundary',
         evidenceDetail:
           'Enforces timestamped HMAC-SHA256 signatures, sliding-window rate limits, input sanitization, and prompt-extraction filters.',
@@ -365,9 +371,11 @@ export const SKILL_TREE_PILLARS: SkillTreePillar[] = [
     cadence: 'Live Infra',
     tone: 'green',
     accentHex: '#14b8a6',
+    lightAccentHex: '#0d9488',
     secondaryHex: '#30d158',
     tagline: 'Serverless Postgres, S3 storage & C systems',
-    rootPosition: [0, 1.55, 0],
+    trunkBasePosition: [0, -2.02, 0],
+    rootPosition: [0, -0.52, 0],
     rootSummary:
       'Serverless Neon Postgres 18 with Drizzle ORM, S3 credential buckets, HNSW/GIN indexing, and foundational C systems.',
     rootAchievements: [
@@ -382,8 +390,8 @@ export const SKILL_TREE_PILLARS: SkillTreePillar[] = [
         badge: 'Live in Prod',
         tone: 'green',
         role: 'Drizzle ORM & Branching',
-        position: [-2.9, 0.15, 0.7],
-        curveLift: [-1.4, 0.9, 0.5],
+        position: [-2.65, 0.5, 0.45],
+        curveLift: [-1.1, 0.08, 0.22],
         evidenceTitle: 'Primary Serverless Portfolio DB + portfolio_rag_ro Role',
         evidenceDetail:
           'Powers projects, certs, field notes, DSA commits, and Neon Functions with parameterized queries and read-role isolation.',
@@ -406,8 +414,8 @@ export const SKILL_TREE_PILLARS: SkillTreePillar[] = [
         badge: 'Live in Prod',
         tone: 'green',
         role: 'Credential Asset Buckets',
-        position: [-0.95, -0.95, 1.05],
-        curveLift: [-0.5, 0.45, 0.85],
+        position: [-1.05, 1.54, -0.25],
+        curveLift: [-0.6, 0.3, -0.14],
         evidenceTitle: '8 Verified Certification PDFs & Thumbnails in S3',
         evidenceDetail:
           'Stores high-resolution Cisco, Microsoft, IBM, Kaggle, HP LIFE, Google, and HackerRank credential files on Neon branch storage.',
@@ -430,8 +438,8 @@ export const SKILL_TREE_PILLARS: SkillTreePillar[] = [
         badge: 'Daily Data',
         tone: 'accent',
         role: 'HNSW, GIN & Schemas',
-        position: [1.0, -0.9, -0.25],
-        curveLift: [0.55, 0.45, -0.35],
+        position: [1.1, 1.58, 0.56],
+        curveLift: [0.62, 0.32, 0.28],
         evidenceTitle: 'Indexed Portfolio Schema & Analytical Queries',
         evidenceDetail:
           'Combines pgvector HNSW vector indexes with GIN tsvector indexes and clean relational constraints.',
@@ -454,8 +462,8 @@ export const SKILL_TREE_PILLARS: SkillTreePillar[] = [
         badge: 'Foundations',
         tone: 'neutral',
         role: 'Memory, Pointers & DP',
-        position: [2.95, 0.25, 0.65],
-        curveLift: [1.45, 0.95, 0.45],
+        position: [2.66, 0.48, -0.24],
+        curveLift: [1.12, 0.08, -0.12],
         evidenceTitle: 'University Systems Coursework & LCS in C',
         evidenceDetail:
           'Grounds algorithm design in manual memory layout, pointer bounds, recursion stacks, and dynamic programming.',
@@ -487,9 +495,11 @@ export const SKILL_TREE_PILLARS: SkillTreePillar[] = [
     cadence: 'JS Certified',
     tone: 'accent',
     accentHex: '#6e6bf5',
+    lightAccentHex: '#4f46e5',
     secondaryHex: '#2997ff',
     tagline: 'Next.js 16 App Router, Canvas 3D & Glass UI',
-    rootPosition: [0, 1.55, 0],
+    trunkBasePosition: [0, -2.02, 0],
+    rootPosition: [0, -0.52, 0],
     rootSummary:
       'Next.js 16 App Router, React 19 spatial interfaces, WebGL / Three.js 3D experiences, and HackerRank certified JavaScript.',
     rootAchievements: [
@@ -504,8 +514,8 @@ export const SKILL_TREE_PILLARS: SkillTreePillar[] = [
         badge: 'Certified',
         tone: 'green',
         role: 'Async Fetch & DOM State',
-        position: [-2.95, 0.2, 0.65],
-        curveLift: [-1.45, 0.9, 0.45],
+        position: [-2.68, 0.52, 0.48],
+        curveLift: [-1.12, 0.08, 0.24],
         evidenceTitle: 'HackerRank JavaScript (Basic) Certified',
         evidenceDetail:
           'Drives interactive client state, Web Audio tactile ticks, live GitHub REST sync, and Spotlight command navigation.',
@@ -534,8 +544,8 @@ export const SKILL_TREE_PILLARS: SkillTreePillar[] = [
         badge: 'Live in Prod',
         tone: 'accent',
         role: 'SSR, BFF & Vercel Deploy',
-        position: [-1.05, -0.95, 1.0],
-        curveLift: [-0.5, 0.45, 0.8],
+        position: [-1.1, 1.56, -0.26],
+        curveLift: [-0.62, 0.32, -0.14],
         evidenceTitle: 'Portfolio v2 + CareerCompass AI Frontend',
         evidenceDetail:
           'Server-rendered initial Postgres data with automatic seed fallback and clean client-side view switching.',
@@ -562,8 +572,8 @@ export const SKILL_TREE_PILLARS: SkillTreePillar[] = [
         badge: 'Interactive',
         tone: 'accent',
         role: '360° Globe & R3F Tree',
-        position: [1.05, -0.9, -0.2],
-        curveLift: [0.55, 0.45, -0.3],
+        position: [1.14, 1.58, 0.56],
+        curveLift: [0.64, 0.32, 0.28],
         evidenceTitle: 'Interactive Dotted Globe, 3D Core & Spatial R3F Tree',
         evidenceDetail:
           'Pointer-reactive Fibonacci globe rotation, 5-mode procedural wireframes, and this React Three Fiber spatial capability tree.',
@@ -586,11 +596,11 @@ export const SKILL_TREE_PILLARS: SkillTreePillar[] = [
         badge: 'Design System',
         tone: 'neutral',
         role: 'Dark/Light Optics & Motion',
-        position: [2.95, 0.25, 0.65],
-        curveLift: [1.45, 0.95, 0.45],
+        position: [2.66, 0.48, -0.24],
+        curveLift: [1.12, 0.08, -0.12],
         evidenceTitle: 'Apple-Inspired Spatial Interface & Motion Craft',
         evidenceDetail:
-          'Dual-theme token palette, obsidian dark-glass surfaces, spring physics, and reduced-motion accessibility.',
+          'Dual-theme token palette, frosted pearl & obsidian glass surfaces, spring physics, and reduced-motion accessibility.',
         projectsBuilt: [
           {
             name: 'Liquid Glass Spatial Design System',

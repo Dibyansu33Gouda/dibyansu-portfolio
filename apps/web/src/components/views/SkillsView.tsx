@@ -192,6 +192,7 @@ function DarkGlassPillarCard({
       style={
         {
           '--pillar-accent': pillar.accentHex,
+          '--pillar-light-accent': pillar.lightAccentHex,
           '--pillar-secondary': pillar.secondaryHex,
           opacity: dimmed ? 0.45 : 1,
           rotateX,
@@ -584,7 +585,7 @@ export function SkillsView({
                 Interactive 3D Capability Tree
               </strong>
               <span style={{ fontSize: 12.5, color: 'var(--muted)' }}>
-                Select any dark-glass pillar below to launch its 3D spatial branch constellation and proof-of-work walkthrough.
+                Select any core pillar below to grow its 3D spatial capability tree and inspect shipped proof of work.
               </span>
             </div>
             <div className="chip-scroller" style={{ margin: 0, padding: 0 }}>
