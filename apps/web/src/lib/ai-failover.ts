@@ -83,7 +83,7 @@ export async function runEdgeChatFailover(query: string): Promise<EdgeFailoverCh
     try {
       const groq = createGroq({ apiKey: groqKey });
       const res = await generateText({
-        model: groq('llama-3.3-70b-versatile'),
+        model: groq('openai/gpt-oss-120b'),
         system: systemPrompt,
         prompt: userPrompt,
       });
@@ -91,7 +91,7 @@ export async function runEdgeChatFailover(query: string): Promise<EdgeFailoverCh
       return {
         answer: clean,
         provider: 'vercel-edge-groq',
-        model: 'llama-3.3-70b-versatile',
+        model: 'openai/gpt-oss-120b',
         rag_mode: 'edge_lexical_failover',
         citations,
         redirect_target: redirect,

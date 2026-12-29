@@ -24,7 +24,7 @@ from app.schemas.models import (
 )
 from app.services.rag import format_retrieved_context, retrieve_portfolio_context
 
-GROQ_MODEL = "llama-3.3-70b-versatile"
+GROQ_MODEL = "openai/gpt-oss-120b"
 GEMINI_MODEL = "gemini-helium"
 GROQ_API_URL = "https://api.groq.com/openai/v1/chat/completions"
 
@@ -60,7 +60,7 @@ async def _call_groq(
         "model": GROQ_MODEL,
         "messages": messages,
         "temperature": 0.2,
-        "max_tokens": 520,
+        "max_tokens": 1400,
     }
     if json_mode:
         payload["response_format"] = {"type": "json_object"}
@@ -271,6 +271,15 @@ def _deterministic_sandbox(req: SandboxRequest) -> SandboxResponse:
     )
 
 
+def _strip_json_fences(raw: str) -> str:
+    cleaned = raw.strip()
+    if cleaned.startswith("```"):
+        cleaned = cleaned.split("\n", 1)[-1]
+        if cleaned.endswith("```"):
+            cleaned = cleaned.rsplit("```", 1)[0]
+    return cleaned.strip()
+
+
 async def run_career_sandbox(
     req: SandboxRequest,
     settings: Settings,
@@ -279,30 +288,53 @@ async def run_career_sandbox(
     """Runs CareerCompass AI proof pipeline returning strict Pydantic V2 roadmap JSON."""
     t0 = time.perf_counter()
     baseline = _deterministic_sandbox(req)
-    if not _has_real_key(settings.groq_api_key, "gsk_your"):
+    has_groq = _has_real_key(settings.groq_api_key, "gsk_your")
+    has_gemini = _has_real_key(settings.gemini_api_key, "AIza_your")
+    if not has_groq and not has_gemini:
         return baseline
 
     prompt = (
-        f"Generate a strictly valid JSON object matching SandboxResponse schema for role "
-        f"'{req.target_role}', level '{req.experience_level}', weekly_hours={req.weekly_hours}, "
-        f"skills={req.current_skills}. Include fields: target_role, provider ('groq'), "
-        f"readiness_score (0-100 int), matched_skills (list), skill_gaps (list), "
-        f"roadmap (list of {{phase, focus, deliverable, estimated_weeks 1..12}}), "
+        f"Generate a strictly valid JSON object matching SandboxResponse schema for target_role="
+        f"'{req.target_role}', experience_level='{req.experience_level}', weekly_hours={req.weekly_hours}, "
+        f"skills={req.current_skills}. Return ONLY JSON with exact keys: "
+        f"target_role (must be '{req.target_role}'), provider (string), readiness_score (0-100 int), "
+        f"matched_skills (list of strings), skill_gaps (list of strings), "
+        f"roadmap (list of 3 objects with {{phase, focus, deliverable, estimated_weeks (int 1..12)}}), "
         f"recommended_portfolio_project (string), latency_ms (int)."
     )
-    try:
-        raw = await _call_groq(
-            [
-                {"role": "system", "content": "Return valid JSON only. No markdown fences."},
-                {"role": "user", "content": prompt},
-            ],
-            settings.groq_api_key,
-            http_client=http_client,
-            json_mode=True,
-        )
-        parsed = SandboxResponse.model_validate_json(raw)
-        parsed.provider = "groq"
-        parsed.latency_ms = max(1, int((time.perf_counter() - t0) * 1000))
-        return parsed
-    except Exception:
-        return baseline
+
+    if has_groq:
+        try:
+            raw = await _call_groq(
+                [
+                    {"role": "system", "content": "Return valid JSON only. No markdown fences."},
+                    {"role": "user", "content": prompt},
+                ],
+                settings.groq_api_key,
+                http_client=http_client,
+                json_mode=True,
+            )
+            parsed = SandboxResponse.model_validate_json(_strip_json_fences(raw))
+            parsed.target_role = req.target_role
+            parsed.provider = "groq"
+            parsed.latency_ms = max(1, int((time.perf_counter() - t0) * 1000))
+            return parsed
+        except Exception:
+            pass
+
+    if has_gemini:
+        try:
+            raw_gemini = _call_gemini(
+                prompt,
+                "Return valid JSON only matching the requested schema. No markdown or extra commentary.",
+                settings.gemini_api_key,
+            )
+            parsed = SandboxResponse.model_validate_json(_strip_json_fences(raw_gemini))
+            parsed.target_role = req.target_role
+            parsed.provider = "gemini"
+            parsed.latency_ms = max(1, int((time.perf_counter() - t0) * 1000))
+            return parsed
+        except Exception:
+            pass
+
+    return baseline

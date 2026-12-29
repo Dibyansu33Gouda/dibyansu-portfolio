@@ -144,7 +144,7 @@ class PortfolioRepository:
         vector_rows: list[dict[str, Any]] = []
         fts_rows: list[dict[str, Any]] = []
 
-        with psycopg.connect(ro_url, connect_timeout=4) as conn:
+        with psycopg.connect(ro_url, connect_timeout=8) as conn:
             with conn.cursor() as cur:
                 if query_embedding:
                     vec_literal = "[" + ",".join(
@@ -205,7 +205,7 @@ class PortfolioRepository:
             return False
         import psycopg
 
-        with psycopg.connect(rw_url, connect_timeout=5) as conn:
+        with psycopg.connect(rw_url, connect_timeout=8) as conn:
             with conn.cursor() as cur:
                 for rec in records:
                     cur.execute(
