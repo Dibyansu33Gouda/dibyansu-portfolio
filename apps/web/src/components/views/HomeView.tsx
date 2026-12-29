@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { DottedGlobe3D } from '@/components/canvas/DottedGlobe3D';
 import { MorphCore3D } from '@/components/canvas/MorphCore3D';
+import { ArchitectureXRaySection } from '@/components/views/ArchitectureXRaySection';
 import { PALETTES } from '@/lib/ui-helpers';
 import type {
   AccentPaletteId,
@@ -73,7 +74,6 @@ interface HomeViewProps {
   onOpenAi: (preset?: string) => void;
   onCopy: (text: string, msg: string) => void;
   onQuickLook: (target: QuickLookTarget) => void;
-  onToast: (msg: string) => void;
   onTick: (freq?: number) => void;
 }
 
@@ -94,7 +94,6 @@ export function HomeView({
   onOpenAi,
   onCopy,
   onQuickLook,
-  onToast,
   onTick,
 }: HomeViewProps) {
   const [lineIdx, setLineIdx] = useState(0);
@@ -105,23 +104,11 @@ export function HomeView({
   const [litWords, setLitWords] = useState(6);
 
   const [coreMode, setCoreMode] = useState(0);
-  const [autoRotate, setAutoRotate] = useState(true);
-  const [speed, setSpeed] = useState(0.35);
-  const [grainOn, setGrainOn] = useState(false);
-  const [gyroLabel, setGyroLabel] = useState('Enable Gyroscope');
-
   const [featuredSlide, setFeaturedSlide] = useState(0);
   const [beamIdx, setBeamIdx] = useState(2);
-  const [labRadialOpen, setLabRadialOpen] = useState(false);
-
-  const [ior, setIor] = useState(0.065);
-  const [lensPos, setLensPos] = useState({ x: 50, y: 50 });
-  const [refractMapUrl, setRefractMapUrl] = useState('');
   const [tickerVals, setTickerVals] = useState([0, 0, 0, 0]);
 
   const manifestoRef = useRef<HTMLParagraphElement | null>(null);
-  const refractBoxRef = useRef<HTMLDivElement | null>(null);
-  const lensDragging = useRef(false);
 
   useEffect(() => {
     function syncIst() {
@@ -197,59 +184,6 @@ export function HomeView({
     raf = requestAnimationFrame(step);
     return () => cancelAnimationFrame(raf);
   }, [projects.length, certsCount, dsaSolvedCount]);
-
-  useEffect(() => {
-    const size = 128;
-    const half = 64;
-    const hw = 82;
-    const hh = 42;
-    const r = 42;
-    const depth = 18;
-    const data = new Uint8ClampedArray(size * size * 4);
-    for (let row = 0; row < half; row += 1) {
-      const mR = size - 1 - row;
-      const ay = -((row + 0.5) * ((2 * hh) / size) - hh);
-      const sy = ay - hh + r;
-      for (let col = 0; col < half; col += 1) {
-        const mC = size - 1 - col;
-        const ax = -((col + 0.5) * ((2 * hw) / size) - hw);
-        const sx = ax - hw + r;
-        const sdf = Math.hypot(Math.max(0, sx), Math.max(0, sy)) + Math.min(Math.max(sx, sy), 0) - r;
-        const idx = [row * size + col, row * size + mC, mR * size + col, mR * size + mC].map(
-          (v) => v * 4,
-        );
-        if (sdf >= 0) {
-          idx.forEach((i) => {
-            data[i] = data[i + 1] = data[i + 2] = 128;
-            data[i + 3] = 0;
-          });
-          continue;
-        }
-        const edge = 1 - Math.max(0, Math.min(1, 1 + sdf / depth));
-        const hx = 0.45 * (ax / hw) * edge;
-        const hy = 0.45 * (ay / hh) * edge;
-        const rP = Math.round((0.5 + hx) * 255);
-        const rM = Math.round((0.5 - hx) * 255);
-        const gP = Math.round((0.5 + hy) * 255);
-        const gM = Math.round((0.5 - hy) * 255);
-        data[idx[0]] = rP; data[idx[0] + 1] = gP; data[idx[0] + 2] = 220; data[idx[0] + 3] = 255;
-        data[idx[1]] = rM; data[idx[1] + 1] = gP; data[idx[1] + 2] = 190; data[idx[1] + 3] = 255;
-        data[idx[2]] = rP; data[idx[2] + 1] = gM; data[idx[2] + 2] = 190; data[idx[2] + 3] = 255;
-        data[idx[3]] = rM; data[idx[3] + 1] = gM; data[idx[3] + 2] = 220; data[idx[3] + 3] = 255;
-      }
-    }
-    const c = document.createElement('canvas');
-    c.width = c.height = size;
-    const ctx = c.getContext('2d');
-    if (ctx) {
-      ctx.putImageData(new ImageData(data, size, size), 0, 0);
-      setRefractMapUrl(c.toDataURL());
-    }
-  }, []);
-
-  useEffect(() => {
-    document.body.classList.toggle('grain-on', grainOn);
-  }, [grainOn]);
 
   const featuredProject = projects[featuredSlide] ?? projects[0];
   const currentBeamStage = beamStages[beamIdx] ?? beamStages[0];
@@ -351,8 +285,8 @@ export function HomeView({
           <MorphCore3D
             mode={coreMode}
             onModeChange={setCoreMode}
-            autoRotate={autoRotate}
-            speed={speed}
+            autoRotate
+            speed={0.35}
             theme={theme}
             accentColors={accentColors}
             onTick={onTick}
@@ -722,291 +656,12 @@ export function HomeView({
       {/* Borderless 360° Orbiting Dotted Globe */}
       <DottedGlobe3D theme={theme} accentRgb={accentColors[0]} onTick={onTick} />
 
-      {/* Interactive 3D Controls & Liquid Glass Optics Lab */}
-      <div className="section" id="opticsSec">
-        <div className="sec-head">
-          <div>
-            <div className="eyebrow">Design Engineering Craft</div>
-            <h2 className="sec-title">3D Motion &amp; Liquid Glass Optics Lab</h2>
-            <p className="sec-sub">
-              Tune the 3D hero physics, test real SVG SDF optical refraction, or fan out the radial action orb.
-            </p>
-          </div>
-        </div>
-
-        <div className="bento-2">
-          <div
-            className="card optics-controls-card"
-            style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 16 }}
-          >
-            <div>
-              <strong style={{ fontSize: 16.5 }}>3D Engine Physics &amp; Tactile Switches</strong>
-              <p style={{ fontSize: 13.5, color: 'var(--fg-2)', marginTop: 4 }}>
-                Live controls driving the hero particle system, film grain, and device orientation.
-              </p>
-            </div>
-
-            <div style={{ display: 'grid', gap: 12 }}>
-              <div
-                style={{
-                  padding: '12px 14px',
-                  borderRadius: 14,
-                  background: 'var(--surface-2)',
-                  border: '1px solid var(--border)',
-                }}
-              >
-                <div
-                  style={{
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    fontSize: 12.5,
-                    fontWeight: 600,
-                    marginBottom: 8,
-                  }}
-                >
-                  <span>Rotation Velocity</span>
-                  <span style={{ fontFamily: 'var(--font-mono)', color: 'var(--accent)' }}>
-                    {speed.toFixed(2)}x
-                  </span>
-                </div>
-                <input
-                  type="range"
-                  className="range-input"
-                  min={0}
-                  max={100}
-                  value={Math.round(speed * 100)}
-                  onChange={(e) => setSpeed(Number(e.target.value) / 100)}
-                  aria-label="Rotation Velocity"
-                />
-              </div>
-
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-                <div
-                  style={{
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    padding: '11px 13px',
-                    borderRadius: 14,
-                    background: 'var(--surface-2)',
-                    border: '1px solid var(--border)',
-                    fontSize: 13,
-                    fontWeight: 600,
-                  }}
-                >
-                  <span>Auto-Rotate</span>
-                  <button
-                    type="button"
-                    className={`switch${autoRotate ? ' on' : ''}`}
-                    aria-label="Toggle auto rotate"
-                    onClick={() => {
-                      onTick(520);
-                      setAutoRotate((v) => !v);
-                    }}
-                  />
-                </div>
-                <div
-                  style={{
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    padding: '11px 13px',
-                    borderRadius: 14,
-                    background: 'var(--surface-2)',
-                    border: '1px solid var(--border)',
-                    fontSize: 13,
-                    fontWeight: 600,
-                  }}
-                >
-                  <span>Film Grain</span>
-                  <button
-                    type="button"
-                    className={`switch${grainOn ? ' on' : ''}`}
-                    aria-label="Toggle film grain"
-                    onClick={() => {
-                      onTick(520);
-                      setGrainOn((v) => !v);
-                    }}
-                  />
-                </div>
-              </div>
-            </div>
-
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
-              <button
-                type="button"
-                className="btn-secondary"
-                style={{ height: 38, fontSize: 13 }}
-                onClick={async () => {
-                  try {
-                    const devOrient = window.DeviceOrientationEvent as unknown as {
-                      requestPermission?: () => Promise<string>;
-                    };
-                    if (devOrient && typeof devOrient.requestPermission === 'function') {
-                      const res = await devOrient.requestPermission();
-                      if (res !== 'granted') {
-                        onToast('Gyroscope permission denied');
-                        return;
-                      }
-                    }
-                    setGyroLabel('Gyroscope Active');
-                    onToast('Tilt device or drag the 3D core directly');
-                  } catch {
-                    onToast('Drag the 3D core directly');
-                  }
-                }}
-              >
-                {gyroLabel}
-              </button>
-
-              <div className={`radial-wrap fan-left${labRadialOpen ? ' open' : ''}`}>
-                <button
-                  type="button"
-                  className="radial-trigger"
-                  aria-label="Radial quick actions"
-                  onClick={() => {
-                    onTick(620);
-                    setLabRadialOpen((v) => !v);
-                  }}
-                >
-                  +
-                </button>
-                <button
-                  type="button"
-                  className="radial-orb"
-                  title="Copy Email"
-                  onClick={() => onCopy(email, 'Email copied')}
-                >
-                  <svg width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.9" viewBox="0 0 24 24">
-                    <rect x="3" y="5" width="18" height="14" rx="2" />
-                    <path d="m3 7 9 6 9-6" />
-                  </svg>
-                </button>
-                <button
-                  type="button"
-                  className="radial-orb"
-                  title="GitHub"
-                  onClick={() => window.open(githubUrl, '_blank', 'noopener,noreferrer')}
-                >
-                  <svg width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.9" viewBox="0 0 24 24">
-                    <circle cx="18" cy="18" r="3" />
-                    <circle cx="6" cy="6" r="3" />
-                    <path d="M6 9v12M13 6h3a2 2 0 0 1 2 2v7" />
-                  </svg>
-                </button>
-                <button
-                  type="button"
-                  className="radial-orb"
-                  title="Ask AI"
-                  onClick={() => onOpenAi()}
-                >
-                  <svg width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.9" viewBox="0 0 24 24">
-                    <path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z" />
-                  </svg>
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <div className="card">
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
-              <strong style={{ fontSize: 16.5 }}>SVG Optical Refraction Capsule</strong>
-              <span style={{ fontFamily: 'var(--font-mono)', fontSize: 12, color: 'var(--accent)' }}>
-                {ior.toFixed(3)} IOR
-              </span>
-            </div>
-
-            {refractMapUrl && (
-              <svg width="0" height="0" style={{ position: 'absolute', pointerEvents: 'none' }} aria-hidden="true">
-                <defs>
-                  <filter
-                    id="lgF"
-                    filterUnits="objectBoundingBox"
-                    primitiveUnits="objectBoundingBox"
-                    x="0"
-                    y="0"
-                    width="1"
-                    height="1"
-                  >
-                    <feFlood floodColor="rgb(128,128,128)" result="bg" />
-                    <feImage
-                      href={refractMapUrl}
-                      x={((lensPos.x / 100) - 0.2).toFixed(3)}
-                      y={((lensPos.y / 100) - 0.22).toFixed(3)}
-                      width="0.40"
-                      height="0.44"
-                      preserveAspectRatio="none"
-                      result="rm"
-                    />
-                    <feComposite in="rm" in2="bg" operator="over" result="m" />
-                    <feDisplacementMap
-                      in="SourceGraphic"
-                      in2="m"
-                      scale={ior}
-                      xChannelSelector="R"
-                      yChannelSelector="G"
-                    />
-                  </filter>
-                </defs>
-              </svg>
-            )}
-
-            <div ref={refractBoxRef} className="refract-box">
-              <div
-                className="refract-target"
-                style={{ filter: refractMapUrl ? 'url(#lgF)' : undefined }}
-              >
-                <div>
-                  <h4>
-                    Spatial Optics
-                    <br />
-                    <span style={{ color: 'var(--accent)' }}>Over Live DOM</span>
-                  </h4>
-                </div>
-              </div>
-              <div
-                className="glass-lens"
-                style={{ left: `${lensPos.x}%`, top: `${lensPos.y}%` }}
-                aria-label="Drag optical refraction lens"
-                onPointerDown={(e) => {
-                  lensDragging.current = true;
-                  e.currentTarget.setPointerCapture(e.pointerId);
-                }}
-                onPointerMove={(e) => {
-                  if (!lensDragging.current || !refractBoxRef.current) return;
-                  const rb = refractBoxRef.current.getBoundingClientRect();
-                  const xp = Math.max(0.18, Math.min(0.82, (e.clientX - rb.left) / rb.width));
-                  const yp = Math.max(0.24, Math.min(0.76, (e.clientY - rb.top) / rb.height));
-                  setLensPos({ x: xp * 100, y: yp * 100 });
-                }}
-                onPointerUp={() => {
-                  lensDragging.current = false;
-                }}
-              />
-            </div>
-
-            <div
-              style={{
-                marginTop: 12,
-                padding: '10px 14px',
-                borderRadius: 14,
-                background: 'var(--surface-2)',
-                border: '1px solid var(--border)',
-              }}
-            >
-              <input
-                type="range"
-                className="range-input"
-                min={15}
-                max={110}
-                value={Math.round(ior * 1000)}
-                onChange={(e) => setIor(Number(e.target.value) / 1000)}
-                aria-label="Optical refraction IOR"
-              />
-            </div>
-          </div>
-        </div>
-      </div>
+      {/* Interactive 3D Architecture X-Ray Showcase */}
+      <ArchitectureXRaySection
+        projects={projects}
+        onNavigate={onNavigate}
+        onTick={onTick}
+      />
     </section>
   );
 }

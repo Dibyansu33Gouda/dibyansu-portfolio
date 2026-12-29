@@ -32,6 +32,7 @@ export function PortfolioApp({ initialOverview }: PortfolioAppProps) {
   const [activeView, setActiveView] = useState<ViewId>('home');
   const [activeCaseSlug, setActiveCaseSlug] = useState<string | null>(null);
   const [activeNoteSlug, setActiveNoteSlug] = useState<string | null>(null);
+  const [activeSkillPillar, setActiveSkillPillar] = useState<string | null>(null);
   const [theme, setTheme] = useState<ThemeMode>('light');
   const [palette, setPalette] = useState<AccentPaletteId>('blue');
   const [soundOn, setSoundOn] = useState(true);
@@ -110,6 +111,7 @@ export function PortfolioApp({ initialOverview }: PortfolioAppProps) {
       setActiveView(view);
       setActiveCaseSlug(view === 'projects' && caseSlug ? caseSlug : null);
       setActiveNoteSlug(view === 'notes' && caseSlug ? caseSlug : null);
+      setActiveSkillPillar(view === 'skills' && caseSlug ? caseSlug : null);
       const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
     },
@@ -207,10 +209,10 @@ export function PortfolioApp({ initialOverview }: PortfolioAppProps) {
             s.open ? { ...s, open: false } : { open: true, title: 'Navigation', mode: 'mobile' },
           );
         }}
-        onJumpOptics={() => {
+        onJumpArchitecture={() => {
           navigateTo('home');
           window.setTimeout(() => {
-            document.getElementById('opticsSec')?.scrollIntoView({ behavior: 'smooth' });
+            document.getElementById('architectureSec')?.scrollIntoView({ behavior: 'smooth' });
           }, 90);
         }}
       />
@@ -242,7 +244,6 @@ export function PortfolioApp({ initialOverview }: PortfolioAppProps) {
               onTick(620);
               setQuickLook(target);
             }}
-            onToast={addToast}
             onTick={onTick}
           />
         )}
@@ -277,10 +278,12 @@ export function PortfolioApp({ initialOverview }: PortfolioAppProps) {
 
         {activeView === 'skills' && (
           <SkillsView
+            key={activeSkillPillar ?? 'default'}
             skills={overview.skills}
             certifications={overview.certifications}
             dsaSnapshot={overview.dsa.snapshot}
             constInfo={overview.meta.const_info}
+            initialPillarId={activeSkillPillar}
             onNavigate={navigateTo}
             onQuickLook={(target) => {
               onTick(620);

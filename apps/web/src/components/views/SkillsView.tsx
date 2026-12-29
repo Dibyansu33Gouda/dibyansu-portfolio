@@ -43,6 +43,7 @@ interface SkillsViewProps {
   certifications?: CertificationItem[];
   dsaSnapshot: DsaSnapshotDto;
   constInfo: readonly (readonly [string, string])[];
+  initialPillarId?: string | null;
   onNavigate: (view: ViewId, itemSlug?: string) => void;
   onQuickLook?: (target: QuickLookTarget) => void;
   onTick: (freq?: number) => void;
@@ -234,13 +235,14 @@ export function SkillsView({
   certifications,
   dsaSnapshot,
   constInfo,
+  initialPillarId,
   onNavigate,
   onQuickLook,
   onTick,
 }: SkillsViewProps) {
   const [range, setRange] = useState<'6m' | '1y'>('6m');
   const [domain, setDomain] = useState<'all' | 'ai' | 'data' | 'frontend'>('all');
-  const [openPillarId, setOpenPillarId] = useState<string | null>(null);
+  const [openPillarId, setOpenPillarId] = useState<string | null>(initialPillarId ?? null);
   const [selectedBranchId, setSelectedBranchId] = useState<string | null>(null);
   const [closingPillarId, setClosingPillarId] = useState<string | null>(null);
   const [pendingOpen, setPendingOpen] = useState<{

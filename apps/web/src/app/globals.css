@@ -104,10 +104,9 @@ a:hover { text-decoration: underline; }
 }
 .hero-field-canvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -2; pointer-events: none; opacity: 0.72; }
 .grain {
-  position: fixed; inset: 0; z-index: 95; pointer-events: none; opacity: 0; transition: opacity 0.35s;
+  position: fixed; inset: 0; z-index: 95; pointer-events: none; opacity: 0;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.88' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E");
 }
-body.grain-on .grain { opacity: 0.045; }
 .scroll-progress-bar {
   position: fixed; top: 0; left: 0; height: 2.5px; z-index: 120;
   background: linear-gradient(90deg, var(--accent), var(--accent-2));
@@ -418,27 +417,10 @@ body.loaded .hero-load { opacity: 1; transform: none; transition: opacity 0.65s 
 .worm-dot { width: 8px; height: 8px; border-radius: 9999px; border: 0; background: var(--border-strong); cursor: pointer; transition: width 0.36s var(--ease-spring), background-color 0.2s; }
 .worm-dot.active { width: 32px; background: var(--accent); }
 
-/* Globe & Optics Lab */
+/* Dotted Globe */
 .globe-wrap { text-align: center; padding: 20px 0; }
 .globe-canvas { display: block; margin: 0; position: relative; z-index: 2; max-width: 100%; cursor: grab; touch-action: none; }
 .globe-canvas:active { cursor: grabbing; }
-.refract-box { position: relative; height: 215px; border-radius: 18px; border: 1px solid var(--border); overflow: hidden; display: grid; place-items: center; user-select: none; background: var(--surface-2); }
-.refract-target {
-  position: absolute; inset: 0; display: grid; place-items: center; text-align: center;
-  background-image:
-    radial-gradient(circle at 25% 30%, var(--accent-soft), transparent 55%),
-    linear-gradient(to right, var(--border) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--border) 1px, transparent 1px);
-  background-size: 100% 100%, 24px 24px, 24px 24px;
-}
-.refract-target h4 { font-family: var(--font-display); font-size: 30px; font-weight: 700; letter-spacing: -0.04em; line-height: 1.06; }
-.glass-lens {
-  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 170px; height: 84px;
-  border-radius: 9999px; cursor: grab; z-index: 4; touch-action: none;
-  background: radial-gradient(circle at 32% 28%, rgba(255,255,255,0.22), transparent 65%);
-  border: 1.5px solid rgba(255,255,255,0.55);
-  box-shadow: 0 16px 34px rgba(0,0,0,0.25), inset 0 1.5px 2px rgba(255,255,255,0.65);
-}
 .range-input { -webkit-appearance: none; appearance: none; width: 100%; height: 6px; border-radius: 99px; background: var(--surface-3); outline: none; cursor: pointer; }
 .range-input::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%; background: var(--surface); border: 1.5px solid var(--border-strong); box-shadow: 0 2px 8px rgba(0,0,0,0.3); }
 .switch { position: relative; width: 42px; height: 24px; border-radius: 99px; border: 0; background: var(--surface-3); cursor: pointer; transition: background 0.2s; flex-shrink: 0; }
@@ -670,8 +652,592 @@ body.loaded .blur-word { opacity: 1; filter: blur(0); transform: none; }
 .svg-draw-line { transition: stroke-dashoffset 0.72s var(--ease); }
 .dsa-ring-circle { transition: stroke-dashoffset 0.75s var(--ease); }
 .nowrap-badge { white-space: nowrap; flex-shrink: 0; font-family: var(--font-mono); font-size: 11.5px; }
-.optics-controls-card { overflow: visible !important; }
-.optics-controls-card::after { display: none; }
+
+/* 3D Architecture X-Ray Showcase */
+.xray-sec-head {
+  align-items: flex-end;
+}
+.xray-controls-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.xray-switcher-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 4px;
+  border-radius: 9999px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+.xray-switch-btn {
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--fg-2);
+  border-radius: 9999px;
+  padding: 6px 13px;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  transition: background-color 0.2s var(--ease), color 0.2s var(--ease), border-color 0.2s var(--ease), box-shadow 0.2s var(--ease);
+}
+.xray-switch-btn:hover {
+  color: var(--fg);
+}
+.xray-switch-btn.active {
+  background: #0d1017;
+  border-color: rgba(255, 255, 255, 0.16);
+  color: #f8fafc;
+  font-weight: 600;
+  box-shadow: 0 6px 16px -8px rgba(2, 6, 23, 0.65);
+}
+[data-theme="dark"] .xray-switch-btn.active {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.22);
+}
+.xray-switch-num {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--muted);
+}
+.xray-switch-btn.active .xray-switch-num {
+  color: #cbd5e1;
+}
+.xray-next-btn,
+.xray-cycle-btn {
+  height: 36px;
+  padding: 0 13px;
+  border-radius: 9999px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--fg-2);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+  transition: border-color 0.2s var(--ease), color 0.2s var(--ease), background-color 0.2s var(--ease), transform 0.16s var(--ease);
+}
+.xray-next-btn:hover,
+.xray-cycle-btn:hover {
+  color: var(--fg);
+  border-color: var(--fg-2);
+  transform: translateY(-1px);
+}
+.xray-cycle-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--muted);
+  transition: background-color 0.2s, box-shadow 0.2s;
+}
+.xray-cycle-btn.active {
+  border-color: var(--fg);
+  color: var(--fg);
+  background: var(--surface-2);
+}
+.xray-cycle-btn.active .xray-cycle-dot {
+  background: var(--green);
+  box-shadow: 0 0 8px var(--green);
+}
+
+.xray-studio-shell {
+  display: grid;
+  grid-template-columns: 1.42fr 1fr;
+  gap: 18px;
+  align-items: stretch;
+}
+@media (max-width: 960px) {
+  .xray-studio-shell {
+    grid-template-columns: 1fr;
+  }
+}
+
+.xray-viewport-col {
+  position: relative;
+  border-radius: 22px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 540px;
+  background: radial-gradient(circle at 52% 38%, #161b26 0%, #07080c 72%);
+  border: 1px solid rgba(17, 19, 23, 0.16);
+  box-shadow: 0 24px 54px -26px rgba(15, 23, 42, 0.34);
+  color: #f8fafc;
+}
+[data-theme="dark"] .xray-viewport-col {
+  border-color: rgba(255, 255, 255, 0.11);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 24px 60px -24px rgba(0, 0, 0, 0.85);
+}
+@media (max-width: 767px) {
+  .xray-viewport-col {
+    min-height: 440px;
+  }
+}
+
+.xray-hud-top {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  right: 16px;
+  z-index: 16;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  pointer-events: none;
+}
+.xray-hud-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(12, 14, 20, 0.74);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 12px;
+  font-weight: 500;
+  color: #f8fafc;
+}
+.xray-hud-code {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  color: #cbd5e1;
+}
+.xray-hud-sep {
+  color: rgba(148, 163, 184, 0.55);
+}
+.xray-hud-status {
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(12, 14, 20, 0.66);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.03em;
+  color: rgba(203, 213, 225, 0.76);
+}
+
+.xray-canvas-stage,
+.xray-canvas-loading {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  min-height: 440px;
+  cursor: grab;
+  touch-action: pan-y;
+}
+.xray-canvas-stage:active {
+  cursor: grabbing;
+}
+@media (max-width: 767px) {
+  .xray-canvas-stage,
+  .xray-canvas-loading {
+    min-height: 350px;
+  }
+}
+.xray-canvas-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: rgba(226, 232, 240, 0.68);
+}
+.xray-pulse-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #e2e8f0;
+  box-shadow: 0 0 10px rgba(248, 250, 252, 0.75);
+}
+
+/* Floating 3D Slab Telemetry Tag */
+.xray-slab-tag-wrap {
+  display: inline-flex;
+  align-items: center;
+  transform: translate(0, -50%);
+  pointer-events: none;
+}
+.xray-slab-stem {
+  width: 12px;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(226, 232, 240, 0.55), rgba(226, 232, 240, 0.16));
+  flex-shrink: 0;
+}
+.xray-slab-tag-wrap.active .xray-slab-stem,
+.xray-slab-tag-wrap.hovered .xray-slab-stem {
+  background: rgba(248, 250, 252, 0.85);
+}
+.xray-slab-tag {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 9px;
+  border-radius: 8px;
+  background: rgba(11, 13, 19, 0.78);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: rgba(226, 232, 240, 0.82);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 0.18s ease, background-color 0.18s ease, color 0.18s ease;
+}
+.xray-slab-tag:hover,
+.xray-slab-tag.hovered,
+.xray-slab-tag.active {
+  border-color: rgba(248, 250, 252, 0.55);
+  background: rgba(18, 22, 32, 0.94);
+  color: #ffffff;
+}
+.xray-slab-num {
+  color: rgba(148, 163, 184, 0.85);
+}
+.xray-slab-tag.active .xray-slab-num {
+  color: #f8fafc;
+}
+
+/* Explode Stack Dock */
+.xray-explode-dock {
+  position: relative;
+  z-index: 16;
+  margin: 0 14px 14px;
+  padding: 11px 14px;
+  border-radius: 14px;
+  background: rgba(12, 14, 20, 0.78);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  display: grid;
+  gap: 8px;
+}
+.xray-explode-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+}
+.xray-explode-label {
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: rgba(241, 245, 249, 0.9);
+}
+.xray-explode-val {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: #f8fafc;
+  font-variant-numeric: tabular-nums;
+}
+.xray-slider-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.xray-snap-btn {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(148, 163, 184, 0.88);
+  border-radius: 7px;
+  padding: 3px 7px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  cursor: pointer;
+  transition: border-color 0.18s, color 0.18s, background-color 0.18s;
+}
+.xray-snap-btn:hover,
+.xray-snap-btn.active {
+  border-color: rgba(248, 250, 252, 0.42);
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+}
+.xray-range-input {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: 1;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  outline: none;
+  cursor: pointer;
+}
+.xray-range-input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #f8fafc;
+  border: 2px solid #0f172a;
+  box-shadow: 0 0 0 1px rgba(248, 250, 252, 0.65), 0 4px 12px rgba(0, 0, 0, 0.45);
+  cursor: grab;
+}
+.xray-range-input::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #f8fafc;
+  border: 2px solid #0f172a;
+  box-shadow: 0 0 0 1px rgba(248, 250, 252, 0.65), 0 4px 12px rgba(0, 0, 0, 0.45);
+  cursor: grab;
+}
+
+/* Layer Dossier Side Panel */
+.xray-dossier-panel {
+  border-radius: 22px;
+  padding: 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+}
+[data-theme="dark"] .xray-dossier-panel {
+  background: linear-gradient(165deg, rgba(16, 20, 30, 0.96), rgba(9, 11, 17, 0.98));
+  border-color: rgba(255, 255, 255, 0.11);
+}
+.xray-dossier-sys-head {
+  display: grid;
+  gap: 6px;
+}
+.xray-dossier-sys-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.xray-sys-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.xray-sys-title {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.028em;
+  line-height: 1.15;
+  color: var(--fg);
+}
+.xray-sys-summary {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--fg-2);
+}
+
+.xray-layer-tabs {
+  display: grid;
+  gap: 6px;
+}
+.xray-layer-tab {
+  width: 100%;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  border-radius: 12px;
+  padding: 9px 12px;
+  display: grid;
+  grid-template-columns: 24px 1fr auto;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.2s var(--ease), background-color 0.2s var(--ease), transform 0.16s var(--ease);
+}
+.xray-layer-tab:hover,
+.xray-layer-tab.hovered {
+  border-color: var(--border-strong);
+  transform: translateX(2px);
+}
+.xray-layer-tab.active {
+  background: #0d1017;
+  border-color: rgba(255, 255, 255, 0.22);
+  color: #f8fafc;
+}
+[data-theme="dark"] .xray-layer-tab.active {
+  background: rgba(255, 255, 255, 0.09);
+  border-color: rgba(248, 250, 252, 0.34);
+}
+.xray-layer-tab-num {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.xray-layer-tab.active .xray-layer-tab-num {
+  color: #cbd5e1;
+}
+.xray-layer-tab-name {
+  font-size: 13px;
+  font-weight: 600;
+}
+.xray-layer-tab-tech {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--muted);
+}
+.xray-layer-tab.active .xray-layer-tab-tech {
+  color: rgba(226, 232, 240, 0.78);
+}
+
+.xray-dossier-card {
+  border-radius: 16px;
+  padding: 15px 16px;
+  background: var(--surface-2);
+  border: 1px solid var(--border-strong);
+  display: grid;
+  gap: 10px;
+}
+[data-theme="dark"] .xray-dossier-card {
+  background: rgba(255, 255, 255, 0.035);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+.xray-dossier-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.xray-dossier-layer-kicker {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.xray-dossier-telemetry {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  color: var(--fg);
+}
+.xray-dossier-tech {
+  font-family: var(--font-display);
+  font-size: 16.5px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--fg);
+}
+.xray-dossier-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.xray-dossier-tag {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--fg-2);
+}
+.xray-dossier-detail {
+  font-size: 13.5px;
+  line-height: 1.52;
+  color: var(--fg-2);
+}
+
+.xray-dossier-foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding-top: 2px;
+}
+.xray-case-link {
+  width: 100%;
+  height: 42px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: #0d1017;
+  color: #f8fafc;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: transform 0.18s var(--ease), background-color 0.18s ease, border-color 0.18s ease;
+}
+.xray-case-link:hover {
+  background: #171d29;
+  border-color: rgba(248, 250, 252, 0.35);
+  transform: translateY(-1px);
+}
+[data-theme="dark"] .xray-case-link {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.22);
+}
+[data-theme="dark"] .xray-case-link:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+/* WebGL Fallback Stack */
+.xray-fallback-stack {
+  padding: 64px 16px 16px;
+  display: grid;
+  gap: 10px;
+}
+.xray-fallback-slab {
+  text-align: left;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.04);
+  color: #f8fafc;
+  display: grid;
+  gap: 3px;
+  cursor: pointer;
+}
+.xray-fallback-slab.active {
+  border-color: rgba(248, 250, 252, 0.55);
+  background: rgba(255, 255, 255, 0.1);
+}
+.xray-fallback-top {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: #94a3b8;
+}
+.xray-fallback-slab strong {
+  font-size: 13.5px;
+}
+.xray-fallback-slab > span {
+  font-size: 12px;
+  color: #cbd5e1;
+}
 
 /* V7.1 Skills, DSA, Contact Enrichment */
 .prof-list { display: grid; gap: 11px; margin-top: 12px; }
