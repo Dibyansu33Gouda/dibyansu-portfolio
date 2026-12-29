@@ -943,7 +943,8 @@ body.loaded .blur-word { opacity: 1; filter: blur(0); transform: none; }
   position: relative;
   border-radius: 22px;
   overflow: hidden;
-  background: radial-gradient(circle at 50% 42%, #0e1118 0%, #08090d 72%);
+  background:
+    radial-gradient(ellipse 84% 64% at 50% 18%, #131722 0%, #0b0e15 48%, #07080c 100%);
   border: 1px solid rgba(17, 19, 23, 0.14);
   box-shadow: 0 20px 50px -24px rgba(15, 23, 42, 0.24);
   color: #f8fafc;
@@ -982,9 +983,9 @@ body.loaded .blur-word { opacity: 1; filter: blur(0); transform: none; }
 
 .tree-stage-chrome {
   position: absolute;
-  top: 14px;
-  left: 14px;
-  right: 14px;
+  top: 20px;
+  left: 20px;
+  right: 20px;
   z-index: 20;
   display: flex;
   align-items: flex-start;
@@ -1044,8 +1045,10 @@ body.loaded .blur-word { opacity: 1; filter: blur(0); transform: none; }
   text-align: left;
   transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
 }
-.tree-index-item:hover {
-  background: rgba(255, 255, 255, 0.05);
+.tree-index-item:hover,
+.tree-index-item.hovered {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.1);
   color: #f8fafc;
 }
 .tree-index-item.active {
@@ -1127,15 +1130,48 @@ body.loaded .blur-word { opacity: 1; filter: blur(0); transform: none; }
   .tree-index-num { display: none; }
 }
 
-/* Minimalist Editorial Telemetry Labels */
+/* Minimalist Editorial Telemetry Labels + 12px Hairline Connectors */
+.tree-telemetry-wrap {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+}
+.tree-telemetry-wrap.child {
+  transform: translate(-50%, 0);
+}
+.tree-telemetry-wrap.root {
+  transform: translate(-50%, -100%);
+}
+.tree-telemetry-stem {
+  width: 1px;
+  height: 12px;
+  flex-shrink: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, background 0.2s ease;
+}
+.tree-telemetry-wrap.child .tree-telemetry-stem {
+  background: linear-gradient(to bottom, rgba(226, 232, 240, 0.42), rgba(226, 232, 240, 0.14));
+}
+.tree-telemetry-wrap.root .tree-telemetry-stem {
+  background: linear-gradient(to top, rgba(248, 250, 252, 0.48), rgba(226, 232, 240, 0.14));
+}
+.tree-telemetry-wrap.hovered .tree-telemetry-stem,
+.tree-telemetry-wrap.active .tree-telemetry-stem {
+  background: rgba(248, 250, 252, 0.72);
+}
+.tree-telemetry-wrap.dimmed .tree-telemetry-stem {
+  opacity: 0.24;
+}
 .tree-telemetry-label {
+  pointer-events: auto;
   display: inline-flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 1px;
   padding: 6px 10px;
   border-radius: 10px;
-  background: rgba(12, 14, 20, 0.72);
+  background: rgba(12, 14, 20, 0.74);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   border: 1px solid rgba(255, 255, 255, 0.09);
@@ -1143,16 +1179,16 @@ body.loaded .blur-word { opacity: 1; filter: blur(0); transform: none; }
   text-align: left;
   white-space: nowrap;
   cursor: pointer;
-  transition: border-color 0.2s ease, background-color 0.2s ease, opacity 0.2s ease, transform 0.18s ease;
+  transition: border-color 0.2s ease, background-color 0.2s ease, opacity 0.2s ease;
 }
-.tree-telemetry-label:hover {
-  border-color: rgba(255, 255, 255, 0.24);
-  background: rgba(16, 19, 28, 0.84);
-  transform: translateY(-1px);
+.tree-telemetry-label:hover,
+.tree-telemetry-label.hovered {
+  border-color: rgba(255, 255, 255, 0.28);
+  background: rgba(18, 22, 32, 0.88);
 }
 .tree-telemetry-label.active {
-  border-color: rgba(255, 255, 255, 0.32);
-  background: rgba(18, 22, 32, 0.9);
+  border-color: rgba(255, 255, 255, 0.34);
+  background: rgba(18, 22, 32, 0.92);
 }
 .tree-telemetry-label.dimmed {
   opacity: 0.36;
@@ -1176,24 +1212,24 @@ body.loaded .blur-word { opacity: 1; filter: blur(0); transform: none; }
 /* Right-Side Slide-In Glassmorphic Proof-of-Work Drawer */
 .tree-proof-drawer {
   position: absolute;
-  top: 56px;
-  right: 16px;
+  top: 62px;
+  right: 20px;
   z-index: 22;
   width: 356px;
-  max-width: calc(100% - 32px);
-  max-height: 446px;
+  max-width: calc(100% - 40px);
+  max-height: 454px;
   overflow-y: auto;
   scrollbar-width: thin;
   scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
-  padding: 16px;
+  padding: 14px 16px;
   border-radius: 16px;
-  background: rgba(12, 14, 20, 0.8);
+  background: rgba(12, 14, 20, 0.82);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   border: 1px solid rgba(255, 255, 255, 0.1);
   box-shadow: none;
   display: grid;
-  gap: 13px;
+  gap: 11px;
   color: #f8fafc;
 }
 .tree-proof-drawer.mobile {
