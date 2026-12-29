@@ -60,7 +60,7 @@ export const SKILL_TREE_PILLARS: SkillTreePillar[] = [
     lightAccentHex: '#16803c',
     secondaryHex: '#94a3b8',
     tagline: 'Backend APIs, Pandas pipelines & Striver DSA',
-    rootPosition: [0.0, 1.15, -0.8],
+    rootPosition: [0.0, 1.32, -0.8],
     rootSummary:
       'Daily primary runtime powering CareerCompass AI, FIFA 2026 Per-90 EDA, CLI tooling, and Striver A2Z algorithmic practice.',
     rootAchievements: [
@@ -76,8 +76,8 @@ export const SKILL_TREE_PILLARS: SkillTreePillar[] = [
         badge: 'Daily · Certified',
         tone: 'green',
         role: 'Groupby & Per-90 EDA',
-        position: [-2.35, 0.32, 0.35],
-        curveLift: [-1.28, 0.52, -0.22],
+        position: [-2.62, 0.56, 0.15],
+        curveLift: [-1.35, 0.2, -0.25],
         evidenceTitle: 'FIFA 2026 Player EDA + Kaggle Pandas Certificate',
         evidenceDetail:
           'Refactored minutes-played filtering and per-90 normalization into explicit .copy().assign() chains with zero SettingWithCopyWarning.',
@@ -105,8 +105,8 @@ export const SKILL_TREE_PILLARS: SkillTreePillar[] = [
         badge: 'Daily Data',
         tone: 'green',
         role: 'Vectorized Array Math',
-        position: [-1.58, -0.58, 1.05],
-        curveLift: [-0.88, -0.04, 0.16],
+        position: [-1.62, -0.48, 0.85],
+        curveLift: [-0.92, -0.25, 0.12],
         evidenceTitle: 'FIFA 2026 Numeric Telemetry Normalization',
         evidenceDetail:
           'Vectorized array aggregations, boolean masking, and zero-division guards replacing pure-Python loops for scouting metrics.',
@@ -133,8 +133,8 @@ export const SKILL_TREE_PILLARS: SkillTreePillar[] = [
         badge: 'Live in Prod',
         tone: 'accent',
         role: 'Async REST & CORS APIs',
-        position: [-0.38, -1.25, 0.55],
-        curveLift: [-0.2, -0.28, -0.12],
+        position: [-0.35, -1.38, 0.42],
+        curveLift: [-0.32, -0.45, -0.15],
         evidenceTitle: 'CareerCompass AI & Portfolio RAG Backend (Render)',
         evidenceDetail:
           'Non-blocking async endpoints, strict CORS allowlists, lifespan DB pooling, and HMAC-signed BFF boundaries under sub-400ms P95.',
@@ -163,8 +163,8 @@ export const SKILL_TREE_PILLARS: SkillTreePillar[] = [
         badge: 'Live in Prod',
         tone: 'accent',
         role: 'Strict Schema Contracts',
-        position: [0.88, -0.78, 1.08],
-        curveLift: [0.48, -0.08, 0.16],
+        position: [1.32, -1.08, 0.92],
+        curveLift: [0.78, -0.35, 0.15],
         evidenceTitle: 'CareerCompass AI Structured JSON Validation',
         evidenceDetail:
           'Enforces extra="forbid" model validation on LLM responses and API inputs so parse drift never reaches Postgres or the UI.',
@@ -191,8 +191,8 @@ export const SKILL_TREE_PILLARS: SkillTreePillar[] = [
         badge: 'Shipped',
         tone: 'neutral',
         role: 'CI Suites & JSON Stores',
-        position: [1.95, -0.35, 0.25],
-        curveLift: [1.05, 0.16, -0.22],
+        position: [2.35, -0.36, 0.28],
+        curveLift: [1.3, -0.15, -0.2],
         evidenceTitle: 'Python Todo CLI + FastAPI Verification Suite',
         evidenceDetail:
           'Deterministic ID-based JSON task manager paired with isolated pytest checks covering failover routing and HMAC verification.',
@@ -219,8 +219,8 @@ export const SKILL_TREE_PILLARS: SkillTreePillar[] = [
         badge: '25+ Commits',
         tone: 'green',
         role: 'Algorithms & Event Loops',
-        position: [2.7, 0.42, -0.2],
-        curveLift: [1.45, 0.62, -0.45],
+        position: [2.95, 0.62, -0.18],
+        curveLift: [1.55, 0.22, -0.42],
         evidenceTitle: 'DSA_practice_Dib Tracker + Python Snake & Calculator',
         evidenceDetail:
           'Consistent GitHub commits across Binary Search, Heaps (heapq), Monotonic Stacks, DP, and frame-locked desktop GUIs.',
@@ -254,7 +254,7 @@ export const SKILL_TREE_PILLARS: SkillTreePillar[] = [
     lightAccentHex: '#0071e3',
     secondaryHex: '#94a3b8',
     tagline: 'Groq / Gemini routing & hybrid vector search',
-    rootPosition: [0.0, 1.15, -0.8],
+    rootPosition: [0.0, 1.32, -0.8],
     rootSummary:
       'Production LLM routing across Groq & Gemini, 1536d Neon pgvector + FTS fusion, and cryptographic BFF guardrails.',
     rootAchievements: [
@@ -385,7 +385,7 @@ export const SKILL_TREE_PILLARS: SkillTreePillar[] = [
     lightAccentHex: '#0d9488',
     secondaryHex: '#94a3b8',
     tagline: 'Serverless Postgres, S3 storage & C systems',
-    rootPosition: [0.0, 1.15, -0.8],
+    rootPosition: [0.0, 1.32, -0.8],
     rootSummary:
       'Serverless Neon Postgres 18 with Drizzle ORM, S3 credential buckets, HNSW/GIN indexing, and foundational C systems.',
     rootAchievements: [
@@ -513,7 +513,7 @@ export const SKILL_TREE_PILLARS: SkillTreePillar[] = [
     lightAccentHex: '#4f46e5',
     secondaryHex: '#94a3b8',
     tagline: 'Next.js 16 App Router, Canvas 3D & Glass UI',
-    rootPosition: [0.0, 1.15, -0.8],
+    rootPosition: [0.0, 1.32, -0.8],
     rootSummary:
       'Next.js 16 App Router, React 19 spatial interfaces, WebGL / Three.js 3D experiences, and HackerRank certified JavaScript.',
     rootAchievements: [

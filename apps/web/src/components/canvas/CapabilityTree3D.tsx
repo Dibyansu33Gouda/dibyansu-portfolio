@@ -108,15 +108,18 @@ function buildFiberCurve(
     branch.position[1] - 0.21,
     branch.position[2],
   );
+  const dx = p3.x - p0.x;
+  const isCenterVertical = Math.abs(dx) < 0.65;
+  const lateralSway = isCenterVertical ? (dx >= 0 ? 0.32 : -0.32) : dx * 0.2;
   const p1 = new THREE.Vector3(
-    THREE.MathUtils.lerp(p0.x, branch.curveLift[0], 0.48),
-    THREE.MathUtils.lerp(p0.y, branch.curveLift[1], 0.65),
-    THREE.MathUtils.lerp(p0.z, branch.curveLift[2], 0.48),
+    p0.x + lateralSway,
+    p0.y - 0.68,
+    THREE.MathUtils.lerp(p0.z, p3.z, 0.22),
   );
   const p2 = new THREE.Vector3(
-    THREE.MathUtils.lerp(p3.x, branch.curveLift[0], 0.36),
-    THREE.MathUtils.lerp(p3.y, branch.curveLift[1], 0.55) - 0.14,
-    THREE.MathUtils.lerp(p3.z, branch.curveLift[2], 0.36),
+    THREE.MathUtils.lerp(p0.x, p3.x, 0.78) + (isCenterVertical ? -lateralSway * 0.4 : 0),
+    p3.y - 0.34,
+    THREE.MathUtils.lerp(p0.z, p3.z, 0.8),
   );
   return new THREE.CubicBezierCurve3(p0, p1, p2, p3);
 }
@@ -279,18 +282,20 @@ function StudioAtmosphere({
         />
       </Environment>
 
-      <ambientLight intensity={0.28} />
+      <ambientLight intensity={0.32} />
+      <hemisphereLight args={['#cbd5e1', '#1e293b', 0.6]} />
       <spotLight
-        position={[treeOffsetX, 7.5, 1.6]}
-        angle={0.58}
-        penumbra={0.9}
+        position={[treeOffsetX, 7.8, 2.0]}
+        angle={0.72}
+        penumbra={0.92}
         intensity={28}
-        distance={20}
-        decay={1.7}
+        distance={22}
+        decay={1.6}
         color="#eef2ff"
       />
-      <directionalLight position={[4.8, 5.5, 4.5]} intensity={1.15} color="#f8fafc" />
-      <directionalLight position={[-5.2, 3.2, -3.5]} intensity={0.95} color="#bfdbfe" />
+      <directionalLight position={[4.8, 5.2, 4.8]} intensity={1.15} color="#f8fafc" />
+      <directionalLight position={[-5.0, 2.6, 5.0]} intensity={0.85} color="#cbd5e1" />
+      <directionalLight position={[0.0, 1.6, -5.5]} intensity={0.95} color="#cbd5e1" />
 
       {/* Faint Fading Studio Grid & Reflective Dark Floor Plane (y = -2.8, opacity = 0.08) */}
       <mesh position={[0, FLOOR_Y - 0.008, 0]} rotation={[-Math.PI / 2, 0, 0]}>
@@ -698,15 +703,15 @@ function FiberBranchNode({
           <mesh geometry={prismGeometry}>
             <meshPhysicalMaterial
               ref={glassMatRef}
-              color="#1b2436"
-              metalness={0.3}
+              color="#222d42"
+              metalness={0.32}
               roughness={0.1}
               clearcoat={1}
               clearcoatRoughness={0.04}
-              transmission={0.48}
+              transmission={0.34}
               thickness={0.55}
               ior={1.62}
-              envMapIntensity={2.65}
+              envMapIntensity={2.9}
               transparent
               opacity={1}
             />
@@ -723,7 +728,7 @@ function FiberBranchNode({
 
         {/* Editorial Telemetry Label Cleanly Offset Below Mesh via 12px Vertical Hairline */}
         {labelVisible && !isClosing && (
-          <Html position={[0, -0.32, 0]} zIndexRange={[8, 1]}>
+          <Html position={[0, -0.24, 0]} zIndexRange={[8, 1]}>
             <div className={wrapClass}>
               <span className="tree-telemetry-stem" aria-hidden="true" />
               <button
@@ -790,7 +795,7 @@ function TreeSceneContent({
   const focusLerpActiveRef = useRef(true);
   const userDraggingRef = useRef(false);
 
-  const treeOffsetX = isMobile ? 0 : 0.78;
+  const treeOffsetX = isMobile ? 0 : 0.88;
 
   const {
     rootGeometry,
@@ -944,8 +949,8 @@ function TreeSceneContent({
       _camTargetPos.set(0.15, 0.72, 10.2);
       _camLookTarget.set(0, -0.25, 0.0);
     } else {
-      _camTargetPos.set(0.0, 0.54, 8.65);
-      _camLookTarget.set(0.0, -0.28, 0.0);
+      _camTargetPos.set(0.0, 0.52, 9.05);
+      _camLookTarget.set(0.0, -0.32, 0.0);
     }
 
     if (focusLerpActiveRef.current && !userDraggingRef.current) {
@@ -1366,7 +1371,7 @@ export function CapabilityTree3D({
           <WebGLErrorBoundary fallback={fallbackUi}>
             <Canvas
               dpr={[1, 2]}
-              camera={{ position: [0.0, 0.54, 8.65], fov: 42, near: 0.1, far: 40 }}
+              camera={{ position: [0.0, 0.52, 9.05], fov: 42, near: 0.1, far: 40 }}
               gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
               onPointerMissed={() => {
                 if (selectedBranchId) {
