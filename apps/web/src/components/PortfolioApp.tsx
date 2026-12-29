@@ -31,6 +31,7 @@ export function PortfolioApp({ initialOverview }: PortfolioAppProps) {
   const [overview, setOverview] = useState(initialOverview.data);
   const [activeView, setActiveView] = useState<ViewId>('home');
   const [activeCaseSlug, setActiveCaseSlug] = useState<string | null>(null);
+  const [activeNoteSlug, setActiveNoteSlug] = useState<string | null>(null);
   const [theme, setTheme] = useState<ThemeMode>('light');
   const [palette, setPalette] = useState<AccentPaletteId>('blue');
   const [soundOn, setSoundOn] = useState(true);
@@ -108,6 +109,7 @@ export function PortfolioApp({ initialOverview }: PortfolioAppProps) {
       onTick(560);
       setActiveView(view);
       setActiveCaseSlug(view === 'projects' && caseSlug ? caseSlug : null);
+      setActiveNoteSlug(view === 'notes' && caseSlug ? caseSlug : null);
       const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
     },
@@ -276,9 +278,14 @@ export function PortfolioApp({ initialOverview }: PortfolioAppProps) {
         {activeView === 'skills' && (
           <SkillsView
             skills={overview.skills}
+            certifications={overview.certifications}
             dsaSnapshot={overview.dsa.snapshot}
             constInfo={overview.meta.const_info}
             onNavigate={navigateTo}
+            onQuickLook={(target) => {
+              onTick(620);
+              setQuickLook(target);
+            }}
             onTick={onTick}
           />
         )}
@@ -305,7 +312,14 @@ export function PortfolioApp({ initialOverview }: PortfolioAppProps) {
           />
         )}
 
-        {activeView === 'notes' && <NotesView notes={overview.notes} onTick={onTick} />}
+        {activeView === 'notes' && (
+          <NotesView
+            key={activeNoteSlug ?? 'default'}
+            notes={overview.notes}
+            initialNoteSlug={activeNoteSlug}
+            onTick={onTick}
+          />
+        )}
 
         {activeView === 'contact' && (
           <ContactView

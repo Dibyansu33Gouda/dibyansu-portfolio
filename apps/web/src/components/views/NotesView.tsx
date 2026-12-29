@@ -5,11 +5,16 @@ import type { FieldNoteItem } from '@/types/portfolio';
 
 interface NotesViewProps {
   notes: FieldNoteItem[];
+  initialNoteSlug?: string | null;
   onTick: (freq?: number) => void;
 }
 
-export function NotesView({ notes, onTick }: NotesViewProps) {
-  const [selectedIdx, setSelectedIdx] = useState(0);
+export function NotesView({ notes, initialNoteSlug, onTick }: NotesViewProps) {
+  const [selectedIdx, setSelectedIdx] = useState(() => {
+    if (!initialNoteSlug) return 0;
+    const idx = notes.findIndex((n) => n.slug === initialNoteSlug);
+    return idx >= 0 ? idx : 0;
+  });
   const current = notes[selectedIdx] ?? notes[0];
 
   return (
