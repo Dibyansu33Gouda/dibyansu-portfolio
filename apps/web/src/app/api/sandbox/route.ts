@@ -6,7 +6,7 @@ import { extractClientIp, hashWithDailySalt, sandboxRequestSchema } from '@/lib/
 const ROLE_BASELINES: Record<string, string[]> = {
   'Applied AI Engineer': ['Python', 'FastAPI', 'Pydantic', 'RAG', 'LLM Eval', 'Next.js'],
   'Backend Python / FastAPI Engineer': ['Python', 'FastAPI', 'Postgres', 'Redis', 'Docker', 'Pytest'],
-  'Full-Stack Next.js Engineer': ['TypeScript', 'Next.js', 'React', 'Postgres', 'Tailwind', 'API Security'],
+  'Full-Stack Next.js Engineer': ['JavaScript', 'Next.js', 'React', 'Postgres', 'CSS', 'API Security'],
   'Data / ML Pipeline Intern': ['Python', 'Pandas', 'NumPy', 'SQL', 'EDA', 'Vector DB'],
 };
 

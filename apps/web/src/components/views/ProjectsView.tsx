@@ -22,7 +22,7 @@ const SANDBOX_PRESETS = [
     key: 'swe',
     label: 'Full-Stack',
     target_role: 'Full-Stack Next.js Engineer',
-    current_skills: ['TypeScript', 'Next.js', 'Postgres'],
+    current_skills: ['JavaScript', 'Next.js', 'Postgres'],
     weekly_hours: 15,
   },
 ] as const;

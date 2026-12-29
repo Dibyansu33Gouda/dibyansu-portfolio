@@ -89,7 +89,7 @@ export const OWNER_PROFILE = {
   leetcode: 'https://leetcode.com/u/dibyansu_44/',
   takeUForward: 'https://takeuforward.org/profile/dibyansu_44',
   dsaRepo: 'https://github.com/Dibyansu33Gouda/DSA_practice_Dib',
-  availability: 'Open to Applied AI, Backend Python/FastAPI, or Full-Stack Next.js/TypeScript internships — remote or India on-site.',
+  availability: 'Open to Applied AI, Backend Python/FastAPI, or Full-Stack Next.js & JavaScript internships — remote or India on-site.',
 } as const;
 
 export const SEED_PROJECTS: SeedProject[] = [
@@ -272,13 +272,13 @@ export const SEED_SKILLS: SeedSkill[] = [
     sortOrder: 1,
   },
   {
-    slug: 'typescript-js',
-    name: 'TypeScript / JS',
+    slug: 'javascript-es6',
+    name: 'JavaScript (ES6+)',
     category: 'frontend',
     groupLabel: 'Languages',
     levelPct: 88,
-    cadenceTag: null,
-    description: 'Strict App Router interfaces, Drizzle ORM types & Web API BFF handlers.',
+    cadenceTag: 'Certified',
+    description: 'Async App Router UI, Canvas 3D engines, REST integration & HackerRank certified.',
     sortOrder: 2,
   },
   {
@@ -707,7 +707,7 @@ export const SEED_META = {
   faqs: [
     {
       q: 'What engineering internships fit best?',
-      a: 'Applied AI, Backend Python/FastAPI, or Full-Stack Next.js/TypeScript internships — remote or India on-site.',
+      a: 'Applied AI, Backend Python/FastAPI, or Full-Stack Next.js & JavaScript internships — remote or India on-site.',
     },
     {
       q: 'How quickly can I verify live shipped builds?',
@@ -747,8 +747,8 @@ export function buildPortfolioChunks(): PortfolioChunkSeed[] {
       sourceType: 'skill' as const,
       sourceSlug: s.slug,
       title: `Skill: ${s.name} (${s.groupLabel})`,
-      content: `${s.name} — ${s.levelPct}% proficiency${s.cadenceTag ? ` (${s.cadenceTag})` : ''}. ${s.description}`,
-      metadata: { route: 'skills', category: s.category, levelPct: s.levelPct },
+      content: `${s.name} (${s.groupLabel})${s.cadenceTag ? ` — ${s.cadenceTag}` : ''}. ${s.description}`,
+      metadata: { route: 'skills', category: s.category, cadenceTag: s.cadenceTag },
     })),
     ...SEED_FIELD_NOTES.map((n) => ({
       chunkKey: `note:${n.slug}`,

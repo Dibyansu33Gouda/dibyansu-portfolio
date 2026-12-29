@@ -40,7 +40,7 @@ Follow these strict security and grounding rules:
 _ROLE_BASELINES: dict[str, list[str]] = {
     "Applied AI Engineer": ["Python", "FastAPI", "Pydantic", "RAG", "LLM Eval", "Next.js"],
     "Backend Python / FastAPI Engineer": ["Python", "FastAPI", "Postgres", "Redis", "Docker", "Pytest"],
-    "Full-Stack Next.js Engineer": ["TypeScript", "Next.js", "React", "Postgres", "Tailwind", "API Security"],
+    "Full-Stack Next.js Engineer": ["JavaScript", "Next.js", "React", "Postgres", "CSS", "API Security"],
     "Data / ML Pipeline Intern": ["Python", "Pandas", "NumPy", "SQL", "EDA", "Vector DB"],
 }
 
@@ -103,7 +103,7 @@ def _infer_offline_redirect(query: str) -> str | None:
         return "certifications"
     if any(k in lowered for k in ("dsa", "leetcode", "striver", "heap", "binary search", "linked list", "knapsack", "kmp", "rabin", "lcs")):
         return "dsa"
-    if any(k in lowered for k in ("skill", "stack", "python", "typescript", "fastapi")):
+    if any(k in lowered for k in ("skill", "stack", "python", "pandas", "fastapi", "javascript")):
         return "skills"
     if any(k in lowered for k in ("note", "blog", "post-mortem", "pandas", "cors")):
         return "notes"
