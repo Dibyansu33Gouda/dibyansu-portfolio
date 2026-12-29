@@ -24,6 +24,9 @@ import { POST as postContact } from '@/app/api/contact/route';
 import { POST as postChat } from '@/app/api/chat/route';
 import { POST as postSandbox } from '@/app/api/sandbox/route';
 import { POST as postGithubWebhook } from '@/app/api/webhooks/github/route';
+import { POST as postUpload } from '@/app/api/blob/upload/route';
+import { GET as getAuthRoute } from '@/app/api/auth/[...path]/route';
+import { buildNeonPublicUrl, hasNeonStorage } from '@/lib/neon-storage';
 
 beforeEach(() => {
   resetLocalRateLimitsForTest();
@@ -34,6 +37,12 @@ beforeEach(() => {
   delete process.env.RESEND_API_KEY;
   delete process.env.GROQ_API_KEY;
   delete process.env.GEMINI_API_KEY;
+  delete process.env.AWS_ENDPOINT_URL_S3;
+  delete process.env.AWS_ACCESS_KEY_ID;
+  delete process.env.AWS_SECRET_ACCESS_KEY;
+  delete process.env.NEON_AUTH_BASE_URL;
+  delete process.env.NEON_AUTH_COOKIE_SECRET;
+  delete process.env.BLOB_READ_WRITE_TOKEN;
 });
 
 describe('Neon schema & seed integrity', () => {
@@ -263,5 +272,28 @@ describe('Next.js BFF Route Handlers', () => {
     expect(goodRes.status).toBe(200);
     const json = await goodRes.json();
     expect(json.receivedCommits).toBe(1);
+  });
+
+  it('wires Neon Storage helpers cleanly and fails closed on unconfigured auth/uploads', async () => {
+    expect(hasNeonStorage()).toBe(false);
+    expect(
+      buildNeonPublicUrl(
+        'certificates',
+        '/certs/javascript-basic.pdf',
+        'https://br-example.storage.ap-southeast-1.aws.neon.tech/',
+      ),
+    ).toBe(
+      'https://br-example.storage.ap-southeast-1.aws.neon.tech/certificates/certs/javascript-basic.pdf',
+    );
+
+    const authRes = await getAuthRoute(new Request('http://localhost/api/auth/get-session'), {
+      params: Promise.resolve({ path: ['get-session'] }),
+    });
+    expect(authRes.status).toBe(503);
+
+    const uploadRes = await postUpload(
+      new Request('http://localhost/api/blob/upload', { method: 'POST' }),
+    );
+    expect(uploadRes.status).toBe(401);
   });
 });
