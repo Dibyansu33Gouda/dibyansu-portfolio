@@ -1,13 +1,6 @@
 'use client';
 
-import {
-  Edges,
-  Environment,
-  Grid,
-  Html,
-  Lightformer,
-  OrbitControls,
-} from '@react-three/drei';
+import { Environment, Html, Lightformer, OrbitControls } from '@react-three/drei';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import {
@@ -27,14 +20,14 @@ import type {
   TreeActionLink,
 } from '@/data/capability-tree';
 
-const TUBULAR_SEGMENTS = 80;
-const RADIAL_SEGMENTS = 10;
+const TUBULAR_SEGMENTS = 64;
+const RADIAL_SEGMENTS = 8;
 const FULL_DRAW_COUNT = TUBULAR_SEGMENTS * RADIAL_SEGMENTS * 6;
 const ROOT_FADE_SEC = 0.26;
 const BRANCH_STAGGER_SEC = 0.12;
 const BRANCH_DRAW_SEC = 0.44;
 const RETRACT_SEC = 0.26;
-const FLOOR_Y = -1.78;
+const FLOOR_Y = -2.8;
 const PULSE_TRAIL_STEPS = 5;
 
 // Reusable scratch vectors to avoid per-frame allocations inside useFrame
@@ -102,124 +95,28 @@ function useMediaQuery(query: string): boolean {
 }
 
 /**
- * Watertight flat-faceted obsidian crystal monolith geometry (6-sided asymmetric crown + taper)
- * converted to non-indexed normals so every chamfer catches razor-sharp studio specular reflections.
- */
-function createRootCrystalGeometry(): THREE.BufferGeometry {
-  const sides = 6;
-  const ringProfile: Array<[number, number]> = [
-    [0.08, -0.34],
-    [0.34, -0.1],
-    [0.34, 0.14],
-    [0.15, 0.41],
-  ];
-
-  const verts: number[] = [];
-  const pushTri = (a: [number, number, number], b: [number, number, number], c: [number, number, number]) => {
-    verts.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]);
-  };
-
-  const ringPts = (r: number, y: number): Array<[number, number, number]> =>
-    Array.from({ length: sides }, (_, i) => {
-      const ang = (i / sides) * Math.PI * 2;
-      return [Math.cos(ang) * r, y, Math.sin(ang) * r];
-    });
-
-  const rings = ringProfile.map(([r, y]) => ringPts(r, y));
-  const bottomCenter: [number, number, number] = [0, -0.36, 0];
-  const topApex: [number, number, number] = [0, 0.49, 0];
-
-  for (let i = 0; i < sides; i += 1) {
-    const next = (i + 1) % sides;
-    pushTri(bottomCenter, rings[0][i], rings[0][next]);
-    for (let r = 0; r < rings.length - 1; r += 1) {
-      const r0 = rings[r];
-      const r1 = rings[r + 1];
-      pushTri(r0[i], r1[i], r1[next]);
-      pushTri(r0[i], r1[next], r0[next]);
-    }
-    pushTri(rings[rings.length - 1][i], topApex, rings[rings.length - 1][next]);
-  }
-
-  const geom = new THREE.BufferGeometry();
-  geom.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3));
-  geom.computeVertexNormals();
-  return geom;
-}
-
-/**
- * Watertight flat-faceted hexagonal beveled glass prism for child hardware nodes.
- */
-function createBeveledPrismGeometry(
-  radius = 0.235,
-  halfBodyH = 0.04,
-  bevelH = 0.054,
-  bevelInset = 0.064,
-  sides = 6,
-): THREE.BufferGeometry {
-  const ringProfile: Array<[number, number]> = [
-    [radius - bevelInset, -(halfBodyH + bevelH)],
-    [radius, -halfBodyH],
-    [radius, halfBodyH],
-    [radius - bevelInset, halfBodyH + bevelH],
-  ];
-
-  const verts: number[] = [];
-  const pushTri = (a: [number, number, number], b: [number, number, number], c: [number, number, number]) => {
-    verts.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]);
-  };
-
-  const rings = ringProfile.map(([r, y]) =>
-    Array.from({ length: sides }, (_, i): [number, number, number] => {
-      const ang = (i / sides) * Math.PI * 2 + Math.PI / 6;
-      return [Math.cos(ang) * r, y, Math.sin(ang) * r];
-    }),
-  );
-
-  const bot: [number, number, number] = [0, -(halfBodyH + bevelH), 0];
-  const top: [number, number, number] = [0, halfBodyH + bevelH, 0];
-
-  for (let i = 0; i < sides; i += 1) {
-    const next = (i + 1) % sides;
-    pushTri(bot, rings[0][i], rings[0][next]);
-    for (let r = 0; r < rings.length - 1; r += 1) {
-      const r0 = rings[r];
-      const r1 = rings[r + 1];
-      pushTri(r0[i], r1[i], r1[next]);
-      pushTri(r0[i], r1[next], r0[next]);
-    }
-    pushTri(rings[rings.length - 1][i], top, rings[rings.length - 1][next]);
-  }
-
-  const geom = new THREE.BufferGeometry();
-  geom.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3));
-  geom.computeVertexNormals();
-  return geom;
-}
-
-/**
- * Anchors fiber splines cleanly from the exact bottom optical coupler of the root monolith
- * down and smoothly up into the bottom center socket of each child titanium/glass artifact.
+ * Smooth 2-control-point CubicBezierCurve3 anchored strictly to the bottom crystal apex
+ * of the root octahedron and arriving cleanly at the bottom apex of the target prism.
  */
 function buildFiberCurve(
   rootPos: [number, number, number],
   branch: SkillBranchNode,
 ): THREE.CubicBezierCurve3 {
-  const p0 = new THREE.Vector3(rootPos[0], rootPos[1] - 0.36, rootPos[2]);
+  const p0 = new THREE.Vector3(rootPos[0], rootPos[1] - 0.56, rootPos[2]);
   const p3 = new THREE.Vector3(
     branch.position[0],
-    branch.position[1] - 0.145,
+    branch.position[1] - 0.21,
     branch.position[2],
   );
   const p1 = new THREE.Vector3(
-    THREE.MathUtils.lerp(p0.x, branch.curveLift[0], 0.56),
-    p0.y - 0.56,
-    THREE.MathUtils.lerp(p0.z, branch.curveLift[2], 0.45),
+    THREE.MathUtils.lerp(p0.x, branch.curveLift[0], 0.48),
+    THREE.MathUtils.lerp(p0.y, branch.curveLift[1], 0.65),
+    THREE.MathUtils.lerp(p0.z, branch.curveLift[2], 0.48),
   );
   const p2 = new THREE.Vector3(
-    p3.x - (p3.x - branch.curveLift[0]) * 0.28,
-    p3.y - 0.36,
-    p3.z - (p3.z - branch.curveLift[2]) * 0.28,
+    THREE.MathUtils.lerp(p3.x, branch.curveLift[0], 0.36),
+    THREE.MathUtils.lerp(p3.y, branch.curveLift[1], 0.55) - 0.14,
+    THREE.MathUtils.lerp(p3.z, branch.curveLift[2], 0.36),
   );
   return new THREE.CubicBezierCurve3(p0, p1, p2, p3);
 }
@@ -263,15 +160,18 @@ function createAmbientShadowTexture(): THREE.CanvasTexture | null {
 
 function StudioAtmosphere({
   pillar,
+  treeOffsetX,
   shadowTexture,
   reducedMotion,
 }: {
   pillar: SkillTreePillar;
+  treeOffsetX: number;
   shadowTexture: THREE.CanvasTexture | null;
   reducedMotion: boolean;
 }) {
   const nearDustRef = useRef<THREE.Points | null>(null);
   const farDustRef = useRef<THREE.Points | null>(null);
+  const gridRef = useRef<THREE.GridHelper | null>(null);
 
   const { nearGeom, farGeom, nearTex, farTex } = useMemo(() => {
     const buildPositions = (count: number, zMin: number, zMax: number, seedInit: number) => {
@@ -284,7 +184,7 @@ function StudioAtmosphere({
       for (let i = 0; i < count; i += 1) {
         const i3 = i * 3;
         positions[i3] = (rand() - 0.5) * 14;
-        positions[i3 + 1] = -1.4 + rand() * 5.2;
+        positions[i3 + 1] = -2.2 + rand() * 5.8;
         positions[i3 + 2] = zMin + rand() * (zMax - zMin);
       }
       const g = new THREE.BufferGeometry();
@@ -293,11 +193,24 @@ function StudioAtmosphere({
     };
 
     return {
-      nearGeom: buildPositions(26, 0.5, 3.6, 41201),
-      farGeom: buildPositions(42, -5.5, -1.2, 88177),
-      nearTex: createSoftBokehTexture(0.32),
-      farTex: createSoftBokehTexture(0.55),
+      nearGeom: buildPositions(24, 0.5, 3.6, 41201),
+      farGeom: buildPositions(40, -5.5, -1.2, 88177),
+      nearTex: createSoftBokehTexture(0.28),
+      farTex: createSoftBokehTexture(0.5),
     };
+  }, []);
+
+  useEffect(() => {
+    if (gridRef.current) {
+      const mats = Array.isArray(gridRef.current.material)
+        ? gridRef.current.material
+        : [gridRef.current.material];
+      for (const m of mats) {
+        m.transparent = true;
+        m.opacity = 0.08;
+        m.depthWrite = false;
+      }
+    }
   }, []);
 
   useEffect(() => {
@@ -328,21 +241,21 @@ function StudioAtmosphere({
 
   return (
     <>
-      <fog attach="fog" args={['#07080c', 11.5, 26]} />
+      <fog attach="fog" args={['#07080c', 11.5, 25]} />
 
       {/* Precision Hardware Studio Softbox Lightformers (Zero External HDRI Fetches) */}
-      <Environment resolution={256} frames={1} environmentIntensity={1.35}>
+      <Environment resolution={256} frames={1} environmentIntensity={1.4}>
         <Lightformer
           form="rect"
-          intensity={3.1}
+          intensity={3.2}
           color="#ffffff"
-          position={[0, 6.5, 2.2]}
+          position={[0, 7, 2.5]}
           rotation={[Math.PI / 2, 0, 0]}
-          scale={[11, 2.8, 1]}
+          scale={[11, 3, 1]}
         />
         <Lightformer
           form="rect"
-          intensity={2.2}
+          intensity={2.4}
           color="#dbeafe"
           position={[-6.5, 2.4, -1.5]}
           rotation={[0, Math.PI / 2, 0]}
@@ -350,7 +263,7 @@ function StudioAtmosphere({
         />
         <Lightformer
           form="rect"
-          intensity={1.6}
+          intensity={1.7}
           color="#fef3c7"
           position={[6.5, 1.2, 3.2]}
           rotation={[0, -Math.PI / 2, 0]}
@@ -358,88 +271,74 @@ function StudioAtmosphere({
         />
         <Lightformer
           form="rect"
-          intensity={0.95}
+          intensity={1.05}
           color="#e2e8f0"
           position={[0, 2.5, 6.5]}
           rotation={[0, Math.PI, 0]}
-          scale={[9, 1.2, 1]}
-        />
-        <Lightformer
-          form="rect"
-          intensity={0.42}
-          color="#475569"
-          position={[0, -5, 1]}
-          rotation={[-Math.PI / 2, 0, 0]}
-          scale={[9, 5, 1]}
+          scale={[9, 1.4, 1]}
         />
       </Environment>
 
       <ambientLight intensity={0.28} />
       <spotLight
-        position={[0, 7.2, 1.6]}
+        position={[treeOffsetX, 7.5, 1.6]}
         angle={0.58}
         penumbra={0.9}
-        intensity={26}
-        distance={18}
-        decay={1.8}
+        intensity={28}
+        distance={20}
+        decay={1.7}
         color="#eef2ff"
       />
-      <directionalLight position={[4.5, 5.5, 4.5]} intensity={1.1} color="#f8fafc" />
-      <directionalLight position={[-5.2, 3.2, -3.5]} intensity={0.9} color="#bfdbfe" />
+      <directionalLight position={[4.8, 5.5, 4.5]} intensity={1.15} color="#f8fafc" />
+      <directionalLight position={[-5.2, 3.2, -3.5]} intensity={0.95} color="#bfdbfe" />
 
-      {/* Reflective Matte Studio Floor Plane + Ultra-Faint Fading Perspective Grid */}
-      <mesh position={[0, FLOOR_Y, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-        <circleGeometry args={[16, 64]} />
+      {/* Faint Fading Studio Grid & Reflective Dark Floor Plane (y = -2.8, opacity = 0.08) */}
+      <mesh position={[0, FLOOR_Y - 0.008, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <circleGeometry args={[20, 64]} />
         <meshStandardMaterial
-          color="#0b0f18"
-          roughness={0.24}
-          metalness={0.78}
-          envMapIntensity={1.05}
+          color="#080b13"
+          roughness={0.22}
+          metalness={0.82}
+          envMapIntensity={0.85}
+          transparent
+          opacity={0.78}
         />
       </mesh>
-      <Grid
-        position={[0, FLOOR_Y + 0.005, 0]}
-        args={[26, 26]}
-        cellSize={0.72}
-        cellThickness={0.42}
-        cellColor="#263248"
-        sectionSize={3.6}
-        sectionThickness={0.72}
-        sectionColor="#465672"
-        fadeDistance={16.5}
-        fadeStrength={1.85}
-        infiniteGrid
+      <gridHelper
+        ref={gridRef}
+        args={[28, 30, '#94a3b8', '#64748b']}
+        position={[0, FLOOR_Y, 0]}
       />
 
-      {/* Projected Soft Ambient Floor Shadows Beneath Root & Child Artifacts */}
+      {/* Projected Soft Ambient Floor Shadows Aligned Under Tree */}
       {shadowTexture && (
-        <group>
+        <group position={[treeOffsetX, 0, 0]}>
           <mesh
-            position={[pillar.rootPosition[0], FLOOR_Y + 0.008, pillar.rootPosition[2]]}
+            position={[pillar.rootPosition[0], FLOOR_Y + 0.006, pillar.rootPosition[2]]}
             rotation={[-Math.PI / 2, 0, 0]}
           >
-            <planeGeometry args={[1.9, 1.9]} />
+            <planeGeometry args={[1.8, 1.8]} />
             <meshBasicMaterial
               map={shadowTexture}
               transparent
-              opacity={0.46}
+              opacity={0.4}
               depthWrite={false}
             />
           </mesh>
           {pillar.branches.map((branch) => {
-            const heightRatio = Math.max(0.45, 1 - (branch.position[1] - FLOOR_Y) * 0.14);
-            const size = 1.05 + (branch.position[1] - FLOOR_Y) * 0.12;
+            const heightRatio = Math.max(0.4, 1 - (branch.position[1] - FLOOR_Y) * 0.11);
+            const size = 1.0 + (branch.position[1] - FLOOR_Y) * 0.1;
             return (
               <mesh
                 key={`shadow-${branch.id}`}
-                position={[branch.position[0], FLOOR_Y + 0.008, branch.position[2]]}
+                position={[branch.position[0], FLOOR_Y + 0.006, branch.position[2]]}
                 rotation={[-Math.PI / 2, 0, 0]}
               >
                 <planeGeometry args={[size, size]} />
                 <meshBasicMaterial
                   map={shadowTexture}
                   transparent
-                  opacity={0.42 * heightRatio}
+                  opacity={0.36 * heightRatio}
                   depthWrite={false}
                 />
               </mesh>
@@ -448,25 +347,25 @@ function StudioAtmosphere({
         </group>
       )}
 
-      {/* Slow DOF-Blurred Floating Dust Motes */}
+      {/* Slow DOF-Blurred Dust Motes */}
       <points ref={farDustRef} geometry={farGeom}>
         <pointsMaterial
           size={0.14}
           map={farTex ?? undefined}
           color="#cbd5e1"
           transparent
-          opacity={0.18}
+          opacity={0.16}
           depthWrite={false}
           sizeAttenuation
         />
       </points>
       <points ref={nearDustRef} geometry={nearGeom}>
         <pointsMaterial
-          size={0.28}
+          size={0.26}
           map={nearTex ?? undefined}
           color="#e2e8f0"
           transparent
-          opacity={0.11}
+          opacity={0.1}
           depthWrite={false}
           sizeAttenuation
         />
@@ -484,6 +383,7 @@ interface FiberBranchNodeProps {
   isClosing: boolean;
   reducedMotion: boolean;
   prismGeometry: THREE.BufferGeometry;
+  prismEdgesGeometry: THREE.BufferGeometry;
   growthTimeRef: React.MutableRefObject<number>;
   retractTimeRef: React.MutableRefObject<number>;
   onHover: (id: string | null) => void;
@@ -499,6 +399,7 @@ function FiberBranchNode({
   isClosing,
   reducedMotion,
   prismGeometry,
+  prismEdgesGeometry,
   growthTimeRef,
   retractTimeRef,
   onHover,
@@ -580,10 +481,10 @@ function FiberBranchNode({
         : isSelected
           ? 0.92
           : isHovered
-            ? 0.78
+            ? 0.8
             : isDimmed
               ? 0.14
-              : 0.38;
+              : 0.4;
       splineMatRef.current.opacity = THREE.MathUtils.lerp(
         splineMatRef.current.opacity,
         targetOpacity,
@@ -647,9 +548,9 @@ function FiberBranchNode({
       }
     }
 
-    // Smooth scale + gentle floating prism & rotation
+    // Smooth scale + floating obsidian-glass octahedron rotation
     if (nodeGroupRef.current) {
-      const focusScale = isSelected ? 1.14 : isHovered ? 1.07 : isDimmed ? 0.9 : 1;
+      const focusScale = isSelected ? 1.16 : isHovered ? 1.08 : isDimmed ? 0.9 : 1;
       const finalScale = Math.max(0.0001, nodeReveal * focusScale);
       nodeGroupRef.current.scale.setScalar(
         THREE.MathUtils.lerp(nodeGroupRef.current.scale.x, finalScale, 0.16),
@@ -661,14 +562,14 @@ function FiberBranchNode({
       const bobY = reducedMotion
         ? 0
         : Math.sin(state.clock.elapsedTime * 1.15 + index * 1.3) * 0.016;
-      prismSpinRef.current.position.y = 0.06 + bobY;
+      prismSpinRef.current.position.y = bobY;
       if (!reducedMotion) {
-        prismSpinRef.current.rotation.y += delta * (isEmphasized ? 0.46 : 0.14);
+        prismSpinRef.current.rotation.y += delta * (isEmphasized ? 0.5 : 0.16);
       }
     }
 
     if (coreMatRef.current) {
-      const targetEmissive = isSelected ? 1.75 : isHovered ? 1.15 : 0.18;
+      const targetEmissive = isSelected ? 1.85 : isHovered ? 1.2 : 0.28;
       coreMatRef.current.emissiveIntensity = THREE.MathUtils.lerp(
         coreMatRef.current.emissiveIntensity,
         targetEmissive,
@@ -677,24 +578,25 @@ function FiberBranchNode({
     }
 
     if (glassMatRef.current) {
-      const targetGlassOpacity = isDimmed ? 0.52 : 1;
+      const targetGlassOpacity = isDimmed ? 0.5 : 1;
       glassMatRef.current.opacity = THREE.MathUtils.lerp(
         glassMatRef.current.opacity,
         targetGlassOpacity,
         0.16,
       );
     }
-  });  const wrapClass = `tree-telemetry-wrap child${isSelected ? ' active' : ''}${isHovered ? ' hovered' : ''}${isDimmed ? ' dimmed' : ''}`;
+  });
 
+  const wrapClass = `tree-telemetry-wrap child${isSelected ? ' active' : ''}${isHovered ? ' hovered' : ''}${isDimmed ? ' dimmed' : ''}`;
   return (
     <group>
-      {/* Ultra-smooth CubicBezier fiber-optic spline (80 tubular segments, radius 0.012) */}
+      {/* Smooth 64-segment CubicBezier fiber-optic spline anchored at bottom crystal apex */}
       <mesh geometry={splineGeom}>
         <meshBasicMaterial
           ref={splineMatRef}
           color={isEmphasized ? '#f8fafc' : '#94a3b8'}
           transparent
-          opacity={0.38}
+          opacity={0.4}
         />
       </mesh>
 
@@ -744,7 +646,7 @@ function FiberBranchNode({
         </mesh>
       ))}
 
-      {/* Precision Floating Beveled Glass Prism & Chamfered Brushed-Titanium Disc */}
+      {/* Floating Faceted Obsidian-Glass Octahedron Prism (Zero Keycap/Base Discs) */}
       <group
         ref={nodeGroupRef}
         position={branch.position}
@@ -765,61 +667,30 @@ function FiberBranchNode({
         }}
       >
         <mesh visible={false}>
-          <cylinderGeometry args={[0.38, 0.38, 0.44, 16]} />
+          <octahedronGeometry args={[0.38, 0]} />
           <meshBasicMaterial />
         </mesh>
 
-        {/* Precision Underside Optical Port Coupler (Anchored to Spline Endpoint) */}
-        <mesh position={[0, -0.105, 0]}>
-          <cylinderGeometry args={[0.034, 0.022, 0.08, 16]} />
-          <meshStandardMaterial
-            color={isEmphasized ? '#f1f5f9' : '#475569'}
-            metalness={0.95}
-            roughness={0.16}
-          />
-        </mesh>
-
-        {/* Chamfered Brushed-Titanium Disc */}
-        <mesh position={[0, -0.055, 0]}>
-          <cylinderGeometry args={[0.268, 0.195, 0.058, 28]} />
-          <meshStandardMaterial
-            color="#2e384c"
-            metalness={0.94}
-            roughness={0.14}
-            envMapIntensity={2.1}
-          />
-        </mesh>
-
-        {/* Crisp Specular Titanium Rim Chamfer */}
-        <mesh position={[0, -0.027, 0]} rotation={[Math.PI / 2, 0, 0]}>
-          <torusGeometry args={[0.27, 0.009, 8, 32]} />
-          <meshStandardMaterial
-            color={isEmphasized ? '#ffffff' : '#94a3b8'}
-            metalness={0.98}
-            roughness={0.09}
-            envMapIntensity={2.3}
-          />
-        </mesh>
-
-        {/* Slowly Rotating Faceted Beveled Glass Prism & Inner Optical Core */}
-        <group ref={prismSpinRef} position={[0, 0.06, 0]}>
+        {/* Slowly Rotating Faceted Obsidian-Glass Prism + Subtle Silver EdgesGeometry Rim */}
+        <group ref={prismSpinRef}>
+          {/* Inner Faceted Optical Crystal Core */}
           <mesh>
-            <octahedronGeometry args={[0.064, 0]} />
+            <octahedronGeometry args={[0.072, 0]} />
             <meshStandardMaterial
               ref={coreMatRef}
               color="#f8f6f1"
               emissive={isSelected ? '#fff5e4' : '#e2e8f0'}
-              emissiveIntensity={0.18}
-              roughness={0.18}
+              emissiveIntensity={0.28}
+              roughness={0.14}
               metalness={0.25}
             />
           </mesh>
 
           {isEmphasized && (
             <pointLight
-              position={[0, 0.03, 0]}
-              intensity={isSelected ? 2.1 : 1.1}
-              distance={2.2}
+              position={[0, 0.04, 0]}
+              intensity={isSelected ? 2.2 : 1.15}
+              distance={2.4}
               color={isSelected ? '#fff4e0' : '#e2e8f0'}
             />
           )}
@@ -827,29 +698,32 @@ function FiberBranchNode({
           <mesh geometry={prismGeometry}>
             <meshPhysicalMaterial
               ref={glassMatRef}
-              color="#dce6f5"
-              roughness={0.11}
-              metalness={0.18}
-              transmission={0.62}
-              thickness={0.55}
-              ior={1.62}
+              color="#1b2436"
+              metalness={0.3}
+              roughness={0.1}
               clearcoat={1}
               clearcoatRoughness={0.04}
-              envMapIntensity={2.55}
+              transmission={0.48}
+              thickness={0.55}
+              ior={1.62}
+              envMapIntensity={2.65}
               transparent
               opacity={1}
             />
-            <Edges
-              threshold={24}
-              color={isEmphasized ? '#f8fafc' : '#64748b'}
-              lineWidth={isEmphasized ? 1.25 : 0.72}
-            />
           </mesh>
+
+          <lineSegments geometry={prismEdgesGeometry}>
+            <lineBasicMaterial
+              color={isEmphasized ? '#f8fafc' : '#94a3b8'}
+              transparent
+              opacity={isEmphasized ? 0.82 : 0.35}
+            />
+          </lineSegments>
         </group>
 
-        {/* Editorial Telemetry Label Offset Cleanly Below Mesh via 12px Vertical Hairline */}
+        {/* Editorial Telemetry Label Cleanly Offset Below Mesh via 12px Vertical Hairline */}
         {labelVisible && !isClosing && (
-          <Html position={[0, -0.22, 0]} zIndexRange={[8, 1]}>
+          <Html position={[0, -0.32, 0]} zIndexRange={[8, 1]}>
             <div className={wrapClass}>
               <span className="tree-telemetry-stem" aria-hidden="true" />
               <button
@@ -916,21 +790,41 @@ function TreeSceneContent({
   const focusLerpActiveRef = useRef(true);
   const userDraggingRef = useRef(false);
 
-  const { rootCrystalGeometry, prismGeometry, shadowTexture } = useMemo(() => {
+  const treeOffsetX = isMobile ? 0 : 0.78;
+
+  const {
+    rootGeometry,
+    rootEdgesGeometry,
+    prismGeometry,
+    prismEdgesGeometry,
+    shadowTexture,
+  } = useMemo(() => {
+    const rGeom = new THREE.OctahedronGeometry(0.46, 0);
+    rGeom.scale(0.84, 1.22, 0.84);
+    const rEdges = new THREE.EdgesGeometry(rGeom, 1);
+
+    const pGeom = new THREE.OctahedronGeometry(0.24, 0);
+    pGeom.scale(1.06, 0.86, 1.06);
+    const pEdges = new THREE.EdgesGeometry(pGeom, 1);
+
     return {
-      rootCrystalGeometry: createRootCrystalGeometry(),
-      prismGeometry: createBeveledPrismGeometry(),
+      rootGeometry: rGeom,
+      rootEdgesGeometry: rEdges,
+      prismGeometry: pGeom,
+      prismEdgesGeometry: pEdges,
       shadowTexture: createAmbientShadowTexture(),
     };
   }, []);
 
   useEffect(() => {
     return () => {
-      rootCrystalGeometry.dispose();
+      rootGeometry.dispose();
+      rootEdgesGeometry.dispose();
       prismGeometry.dispose();
+      prismEdgesGeometry.dispose();
       shadowTexture?.dispose();
     };
-  }, [rootCrystalGeometry, prismGeometry, shadowTexture]);
+  }, [rootGeometry, rootEdgesGeometry, prismGeometry, prismEdgesGeometry, shadowTexture]);
 
   const selectedBranch = useMemo(
     () => pillar.branches.find((b) => b.id === selectedBranchId) ?? null,
@@ -1004,11 +898,11 @@ function TreeSceneContent({
     }
 
     if (rootCrystalSpinRef.current && !reducedMotion) {
-      rootCrystalSpinRef.current.rotation.y += delta * 0.2;
+      rootCrystalSpinRef.current.rotation.y += delta * 0.22;
     }
 
     if (rootCoreMatRef.current) {
-      const targetRootGlow = selectedBranchId === null ? 1.4 : 0.35;
+      const targetRootGlow = selectedBranchId === null ? 1.5 : 0.4;
       rootCoreMatRef.current.emissiveIntensity = THREE.MathUtils.lerp(
         rootCoreMatRef.current.emissiveIntensity,
         targetRootGlow,
@@ -1016,51 +910,42 @@ function TreeSceneContent({
       );
     }
 
-    if (rigGroupRef.current && !reducedMotion) {
-      const targetRotY = state.pointer.x * 0.06;
-      const targetRotX = -state.pointer.y * 0.036;
-      rigGroupRef.current.rotation.y = THREE.MathUtils.lerp(
-        rigGroupRef.current.rotation.y,
-        targetRotY,
-        0.045,
-      );
-      rigGroupRef.current.rotation.x = THREE.MathUtils.lerp(
-        rigGroupRef.current.rotation.x,
-        targetRotX,
-        0.045,
-      );
+    if (rigGroupRef.current) {
+      rigGroupRef.current.position.x = treeOffsetX;
+      if (!reducedMotion) {
+        const targetRotY = state.pointer.x * 0.055;
+        const targetRotX = -state.pointer.y * 0.032;
+        rigGroupRef.current.rotation.y = THREE.MathUtils.lerp(
+          rigGroupRef.current.rotation.y,
+          targetRotY,
+          0.045,
+        );
+        rigGroupRef.current.rotation.x = THREE.MathUtils.lerp(
+          rigGroupRef.current.rotation.x,
+          targetRotX,
+          0.045,
+        );
+      }
     }
 
     if (selectedBranch) {
+      const worldX = selectedBranch.position[0] + treeOffsetX;
+      const worldY = selectedBranch.position[1];
+      const worldZ = selectedBranch.position[2];
       if (isMobile) {
-        _camTargetPos.set(
-          selectedBranch.position[0] * 0.72,
-          selectedBranch.position[1] + 0.32,
-          selectedBranch.position[2] + 5.6,
-        );
-        _camLookTarget.set(
-          selectedBranch.position[0],
-          selectedBranch.position[1] - 0.14,
-          selectedBranch.position[2],
-        );
+        _camTargetPos.set(worldX * 0.72, worldY + 0.34, worldZ + 5.6);
+        _camLookTarget.set(worldX, worldY - 0.14, worldZ);
       } else {
-        _camTargetPos.set(
-          selectedBranch.position[0] * 0.56 - 0.38,
-          selectedBranch.position[1] + 0.28,
-          selectedBranch.position[2] + 3.9,
-        );
-        _camLookTarget.set(
-          selectedBranch.position[0] + 1.12,
-          selectedBranch.position[1] - 0.08,
-          selectedBranch.position[2],
-        );
+        // Position selected prism inside the open center-left band between sidebar and drawer
+        _camTargetPos.set(worldX + 0.48, worldY + 0.3, worldZ + 4.35);
+        _camLookTarget.set(worldX + 0.48, worldY - 0.12, worldZ);
       }
     } else if (isMobile) {
-      _camTargetPos.set(0.15, 0.75, 10.1);
-      _camLookTarget.set(0, -0.15, 0.1);
+      _camTargetPos.set(0.15, 0.72, 10.2);
+      _camLookTarget.set(0, -0.25, 0.0);
     } else {
-      _camTargetPos.set(0.25, 0.68, 7.7);
-      _camLookTarget.set(-0.2, -0.1, 0.15);
+      _camTargetPos.set(0.0, 0.54, 8.65);
+      _camLookTarget.set(0.0, -0.28, 0.0);
     }
 
     if (focusLerpActiveRef.current && !userDraggingRef.current) {
@@ -1090,12 +975,13 @@ function TreeSceneContent({
     <>
       <StudioAtmosphere
         pillar={pillar}
+        treeOffsetX={treeOffsetX}
         shadowTexture={shadowTexture}
         reducedMotion={reducedMotion}
       />
 
-      <group ref={rigGroupRef}>
-        {/* Root Node — Slowly Rotating Faceted Dark-Obsidian Crystal Monolith + Brushed-Silver Frame */}
+      <group ref={rigGroupRef} position={[treeOffsetX, 0, 0]}>
+        {/* Root Node — Slowly Rotating Faceted Obsidian-Glass Octahedron + Subtle Silver Edges */}
         <group
           ref={rootGroupRef}
           position={pillar.rootPosition}
@@ -1113,83 +999,54 @@ function TreeSceneContent({
             if (typeof document !== 'undefined') document.body.style.cursor = '';
           }}
         >
-          {/* Fixed Bottom Titanium Fiber Coupler Dock (Anchored at rootPos.y - 0.36) */}
-          <mesh position={[0, -0.34, 0]}>
-            <cylinderGeometry args={[0.12, 0.075, 0.06, 6]} />
-            <meshStandardMaterial
-              color="#2c3548"
-              metalness={0.95}
-              roughness={0.16}
-              envMapIntensity={1.9}
-            />
-          </mesh>
-          <mesh position={[0, -0.312, 0]}>
-            <cylinderGeometry args={[0.135, 0.135, 0.014, 6]} />
-            <meshStandardMaterial
-              color="#e2e8f0"
-              metalness={0.98}
-              roughness={0.1}
-            />
-          </mesh>
-
-          {/* Slowly Rotating Obsidian Crystal Monolith + Brushed-Silver Frame */}
           <group ref={rootCrystalSpinRef}>
-            {/* Subtle Warm-White Core Crystal Light */}
-            <mesh position={[0, 0.03, 0]}>
-              <octahedronGeometry args={[0.13, 0]} />
+            {/* Subtle Warm-White Optical Core Crystal */}
+            <mesh>
+              <octahedronGeometry args={[0.14, 0]} />
               <meshStandardMaterial
                 ref={rootCoreMatRef}
                 color="#fff8eb"
                 emissive="#f7ebd2"
-                emissiveIntensity={1.4}
-                roughness={0.15}
-                metalness={0.1}
+                emissiveIntensity={1.5}
+                roughness={0.14}
+                metalness={0.15}
               />
             </mesh>
             <pointLight
-              position={[0, 0.04, 0]}
-              intensity={selectedBranchId === null ? 1.5 : 0.65}
-              distance={2.6}
+              position={[0, 0.05, 0]}
+              intensity={selectedBranchId === null ? 1.6 : 0.7}
+              distance={2.8}
               color="#fff4e0"
             />
 
-            {/* Brushed-Silver Metallic Waist Bezel Frame */}
-            <mesh position={[0, 0.02, 0]} rotation={[Math.PI / 2, 0, 0]}>
-              <torusGeometry args={[0.354, 0.012, 4, 6]} />
-              <meshStandardMaterial
-                color="#e2e8f0"
-                metalness={0.98}
-                roughness={0.09}
-                envMapIntensity={2.4}
+            {/* Faceted Dark-Obsidian Crystal Prism */}
+            <mesh geometry={rootGeometry}>
+              <meshPhysicalMaterial
+                color="#161d2b"
+                metalness={0.3}
+                roughness={0.1}
+                clearcoat={1}
+                clearcoatRoughness={0.05}
+                transmission={0.38}
+                thickness={0.9}
+                ior={1.68}
+                envMapIntensity={2.6}
               />
             </mesh>
 
-            {/* Faceted Obsidian Beveled Glass Monolith */}
-            <mesh geometry={rootCrystalGeometry}>
-              <meshPhysicalMaterial
-                color="#161e2e"
-                roughness={0.07}
-                metalness={0.42}
-                transmission={0.28}
-                thickness={1.1}
-                ior={1.72}
-                clearcoat={1}
-                clearcoatRoughness={0.03}
-                attenuationColor="#0f172a"
-                attenuationDistance={0.9}
-                envMapIntensity={2.8}
+            {/* Thin Brushed-Silver Rim Wireframe Accent (#94a3b8 @ 0.35) */}
+            <lineSegments geometry={rootEdgesGeometry}>
+              <lineBasicMaterial
+                color={selectedBranchId === null ? '#cbd5e1' : '#94a3b8'}
+                transparent
+                opacity={selectedBranchId === null ? 0.55 : 0.35}
               />
-              <Edges
-                threshold={26}
-                color={selectedBranchId === null ? '#94a3b8' : '#64748b'}
-                lineWidth={0.78}
-              />
-            </mesh>
+            </lineSegments>
           </group>
 
-          {/* Root Label Cleanly Above Crystal Apex with 12px Hairline Connector */}
+          {/* Root Label Cleanly High Above Crystal Apex (y + 1.1) with 12px Hairline */}
           {rootLabelVisible && !isClosing && (
-            <Html position={[0, 0.56, 0]} zIndexRange={[10, 2]}>
+            <Html position={[0, 1.1, 0]} zIndexRange={[10, 2]}>
               <div className={`tree-telemetry-wrap root${selectedBranchId === null ? ' active' : ''}`}>
                 <button
                   type="button"
@@ -1220,6 +1077,7 @@ function TreeSceneContent({
             isClosing={isClosing}
             reducedMotion={reducedMotion}
             prismGeometry={prismGeometry}
+            prismEdgesGeometry={prismEdgesGeometry}
             growthTimeRef={growthTimeRef}
             retractTimeRef={retractTimeRef}
             onHover={onHoverBranch}
@@ -1508,7 +1366,7 @@ export function CapabilityTree3D({
           <WebGLErrorBoundary fallback={fallbackUi}>
             <Canvas
               dpr={[1, 2]}
-              camera={{ position: [0.25, 0.68, 7.7], fov: 42, near: 0.1, far: 40 }}
+              camera={{ position: [0.0, 0.54, 8.65], fov: 42, near: 0.1, far: 40 }}
               gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
               onPointerMissed={() => {
                 if (selectedBranchId) {

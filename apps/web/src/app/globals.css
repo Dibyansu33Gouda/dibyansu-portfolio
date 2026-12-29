@@ -943,8 +943,7 @@ body.loaded .blur-word { opacity: 1; filter: blur(0); transform: none; }
   position: relative;
   border-radius: 22px;
   overflow: hidden;
-  background:
-    radial-gradient(ellipse 84% 64% at 50% 18%, #131722 0%, #0b0e15 48%, #07080c 100%);
+  background: radial-gradient(circle at 55% 35%, #161b26 0%, #07080c 70%);
   border: 1px solid rgba(17, 19, 23, 0.14);
   box-shadow: 0 20px 50px -24px rgba(15, 23, 42, 0.24);
   color: #f8fafc;
