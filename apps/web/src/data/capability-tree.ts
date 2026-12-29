@@ -18,6 +18,7 @@ export interface TreeProjectBuilt {
 export interface SkillBranchNode {
   id: string;
   name: string;
+  category: string;
   badge: string;
   tone: 'accent' | 'green' | 'neutral';
   role: string;
@@ -33,6 +34,7 @@ export interface SkillBranchNode {
 export interface SkillTreePillar {
   id: string;
   name: string;
+  category: string;
   domain: 'ai' | 'data' | 'frontend';
   cadence: string;
   tone: 'accent' | 'green';
@@ -40,7 +42,6 @@ export interface SkillTreePillar {
   lightAccentHex: string;
   secondaryHex: string;
   tagline: string;
-  trunkBasePosition: [number, number, number];
   rootPosition: [number, number, number];
   rootSummary: string;
   rootAchievements: string[];
@@ -51,15 +52,15 @@ export const SKILL_TREE_PILLARS: SkillTreePillar[] = [
   {
     id: 'python',
     name: 'Python 3.12',
+    category: 'CORE RUNTIME',
     domain: 'ai',
     cadence: 'Daily Driver',
     tone: 'green',
-    accentHex: '#30d158',
+    accentHex: '#e2e8f0',
     lightAccentHex: '#16803c',
-    secondaryHex: '#38bdf8',
+    secondaryHex: '#94a3b8',
     tagline: 'Backend APIs, Pandas pipelines & Striver DSA',
-    trunkBasePosition: [0, -2.02, 0],
-    rootPosition: [0, -0.52, 0],
+    rootPosition: [-0.25, 1.05, -0.85],
     rootSummary:
       'Daily primary runtime powering CareerCompass AI, FIFA 2026 Per-90 EDA, CLI tooling, and Striver A2Z algorithmic practice.',
     rootAchievements: [
@@ -71,11 +72,12 @@ export const SKILL_TREE_PILLARS: SkillTreePillar[] = [
       {
         id: 'pandas',
         name: 'Pandas',
+        category: 'DATA PIPELINE',
         badge: 'Daily · Certified',
         tone: 'green',
         role: 'Groupby & Per-90 EDA',
-        position: [-2.95, 0.55, 0.45],
-        curveLift: [-1.15, 0.1, 0.25],
+        position: [-2.75, 0.35, 0.65],
+        curveLift: [-1.45, 0.85, -0.15],
         evidenceTitle: 'FIFA 2026 Player EDA + Kaggle Pandas Certificate',
         evidenceDetail:
           'Refactored minutes-played filtering and per-90 normalization into explicit .copy().assign() chains with zero SettingWithCopyWarning.',
@@ -91,7 +93,7 @@ export const SKILL_TREE_PILLARS: SkillTreePillar[] = [
         achievements: ['Kaggle Pandas Certificate'],
         actions: [
           { label: 'Inspect Project', kind: 'project', projectSlug: 'fifa-2026-player-analysis', view: 'projects' },
-          { label: 'View Certificate', kind: 'cert', certSlug: 'kaggle-pandas', view: 'certifications' },
+          { label: 'View Cert', kind: 'cert', certSlug: 'kaggle-pandas', view: 'certifications' },
           { label: 'Read Note', kind: 'note', noteSlug: 'pandas-per-90-chained-assignment', view: 'notes' },
           { label: 'GitHub Repo', kind: 'external', url: 'https://github.com/Dibyansu33Gouda/kaggle_practice_dataset' },
         ],
@@ -99,11 +101,12 @@ export const SKILL_TREE_PILLARS: SkillTreePillar[] = [
       {
         id: 'numpy',
         name: 'NumPy',
+        category: 'VECTOR MATH',
         badge: 'Daily Data',
         tone: 'green',
         role: 'Vectorized Array Math',
-        position: [-1.85, 1.48, 0.85],
-        curveLift: [-0.95, 0.28, 0.42],
+        position: [-1.55, -0.95, 1.15],
+        curveLift: [-0.95, 0.05, 0.35],
         evidenceTitle: 'FIFA 2026 Numeric Telemetry Normalization',
         evidenceDetail:
           'Vectorized array aggregations, boolean masking, and zero-division guards replacing pure-Python loops for scouting metrics.',
@@ -126,11 +129,12 @@ export const SKILL_TREE_PILLARS: SkillTreePillar[] = [
       {
         id: 'fastapi',
         name: 'FastAPI',
+        category: 'API & ASYNC',
         badge: 'Live in Prod',
         tone: 'accent',
         role: 'Async REST & CORS APIs',
-        position: [-0.68, 1.72, -0.35],
-        curveLift: [-0.32, 0.42, -0.18],
+        position: [-0.1, -0.45, 0.2],
+        curveLift: [-0.25, 0.35, -0.35],
         evidenceTitle: 'CareerCompass AI & Portfolio RAG Backend (Render)',
         evidenceDetail:
           'Non-blocking async endpoints, strict CORS allowlists, lifespan DB pooling, and HMAC-signed BFF boundaries under sub-400ms P95.',
@@ -147,19 +151,20 @@ export const SKILL_TREE_PILLARS: SkillTreePillar[] = [
         achievements: ['Google × CN VIBE2SHIP Hackathon', 'Live Render Production API'],
         actions: [
           { label: 'Inspect Project', kind: 'project', projectSlug: 'career-compass-ai', view: 'projects' },
-          { label: 'Live Demo', kind: 'external', url: 'https://career-compass-ai-belv-56zacrjzk-dibyansu-coding.vercel.app/' },
+          { label: 'View Cert', kind: 'cert', certSlug: 'vibe2ship-hackathon', view: 'certifications' },
           { label: 'Read Note', kind: 'note', noteSlug: 'fastapi-cors-pydantic-v2-render', view: 'notes' },
-          { label: 'View Certificate', kind: 'cert', certSlug: 'vibe2ship-hackathon', view: 'certifications' },
+          { label: 'Live Demo', kind: 'external', url: 'https://career-compass-ai-belv-56zacrjzk-dibyansu-coding.vercel.app/' },
         ],
       },
       {
         id: 'pydantic',
         name: 'Pydantic V2',
+        category: 'SCHEMA CONTRACT',
         badge: 'Live in Prod',
         tone: 'accent',
         role: 'Strict Schema Contracts',
-        position: [0.76, 1.68, 0.62],
-        curveLift: [0.38, 0.42, 0.32],
+        position: [1.35, -1.05, 0.9],
+        curveLift: [0.65, 0.1, 0.2],
         evidenceTitle: 'CareerCompass AI Structured JSON Validation',
         evidenceDetail:
           'Enforces extra="forbid" model validation on LLM responses and API inputs so parse drift never reaches Postgres or the UI.',
@@ -182,11 +187,12 @@ export const SKILL_TREE_PILLARS: SkillTreePillar[] = [
       {
         id: 'pytest-cli',
         name: 'Pytest & CLI',
+        category: 'VERIFICATION',
         badge: 'Shipped',
         tone: 'neutral',
         role: 'CI Suites & JSON Stores',
-        position: [1.92, 1.38, -0.32],
-        curveLift: [0.98, 0.28, -0.18],
+        position: [2.5, 0.1, -0.25],
+        curveLift: [1.25, 0.75, -0.55],
         evidenceTitle: 'Python Todo CLI + FastAPI Verification Suite',
         evidenceDetail:
           'Deterministic ID-based JSON task manager paired with isolated pytest checks covering failover routing and HMAC verification.',
@@ -202,18 +208,19 @@ export const SKILL_TREE_PILLARS: SkillTreePillar[] = [
         achievements: ['Cisco Python Essentials 2 (OOP & Modules)'],
         actions: [
           { label: 'Inspect Project', kind: 'project', projectSlug: 'python-todo-cli', view: 'projects' },
+          { label: 'View Cert', kind: 'cert', certSlug: 'cisco-python-essentials-2', view: 'certifications' },
           { label: 'GitHub Repo', kind: 'external', url: 'https://github.com/Dibyansu33Gouda/python-todo-cli2' },
-          { label: 'View Certificate', kind: 'cert', certSlug: 'cisco-python-essentials-2', view: 'certifications' },
         ],
       },
       {
         id: 'python-dsa',
         name: 'DSA & Tkinter',
+        category: 'ALGORITHMS',
         badge: '25+ Commits',
         tone: 'green',
         role: 'Algorithms & Event Loops',
-        position: [2.98, 0.52, 0.48],
-        curveLift: [1.2, 0.08, 0.24],
+        position: [1.65, 1.25, 0.38],
+        curveLift: [0.85, 1.32, -0.2],
         evidenceTitle: 'DSA_practice_Dib Tracker + Python Snake & Calculator',
         evidenceDetail:
           'Consistent GitHub commits across Binary Search, Heaps (heapq), Monotonic Stacks, DP, and frame-locked desktop GUIs.',
@@ -229,9 +236,9 @@ export const SKILL_TREE_PILLARS: SkillTreePillar[] = [
         achievements: ['25+ Striver Commits', 'Cisco Python Essentials 1'],
         actions: [
           { label: 'Open DSA Tracker', kind: 'view', view: 'dsa' },
-          { label: 'View Certificate', kind: 'cert', certSlug: 'cisco-python-essentials-1', view: 'certifications' },
+          { label: 'View Cert', kind: 'cert', certSlug: 'cisco-python-essentials-1', view: 'certifications' },
+          { label: 'Inspect Project', kind: 'project', projectSlug: 'snake-game', view: 'projects' },
           { label: 'DSA Repo', kind: 'external', url: 'https://github.com/Dibyansu33Gouda/DSA_practice_Dib' },
-          { label: 'Inspect Archive', kind: 'project', projectSlug: 'snake-game', view: 'projects' },
         ],
       },
     ],
@@ -239,15 +246,15 @@ export const SKILL_TREE_PILLARS: SkillTreePillar[] = [
   {
     id: 'ai-rag',
     name: 'AI, RAG & Inference',
+    category: 'INFERENCE ENGINE',
     domain: 'ai',
     cadence: 'Live in Prod',
     tone: 'accent',
-    accentHex: '#2997ff',
+    accentHex: '#e2e8f0',
     lightAccentHex: '#0071e3',
-    secondaryHex: '#818cf8',
+    secondaryHex: '#94a3b8',
     tagline: 'Groq / Gemini routing & hybrid vector search',
-    trunkBasePosition: [0, -2.02, 0],
-    rootPosition: [0, -0.52, 0],
+    rootPosition: [-0.3, 1.0, -0.8],
     rootSummary:
       'Production LLM routing across Groq & Gemini, 1536d Neon pgvector + FTS fusion, and cryptographic BFF guardrails.',
     rootAchievements: [
@@ -260,11 +267,12 @@ export const SKILL_TREE_PILLARS: SkillTreePillar[] = [
       {
         id: 'groq-llm',
         name: 'Groq Inference',
+        category: 'PRIMARY ROUTER',
         badge: 'Live in Prod',
         tone: 'accent',
         role: 'Fast Structured LLMs',
-        position: [-2.65, 0.52, 0.5],
-        curveLift: [-1.1, 0.08, 0.25],
+        position: [-2.0, -0.15, 0.72],
+        curveLift: [-1.18, 0.52, -0.05],
         evidenceTitle: 'CareerCompass AI + Portfolio Assistant Primary Router',
         evidenceDetail:
           'Runs low-latency structured completions (gpt-oss-120b / Llama 3.3) with automatic cloud provider failover.',
@@ -281,19 +289,20 @@ export const SKILL_TREE_PILLARS: SkillTreePillar[] = [
         achievements: ['Google × CN VIBE2SHIP Hackathon', 'Microsoft GenAI & Agents'],
         actions: [
           { label: 'Inspect Project', kind: 'project', projectSlug: 'career-compass-ai', view: 'projects' },
-          { label: 'Live Demo', kind: 'external', url: 'https://career-compass-ai-belv-56zacrjzk-dibyansu-coding.vercel.app/' },
-          { label: 'View Certificate', kind: 'cert', certSlug: 'microsoft-genai-and-agents', view: 'certifications' },
+          { label: 'View Cert', kind: 'cert', certSlug: 'microsoft-genai-and-agents', view: 'certifications' },
           { label: 'Read Note', kind: 'note', noteSlug: 'careercompass-groq-llama-3-3', view: 'notes' },
+          { label: 'Live Demo', kind: 'external', url: 'https://career-compass-ai-belv-56zacrjzk-dibyansu-coding.vercel.app/' },
         ],
       },
       {
         id: 'gemini-ai',
         name: 'Gemini + Vectors',
+        category: 'EMBEDDINGS',
         badge: 'Live in Prod',
         tone: 'accent',
         role: '1536d Embeddings & Fallback',
-        position: [-1.08, 1.56, -0.28],
-        curveLift: [-0.62, 0.32, -0.15],
+        position: [-0.65, -0.95, 1.12],
+        curveLift: [-0.48, 0.05, 0.25],
         evidenceTitle: 'gemini-embedding-001 + Resilient Gemini Failover',
         evidenceDetail:
           'Embeds portfolio chunks into 1536-dimensional vectors stored in Neon pgvector and backs up Groq during rate limits.',
@@ -307,20 +316,20 @@ export const SKILL_TREE_PILLARS: SkillTreePillar[] = [
         ],
         achievements: ['IBM AI Fundamentals', 'HP LIFE AI for Beginners'],
         actions: [
-          { label: 'View IBM Cert', kind: 'cert', certSlug: 'ibm-ai-fundamentals', view: 'certifications' },
-          { label: 'View HP Cert', kind: 'cert', certSlug: 'hp-life-ai-for-beginners', view: 'certifications' },
-          { label: 'Explore Live Hero', kind: 'view', view: 'home' },
+          { label: 'View Cert (IBM)', kind: 'cert', certSlug: 'ibm-ai-fundamentals', view: 'certifications' },
+          { label: 'View Cert (HP)', kind: 'cert', certSlug: 'hp-life-ai-for-beginners', view: 'certifications' },
           { label: 'Read Note', kind: 'note', noteSlug: 'careercompass-groq-llama-3-3', view: 'notes' },
         ],
       },
       {
         id: 'pgvector-rrf',
         name: 'Hybrid RRF RAG',
+        category: 'RETRIEVAL',
         badge: 'Live in Prod',
         tone: 'green',
         role: 'Vector + Postgres FTS',
-        position: [1.12, 1.6, 0.58],
-        curveLift: [0.62, 0.32, 0.28],
+        position: [1.45, -0.35, 0.18],
+        curveLift: [0.65, 0.45, -0.3],
         evidenceTitle: 'Dual-Signal Reciprocal Rank Fusion over Portfolio Chunks',
         evidenceDetail:
           'Merges HNSW cosine similarity with Postgres GIN full-text ranking through an isolated read-only DB role.',
@@ -334,17 +343,18 @@ export const SKILL_TREE_PILLARS: SkillTreePillar[] = [
         achievements: ['Grounded Citations Only', 'Read-Role DB Isolation'],
         actions: [
           { label: 'View Architecture', kind: 'view', view: 'home' },
-          { label: 'View Certificate', kind: 'cert', certSlug: 'vibe2ship-hackathon', view: 'certifications' },
+          { label: 'View Cert', kind: 'cert', certSlug: 'vibe2ship-hackathon', view: 'certifications' },
         ],
       },
       {
         id: 'ai-guardrails',
         name: 'Security Guardrails',
+        category: 'BOUNDARY',
         badge: 'Hardened',
         tone: 'accent',
         role: 'HMAC, Zod & BotGuard',
-        position: [2.68, 0.48, -0.25],
-        curveLift: [1.12, 0.08, -0.12],
+        position: [2.45, 0.95, 0.48],
+        curveLift: [1.15, 1.15, -0.15],
         evidenceTitle: 'Signed Vercel BFF to Render API Boundary',
         evidenceDetail:
           'Enforces timestamped HMAC-SHA256 signatures, sliding-window rate limits, input sanitization, and prompt-extraction filters.',
@@ -358,7 +368,7 @@ export const SKILL_TREE_PILLARS: SkillTreePillar[] = [
         ],
         achievements: ['11/11 BFF Security Vitest Suite', 'Zero Raw PII Exposure'],
         actions: [
-          { label: 'Test Skill Sandbox', kind: 'view', view: 'projects' },
+          { label: 'Inspect Project', kind: 'view', view: 'projects' },
           { label: 'Read Note', kind: 'note', noteSlug: 'fastapi-cors-pydantic-v2-render', view: 'notes' },
         ],
       },
@@ -367,15 +377,15 @@ export const SKILL_TREE_PILLARS: SkillTreePillar[] = [
   {
     id: 'data-cloud',
     name: 'SQL, Neon & C',
+    category: 'DATA INFRA',
     domain: 'data',
     cadence: 'Live Infra',
     tone: 'green',
-    accentHex: '#14b8a6',
+    accentHex: '#e2e8f0',
     lightAccentHex: '#0d9488',
-    secondaryHex: '#30d158',
+    secondaryHex: '#94a3b8',
     tagline: 'Serverless Postgres, S3 storage & C systems',
-    trunkBasePosition: [0, -2.02, 0],
-    rootPosition: [0, -0.52, 0],
+    rootPosition: [0.2, 1.05, -0.82],
     rootSummary:
       'Serverless Neon Postgres 18 with Drizzle ORM, S3 credential buckets, HNSW/GIN indexing, and foundational C systems.',
     rootAchievements: [
@@ -387,11 +397,12 @@ export const SKILL_TREE_PILLARS: SkillTreePillar[] = [
       {
         id: 'neon-pg',
         name: 'Neon Postgres 18',
+        category: 'SERVERLESS DB',
         badge: 'Live in Prod',
         tone: 'green',
         role: 'Drizzle ORM & Branching',
-        position: [-2.65, 0.5, 0.45],
-        curveLift: [-1.1, 0.08, 0.22],
+        position: [-1.9, 0.1, 0.42],
+        curveLift: [-0.95, 0.68, -0.18],
         evidenceTitle: 'Primary Serverless Portfolio DB + portfolio_rag_ro Role',
         evidenceDetail:
           'Powers projects, certs, field notes, DSA commits, and Neon Functions with parameterized queries and read-role isolation.',
@@ -404,18 +415,19 @@ export const SKILL_TREE_PILLARS: SkillTreePillar[] = [
         ],
         achievements: ['Read-Only RAG Role Isolation', 'Read-Through Caching'],
         actions: [
-          { label: 'Open System Overview', kind: 'view', view: 'home' },
+          { label: 'System Overview', kind: 'view', view: 'home' },
           { label: 'Inspect Projects', kind: 'view', view: 'projects' },
         ],
       },
       {
         id: 'neon-storage',
         name: 'Neon S3 Storage',
+        category: 'OBJECT BUCKET',
         badge: 'Live in Prod',
         tone: 'green',
         role: 'Credential Asset Buckets',
-        position: [-1.05, 1.54, -0.25],
-        curveLift: [-0.6, 0.3, -0.14],
+        position: [-1.15, -0.85, 1.05],
+        curveLift: [-0.55, 0.15, 0.18],
         evidenceTitle: '8 Verified Certification PDFs & Thumbnails in S3',
         evidenceDetail:
           'Stores high-resolution Cisco, Microsoft, IBM, Kaggle, HP LIFE, Google, and HackerRank credential files on Neon branch storage.',
@@ -428,18 +440,19 @@ export const SKILL_TREE_PILLARS: SkillTreePillar[] = [
         ],
         achievements: ['8 Verified Credentials Stored'],
         actions: [
-          { label: 'Inspect All 8 Certs', kind: 'view', view: 'certifications' },
-          { label: 'Preview Kaggle Cert', kind: 'cert', certSlug: 'kaggle-pandas', view: 'certifications' },
+          { label: 'View All Certs', kind: 'view', view: 'certifications' },
+          { label: 'View Cert', kind: 'cert', certSlug: 'kaggle-pandas', view: 'certifications' },
         ],
       },
       {
         id: 'sql-indexing',
         name: 'SQL & Indexing',
+        category: 'HNSW & GIN',
         badge: 'Daily Data',
         tone: 'accent',
         role: 'HNSW, GIN & Schemas',
-        position: [1.1, 1.58, 0.56],
-        curveLift: [0.62, 0.32, 0.28],
+        position: [0.95, -0.75, 0.25],
+        curveLift: [0.65, 0.15, -0.25],
         evidenceTitle: 'Indexed Portfolio Schema & Analytical Queries',
         evidenceDetail:
           'Combines pgvector HNSW vector indexes with GIN tsvector indexes and clean relational constraints.',
@@ -452,18 +465,19 @@ export const SKILL_TREE_PILLARS: SkillTreePillar[] = [
         ],
         achievements: ['Dual-Index Hybrid Retrieval'],
         actions: [
-          { label: 'Read Engineering Notes', kind: 'view', view: 'notes' },
+          { label: 'Read Notes', kind: 'view', view: 'notes' },
           { label: 'Inspect Projects', kind: 'view', view: 'projects' },
         ],
       },
       {
         id: 'c-systems',
         name: 'C (Core Systems)',
+        category: 'LOW-LEVEL',
         badge: 'Foundations',
         tone: 'neutral',
         role: 'Memory, Pointers & DP',
-        position: [2.66, 0.48, -0.24],
-        curveLift: [1.12, 0.08, -0.12],
+        position: [2.6, 0.25, 0.68],
+        curveLift: [1.45, 0.72, -0.05],
         evidenceTitle: 'University Systems Coursework & LCS in C',
         evidenceDetail:
           'Grounds algorithm design in manual memory layout, pointer bounds, recursion stacks, and dynamic programming.',
@@ -491,15 +505,15 @@ export const SKILL_TREE_PILLARS: SkillTreePillar[] = [
   {
     id: 'js-web',
     name: 'JavaScript & Web UI',
+    category: 'FRONTEND & 3D',
     domain: 'frontend',
     cadence: 'JS Certified',
     tone: 'accent',
-    accentHex: '#6e6bf5',
+    accentHex: '#e2e8f0',
     lightAccentHex: '#4f46e5',
-    secondaryHex: '#2997ff',
+    secondaryHex: '#94a3b8',
     tagline: 'Next.js 16 App Router, Canvas 3D & Glass UI',
-    trunkBasePosition: [0, -2.02, 0],
-    rootPosition: [0, -0.52, 0],
+    rootPosition: [-0.2, 1.0, -0.78],
     rootSummary:
       'Next.js 16 App Router, React 19 spatial interfaces, WebGL / Three.js 3D experiences, and HackerRank certified JavaScript.',
     rootAchievements: [
@@ -511,11 +525,12 @@ export const SKILL_TREE_PILLARS: SkillTreePillar[] = [
       {
         id: 'js-es6',
         name: 'JavaScript (ES6+)',
+        category: 'LANGUAGE',
         badge: 'Certified',
         tone: 'green',
         role: 'Async Fetch & DOM State',
-        position: [-2.68, 0.52, 0.48],
-        curveLift: [-1.12, 0.08, 0.24],
+        position: [-1.95, 0.05, 0.72],
+        curveLift: [-1.12, 0.62, -0.05],
         evidenceTitle: 'HackerRank JavaScript (Basic) Certified',
         evidenceDetail:
           'Drives interactive client state, Web Audio tactile ticks, live GitHub REST sync, and Spotlight command navigation.',
@@ -530,7 +545,7 @@ export const SKILL_TREE_PILLARS: SkillTreePillar[] = [
         ],
         achievements: ['HackerRank JavaScript (Basic) Certificate'],
         actions: [
-          { label: 'View Certificate', kind: 'cert', certSlug: 'javascript-basic', view: 'certifications' },
+          { label: 'View Cert', kind: 'cert', certSlug: 'javascript-basic', view: 'certifications' },
           {
             label: 'JS DSA Commit',
             kind: 'external',
@@ -541,11 +556,12 @@ export const SKILL_TREE_PILLARS: SkillTreePillar[] = [
       {
         id: 'nextjs-react',
         name: 'Next.js 16 + React',
+        category: 'APP ROUTER',
         badge: 'Live in Prod',
         tone: 'accent',
         role: 'SSR, BFF & Vercel Deploy',
-        position: [-1.1, 1.56, -0.26],
-        curveLift: [-0.62, 0.32, -0.14],
+        position: [-0.75, -0.95, 1.08],
+        curveLift: [-0.52, 0.08, 0.2],
         evidenceTitle: 'Portfolio v2 + CareerCompass AI Frontend',
         evidenceDetail:
           'Server-rendered initial Postgres data with automatic seed fallback and clean client-side view switching.',
@@ -562,18 +578,19 @@ export const SKILL_TREE_PILLARS: SkillTreePillar[] = [
         achievements: ['Vercel Production Deploy', 'Google × CN VIBE2SHIP'],
         actions: [
           { label: 'Inspect Project', kind: 'project', projectSlug: 'career-compass-ai', view: 'projects' },
+          { label: 'View Cert', kind: 'cert', certSlug: 'vibe2ship-hackathon', view: 'certifications' },
           { label: 'Live Demo', kind: 'external', url: 'https://career-compass-ai-belv-56zacrjzk-dibyansu-coding.vercel.app/' },
-          { label: 'View Certificate', kind: 'cert', certSlug: 'vibe2ship-hackathon', view: 'certifications' },
         ],
       },
       {
         id: 'canvas-3d',
         name: 'Canvas 3D / WebGL',
+        category: 'SPATIAL WEBGL',
         badge: 'Interactive',
         tone: 'accent',
         role: '360° Globe & R3F Tree',
-        position: [1.14, 1.58, 0.56],
-        curveLift: [0.64, 0.32, 0.28],
+        position: [1.3, -0.25, 0.14],
+        curveLift: [0.6, 0.42, -0.32],
         evidenceTitle: 'Interactive Dotted Globe, 3D Core & Spatial R3F Tree',
         evidenceDetail:
           'Pointer-reactive Fibonacci globe rotation, 5-mode procedural wireframes, and this React Three Fiber spatial capability tree.',
@@ -581,7 +598,7 @@ export const SKILL_TREE_PILLARS: SkillTreePillar[] = [
           {
             name: '3D Spatial Engine & R3F Tree Stage',
             description:
-              'Combines a 380-point Fibonacci 3D globe, 5-mode morph core, and animated Three.js spline tree running at 60fps.',
+              'Combines a 380-point Fibonacci 3D globe, 5-mode morph core, and animated Three.js fiber-optic tree running at 60fps.',
           },
         ],
         achievements: ['Zero-CDN CSP-Safe WebGL Pipeline'],
@@ -593,11 +610,12 @@ export const SKILL_TREE_PILLARS: SkillTreePillar[] = [
       {
         id: 'liquid-glass',
         name: 'Spatial CSS & Motion',
+        category: 'DESIGN SYSTEM',
         badge: 'Design System',
         tone: 'neutral',
         role: 'Dark/Light Optics & Motion',
-        position: [2.66, 0.48, -0.24],
-        curveLift: [1.12, 0.08, -0.12],
+        position: [2.5, 0.92, 0.55],
+        curveLift: [1.18, 1.12, -0.12],
         evidenceTitle: 'Apple-Inspired Spatial Interface & Motion Craft',
         evidenceDetail:
           'Dual-theme token palette, frosted pearl & obsidian glass surfaces, spring physics, and reduced-motion accessibility.',
@@ -611,7 +629,7 @@ export const SKILL_TREE_PILLARS: SkillTreePillar[] = [
         achievements: ['Reduced-Motion Accessible'],
         actions: [
           { label: 'Explore Home Showcase', kind: 'view', view: 'home' },
-          { label: 'View Certifications', kind: 'view', view: 'certifications' },
+          { label: 'View Certs', kind: 'view', view: 'certifications' },
         ],
       },
     ],
