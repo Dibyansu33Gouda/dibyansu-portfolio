@@ -54,7 +54,7 @@ const DESK_ASSETS: readonly RenderedAssetBox[] = [
   {
     id: 'laptop',
     label: 'Laptop',
-    src: '/images/desk/laptop.png',
+    src: '/images/desk/laptop.webp',
     x: 346,
     y: 20,
     width: 228,
@@ -66,7 +66,7 @@ const DESK_ASSETS: readonly RenderedAssetBox[] = [
   {
     id: 'f1-car',
     label: 'Ferrari F1-75 Model',
-    src: '/images/desk/ferrari-f1-75.png',
+    src: '/images/desk/ferrari-f1-75.webp',
     x: 584,
     y: 134,
     width: 194,
@@ -78,7 +78,7 @@ const DESK_ASSETS: readonly RenderedAssetBox[] = [
   {
     id: 'headphones',
     label: 'Studio Headphones',
-    src: '/images/desk/headphones.png',
+    src: '/images/desk/headphones.webp',
     x: 134,
     y: 186,
     width: 166,
@@ -90,7 +90,7 @@ const DESK_ASSETS: readonly RenderedAssetBox[] = [
   {
     id: 'mug',
     label: 'Chai / Coffee Mug',
-    src: '/images/desk/mug.png',
+    src: '/images/desk/mug.webp',
     x: 634,
     y: 274,
     width: 104,
@@ -102,7 +102,7 @@ const DESK_ASSETS: readonly RenderedAssetBox[] = [
   {
     id: 'notebook',
     label: 'Open Notebook & Pen',
-    src: '/images/desk/notebook.png',
+    src: '/images/desk/notebook.webp',
     x: 358,
     y: 294,
     width: 224,
@@ -505,7 +505,7 @@ export function MyDeskSection({ onTick }: MyDeskSectionProps) {
   return (
     <section
       id="deskSec"
-      className="desk-section"
+      className="desk-section reveal-section"
       aria-labelledby="deskHeading"
     >
       <div className="desk-header">

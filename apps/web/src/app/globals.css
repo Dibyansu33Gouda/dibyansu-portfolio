@@ -60,7 +60,7 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; overflow-x: hidden; }
 body {
   background: var(--bg);
   color: var(--fg);
@@ -625,7 +625,26 @@ body.loaded .hero-load { opacity: 1; transform: none; transition: opacity 0.65s 
 
 .ql-box { width: 100%; max-width: 760px; background: var(--surface); border: 1px solid var(--border-strong); border-radius: 22px; padding: 18px; box-shadow: var(--shadow-glass); }
 .toast-stack { position: fixed; bottom: 92px; right: 20px; z-index: 240; display: grid; gap: 8px; pointer-events: none; }
-.toast { pointer-events: auto; background: var(--surface); border: 1px solid var(--border-strong); border-radius: 14px; padding: 10px 14px; box-shadow: var(--shadow-glass); font-size: 13px; font-weight: 500; display: flex; align-items: center; gap: 8px; }
+.toast {
+  pointer-events: auto;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+  padding: 10px 14px;
+  box-shadow: var(--shadow-glass);
+  font-size: 13px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  animation: toastLifecycle 2.8s var(--ease) both;
+}
+@keyframes toastLifecycle {
+  0% { opacity: 0; transform: translateY(8px) scale(0.97); }
+  9% { opacity: 1; transform: translateY(0) scale(1); }
+  85% { opacity: 1; transform: translateY(0) scale(1); }
+  100% { opacity: 0; transform: translateY(-4px) scale(0.98); }
+}
 
 /* V7 Repo-Curated Motion Patterns */
 .blur-word { display: inline-block; opacity: 0; filter: blur(10px); transform: translateY(12px); transition: opacity 0.55s var(--ease), filter 0.55s var(--ease), transform 0.55s var(--ease); }
@@ -1078,9 +1097,10 @@ body.loaded .blur-word { opacity: 1; filter: blur(0); transform: none; }
 .desk-mobile-chip {
   border: 1px solid rgba(148, 163, 184, 0.28);
   border-radius: 9999px;
-  padding: 5px 10px;
+  min-height: 36px;
+  padding: 7px 12px;
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 11px;
   background: rgba(15, 23, 42, 0.05);
   color: #475569;
   cursor: pointer;
@@ -1390,6 +1410,11 @@ body.loaded .blur-word { opacity: 1; filter: blur(0); transform: none; }
   display: flex;
   align-items: center;
   justify-content: center;
+}
+.lsw-screenshot-frame {
+  position: relative;
+  width: 100%;
+  height: 100%;
 }
 .lsw-screenshot-img {
   width: 100%;
@@ -2709,5 +2734,70 @@ body.loaded .blur-word { opacity: 1; filter: blur(0); transform: none; }
 @media (max-width: 420px) {
   .home-closing-status {
     white-space: normal;
+  }
+}
+
+/* Final Production Polish: Tactile Press Physics & Restrained Scroll Reveals */
+.pill-btn,
+.btn-primary,
+.btn-secondary,
+.island-pill,
+.bubble-tab,
+.swatch-btn,
+.desk-mode-pill,
+.desk-mobile-chip,
+.home-closing-btn,
+.lsw-switch-btn,
+.lsw-trace-btn,
+.lsw-inspect-live-btn,
+.lsw-apk-btn,
+.lsw-case-btn,
+.lsw-placeholder-cta,
+.beam-node-btn,
+.dock-tile {
+  transition-property: transform, background-color, border-color, color, box-shadow, opacity;
+  transition-duration: 150ms;
+  transition-timing-function: ease-out;
+}
+
+.pill-btn:active,
+.btn-primary:active,
+.btn-secondary:active,
+.island-pill:active,
+.bubble-tab:active,
+.swatch-btn:active,
+.desk-mode-pill:active,
+.desk-mobile-chip:active,
+.home-closing-btn:active,
+.lsw-switch-btn:active,
+.lsw-trace-btn:active,
+.lsw-inspect-live-btn:active,
+.lsw-apk-btn:active,
+.lsw-case-btn:active,
+.lsw-placeholder-cta:active,
+.beam-node-btn:active,
+.dock-tile:active {
+  transform: scale(0.98) !important;
+}
+
+.reveal-section {
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 350ms ease-out, transform 350ms ease-out;
+  will-change: opacity, transform;
+}
+.reveal-section.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal-section {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .toast {
+    animation: none;
   }
 }

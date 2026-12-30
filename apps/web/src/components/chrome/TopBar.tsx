@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { ThemeMode, ViewId } from '@/types/portfolio';
 
@@ -94,14 +95,14 @@ export function TopBar({
         <div className="brand-cluster">
           <button type="button" className="brand-btn" onClick={() => onNavigate('home')}>
             <span className="avatar-chip">
-              <img src="/assets/photo.jpg" alt="Dibyansu Gouda" />
+              <Image src="/assets/photo.jpg" alt="Dibyansu Gouda" width={26} height={26} priority />
             </span>
             <span className="brand-name">Dibyansu Gouda</span>
           </button>
           <button
             type="button"
             className="island-pill"
-            onClick={() => onCopy(email, 'Email copied to clipboard')}
+            onClick={() => onCopy(email, '✓ Email copied to clipboard')}
           >
             <span className="dot-live" />
             <span>Open</span>

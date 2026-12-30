@@ -137,6 +137,13 @@ export function PortfolioApp({ initialOverview }: PortfolioAppProps) {
 
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
+      const target = e.target as HTMLElement | null;
+      const isEditable =
+        target instanceof HTMLInputElement ||
+        target instanceof HTMLTextAreaElement ||
+        target instanceof HTMLSelectElement ||
+        Boolean(target?.isContentEditable);
+
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         setSpotOpen((prev) => {
@@ -145,6 +152,12 @@ export function PortfolioApp({ initialOverview }: PortfolioAppProps) {
           setSpotPreset('');
           return true;
         });
+      } else if (e.key === '/' && !e.metaKey && !e.ctrlKey && !e.altKey && !isEditable) {
+        e.preventDefault();
+        onTick(600);
+        setSpotMode('ai');
+        setSpotPreset('');
+        setSpotOpen(true);
       } else if (e.key === 'Escape') {
         setSpotOpen(false);
         setQuickLook(null);

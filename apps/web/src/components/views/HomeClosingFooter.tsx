@@ -59,14 +59,14 @@ export function HomeClosingFooter({
 
   const handleCopyEmail = () => {
     onTick(700);
-    onCopy(email, 'Email copied to clipboard');
+    onCopy(email, '✓ Email copied to clipboard');
     setCopied(true);
     if (copyTimerRef.current !== null) {
       window.clearTimeout(copyTimerRef.current);
     }
     copyTimerRef.current = window.setTimeout(() => {
       setCopied(false);
-    }, 2200);
+    }, 2000);
   };
 
   const handleBackToTop = () => {
@@ -88,7 +88,7 @@ export function HomeClosingFooter({
   return (
     <footer
       id="closingFooter"
-      className="home-closing-wrap"
+      className="home-closing-wrap reveal-section"
       aria-label="Closing sign-off and portfolio telemetry footer"
     >
       <div className="home-closing-card">

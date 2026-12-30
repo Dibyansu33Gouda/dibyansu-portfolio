@@ -1,6 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
 'use client';
 
+import Image from 'next/image';
 import {
   MotionConfig,
   motion,
@@ -318,7 +319,7 @@ export function LiveSystemWalkthroughSection({
 
   return (
     <MotionConfig reducedMotion="user">
-      <section ref={sectionRef} className="section" id="walkthroughSec" aria-labelledby="walkthroughHeading">
+      <section ref={sectionRef} className="section reveal-section" id="walkthroughSec" aria-labelledby="walkthroughHeading">
         <div className="sec-head lsw-sec-head">
           <div>
             <div className="eyebrow">LIVE SYSTEM WALKTHROUGH</div>
@@ -451,28 +452,35 @@ export function LiveSystemWalkthroughSection({
 
           <div className="lsw-browser-viewport">
             {!imageMissing ? (
-              <motion.img
+              <motion.div
                 key={activeSystem.previewImage}
-                src={activeSystem.previewImage}
-                alt={activeSystem.previewAlt}
-                className="lsw-screenshot-img"
+                className="lsw-screenshot-frame"
                 initial={{ opacity: 0.2, scale: 1.01 }}
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-                onLoad={() =>
-                  setMissingImages((prev) =>
-                    prev[activeSystem.previewImage]
-                      ? { ...prev, [activeSystem.previewImage]: false }
-                      : prev,
-                  )
-                }
-                onError={() =>
-                  setMissingImages((prev) => ({
-                    ...prev,
-                    [activeSystem.previewImage]: true,
-                  }))
-                }
-              />
+              >
+                <Image
+                  src={activeSystem.previewImage}
+                  alt={activeSystem.previewAlt}
+                  fill
+                  sizes="(max-width: 768px) 100vw, 1024px"
+                  loading="lazy"
+                  className="lsw-screenshot-img"
+                  onLoad={() =>
+                    setMissingImages((prev) =>
+                      prev[activeSystem.previewImage]
+                        ? { ...prev, [activeSystem.previewImage]: false }
+                        : prev,
+                    )
+                  }
+                  onError={() =>
+                    setMissingImages((prev) => ({
+                      ...prev,
+                      [activeSystem.previewImage]: true,
+                    }))
+                  }
+                />
+              </motion.div>
             ) : (
               <div className="lsw-screenshot-placeholder" role="status">
                 <div className="lsw-placeholder-kicker">

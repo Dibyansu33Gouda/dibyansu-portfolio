@@ -325,7 +325,7 @@ export function Overlays({
       <div className="toast-stack" aria-live="polite">
         {toasts.map((t) => (
           <div key={t.id} className="toast">
-            <span style={{ color: 'var(--green)' }}>&#9679;</span>
+            {!t.text.startsWith('✓') && <span style={{ color: 'var(--green)' }}>&#9679;</span>}
             <span>{t.text}</span>
           </div>
         ))}

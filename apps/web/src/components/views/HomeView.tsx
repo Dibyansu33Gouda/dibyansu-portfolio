@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { useEffect, useRef, useState } from 'react';
 import { MyDeskSection } from '@/components/views/MyDeskSection';
 import { MorphCore3D } from '@/components/canvas/MorphCore3D';
@@ -112,6 +113,7 @@ export function HomeView({
   const [tickerVals, setTickerVals] = useState([0, 0, 0, 0]);
 
   const manifestoRef = useRef<HTMLParagraphElement | null>(null);
+  const homeSectionRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     function syncIst() {
@@ -197,12 +199,48 @@ export function HomeView({
     return () => window.clearInterval(id);
   }, [autoFeatured, projects.length]);
 
+  useEffect(() => {
+    const root = homeSectionRef.current;
+    if (!root) return;
+    const targets = Array.from(root.querySelectorAll<HTMLElement>('.reveal-section'));
+    if (targets.length === 0) return;
+
+    if (
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+      typeof IntersectionObserver === 'undefined'
+    ) {
+      targets.forEach((el) => el.classList.add('is-visible'));
+      return;
+    }
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            io.unobserve(entry.target);
+          }
+        }
+      },
+      { threshold: 0.04, rootMargin: '0px 0px -24px 0px' },
+    );
+
+    for (const el of targets) {
+      if (el.getBoundingClientRect().top < window.innerHeight * 0.96) {
+        el.classList.add('is-visible');
+      } else {
+        io.observe(el);
+      }
+    }
+    return () => io.disconnect();
+  }, []);
+
   const featuredProject = projects[featuredSlide] ?? projects[0];
   const featuredArtifact = featuredProject ? getProjectArtifact(featuredProject.slug) : undefined;
   const currentBeamStage = beamStages[beamIdx] ?? beamStages[0];
 
   return (
-    <section className="view-panel" id="view-home">
+    <section ref={homeSectionRef} className="view-panel" id="view-home">
       <div className="section first" id="heroSec">
         <div className="hero-grid">
           <div>
@@ -362,7 +400,7 @@ export function HomeView({
       </div>
 
       {/* Scroll-Illuminated Manifesto */}
-      <div className="manifesto-wrap" id="manifestoSec">
+      <div className="manifesto-wrap reveal-section" id="manifestoSec">
         <p ref={manifestoRef} className="manifesto-text">
           {MANIFESTO_WORDS.map((word, idx) => (
             <span
@@ -384,7 +422,7 @@ export function HomeView({
       </div>
 
       {/* Rich Visual Bento Showcase */}
-      <div className="section" id="bentoSec">
+      <div className="section reveal-section" id="bentoSec">
         <div className="sec-head">
           <div>
             <div className="eyebrow">Featured Systems &amp; Live Proof</div>
@@ -460,9 +498,14 @@ export function HomeView({
                         });
                       }}
                     >
-                      <img
+                      <Image
                         src={featuredArtifact.thumbnailPath}
                         alt={featuredArtifact.thumbnailAlt ?? 'Authentix laptop preview'}
+                        width={1344}
+                        height={756}
+                        sizes="(max-width: 768px) 100vw, 180px"
+                        loading="lazy"
+                        style={{ width: '100%', height: 'auto', display: 'block' }}
                       />
                     </button>
                   )}
@@ -636,7 +679,7 @@ export function HomeView({
       </div>
 
       {/* Recruiter Quick-Brief & Milestones */}
-      <div className="section" id="milestonesSec">
+      <div className="section reveal-section" id="milestonesSec">
         <div className="sec-head">
           <div>
             <div className="eyebrow">Background &amp; Recruiter vCard</div>
@@ -660,7 +703,7 @@ export function HomeView({
             <button
               type="button"
               className="pill-btn"
-              onClick={() => onCopy(email, 'Email copied to clipboard')}
+              onClick={() => onCopy(email, '✓ Email copied to clipboard')}
             >
               <svg width="13" height="13" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
                 <rect x="3" y="5" width="18" height="14" rx="2" />
