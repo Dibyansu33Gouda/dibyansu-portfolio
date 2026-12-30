@@ -38,6 +38,7 @@ describe('3D Architecture X-Ray dataset integrity', () => {
         expect(layer.techStack.length).toBeGreaterThan(3);
         expect(layer.engineeringDetail.length).toBeGreaterThan(15);
         expect(layer.stackTags.length).toBeGreaterThanOrEqual(2);
+        expect(layer.slabLabel.length).toBeLessThanOrEqual(14);
       }
     }
   });

@@ -70,7 +70,7 @@ const PORTFOLIO_RAG_SYSTEM: Omit<ArchitectureSystemSpec, 'indexLabel'> = {
       layerNumber: '02',
       role: 'API & Validation Layer',
       shortLabel: 'API & Auth',
-      slabLabel: 'API & AUTH',
+      slabLabel: 'FASTAPI + BFF',
       techStack: 'Vercel BFF + FastAPI · Pydantic V2',
       stackTags: ['HMAC-SHA256', 'Zod', 'FastAPI'],
       engineeringDetail:
@@ -82,7 +82,7 @@ const PORTFOLIO_RAG_SYSTEM: Omit<ArchitectureSystemSpec, 'indexLabel'> = {
       layerNumber: '03',
       role: 'AI Inference / Model Layer',
       shortLabel: 'RAG + LLM',
-      slabLabel: 'LLM ENGINE',
+      slabLabel: 'GROQ + GEMINI',
       techStack: 'Groq Primary + Gemini 1536d Failover',
       stackTags: ['Groq LLM', 'Gemini Failover', '1536d Vectors'],
       engineeringDetail:
@@ -94,7 +94,7 @@ const PORTFOLIO_RAG_SYSTEM: Omit<ArchitectureSystemSpec, 'indexLabel'> = {
       layerNumber: '04',
       role: 'Data & Persistence Layer',
       shortLabel: 'Vector + Redis',
-      slabLabel: 'PGVECTOR + REDIS',
+      slabLabel: 'NEON + REDIS',
       techStack: 'Neon Postgres · pgvector HNSW · Upstash Redis',
       stackTags: ['Neon Postgres', 'pgvector HNSW', 'Upstash Redis'],
       engineeringDetail:
@@ -153,7 +153,7 @@ function buildCareerCompassSystem(project?: ProjectItem): Omit<ArchitectureSyste
         layerNumber: '03',
         role: 'AI Inference / Model Layer',
         shortLabel: 'LLM Engine',
-        slabLabel: 'GROQ LLAMA 3.3',
+        slabLabel: 'GROQ LLAMA',
         techStack: 'Groq Llama 3.3 70B Versatile',
         stackTags: ['Groq Cloud', 'Llama 3.3 70B', 'JSON Mode'],
         engineeringDetail:
@@ -165,7 +165,7 @@ function buildCareerCompassSystem(project?: ProjectItem): Omit<ArchitectureSyste
         layerNumber: '04',
         role: 'Data & Persistence Layer',
         shortLabel: 'State & Cache',
-        slabLabel: 'VERCEL + REDIS',
+        slabLabel: 'STATE + REDIS',
         techStack: 'Vercel + Render · Role Baselines & Redis',
         stackTags: ['Role Baselines', 'Stateless JSON', 'Redis Cache'],
         engineeringDetail:

@@ -1,6 +1,6 @@
 'use client';
 
-import { Environment, Html, Lightformer, OrbitControls } from '@react-three/drei';
+import { Environment, Lightformer, OrbitControls } from '@react-three/drei';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import {
   Component,
@@ -9,7 +9,6 @@ import {
   useLayoutEffect,
   useMemo,
   useRef,
-  useState,
   useSyncExternalStore,
   type ReactNode,
 } from 'react';
@@ -19,21 +18,29 @@ import type {
   ArchitectureLayerSpec,
   ArchitectureSystemSpec,
 } from '@/data/architecture-xray';
+import { createSlabSurfaceTexture } from '@/components/canvas/xray-slab-textures';
 
 const FLOOR_Y = -2.42;
 const COLLAPSED_STEP = 0.175;
-const EXPLODED_STEP = 1.06;
+const EXPLODED_STEP = 0.94;
 const CONDUIT_OFFSETS: ReadonlyArray<readonly [number, number]> = [
   [-0.96, -0.54],
   [0.96, -0.54],
   [-0.96, 0.54],
   [0.96, 0.54],
 ];
-const PULSE_TRAIL_STEPS = 3;
+const AMBIENT_TRAIL_STEPS = 3;
+const PACKET_TRAIL_STEPS = 5;
+const TOKEN_BAR_COUNT = 6;
 
 const COLLAPSE_SEC = 0.26;
 const FLIP_SEC = 0.44;
 const EXPAND_SEC = 0.36;
+const PACKET_TRAVEL_SEC = 0.68;
+
+const _camTargetPos = new THREE.Vector3();
+const _camLookTarget = new THREE.Vector3();
+const _projVec = new THREE.Vector3();
 
 export interface ArchitectureXRay3DProps {
   system: ArchitectureSystemSpec;
@@ -41,11 +48,16 @@ export interface ArchitectureXRay3DProps {
   explodePct: number;
   selectedLayerId: ArchitectureLayerId;
   hoveredLayerId: ArchitectureLayerId | null;
+  isLayerFocused: boolean;
+  walkthroughActive: boolean;
+  packetSeq: number;
+  packetFromIdx: number;
+  packetToIdx: number;
   onSelectLayer: (layerId: ArchitectureLayerId) => void;
   onHoverLayer: (layerId: ArchitectureLayerId | null) => void;
   onFlipMidpoint: () => void;
   onTransitionComplete: () => void;
-  onUserInteraction: () => void;
+  onUserOrbit: () => void;
   onTick: (freq?: number) => void;
 }
 
@@ -161,11 +173,13 @@ function createAmbientShadowTexture(): THREE.CanvasTexture | null {
   return tex;
 }
 
-interface StudioRigProps {
+function StudioEnvironment({
+  shadowTexture,
+  stackOffsetX,
+}: {
   shadowTexture: THREE.CanvasTexture | null;
-}
-
-function StudioEnvironment({ shadowTexture }: StudioRigProps) {
+  stackOffsetX: number;
+}) {
   const gridRef = useRef<THREE.GridHelper | null>(null);
 
   useEffect(() => {
@@ -182,7 +196,7 @@ function StudioEnvironment({ shadowTexture }: StudioRigProps) {
 
   return (
     <>
-      <fog attach="fog" args={['#07080c', 12, 26]} />
+      <fog attach="fog" args={['#07080c', 13, 28]} />
 
       <Environment resolution={256} frames={1} environmentIntensity={1.45}>
         <Lightformer
@@ -219,19 +233,19 @@ function StudioEnvironment({ shadowTexture }: StudioRigProps) {
         />
       </Environment>
 
-      <ambientLight intensity={0.28} />
-      <hemisphereLight args={['#cbd5e1', '#0f172a', 0.58]} />
+      <ambientLight intensity={0.3} />
+      <hemisphereLight args={['#cbd5e1', '#0f172a', 0.62]} />
       <spotLight
-        position={[0.6, 8.2, 2.6]}
-        angle={0.68}
+        position={[stackOffsetX + 0.6, 8.4, 2.8]}
+        angle={0.72}
         penumbra={0.92}
-        intensity={26}
-        distance={22}
+        intensity={28}
+        distance={24}
         decay={1.6}
         color="#f8fafc"
       />
-      <directionalLight position={[4.8, 5.2, 4.8]} intensity={1.1} color="#f8fafc" />
-      <directionalLight position={[-5.2, 2.2, 4.6]} intensity={0.78} color="#cbd5e1" />
+      <directionalLight position={[4.8, 5.2, 4.8]} intensity={1.15} color="#f8fafc" />
+      <directionalLight position={[-5.2, 2.2, 4.6]} intensity={0.82} color="#cbd5e1" />
       <directionalLight position={[0.0, 1.8, -5.6]} intensity={0.92} color="#e2e8f0" />
 
       <mesh position={[0, FLOOR_Y - 0.008, 0]} rotation={[-Math.PI / 2, 0, 0]}>
@@ -252,12 +266,12 @@ function StudioEnvironment({ shadowTexture }: StudioRigProps) {
       />
 
       {shadowTexture && (
-        <mesh position={[0, FLOOR_Y + 0.006, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <mesh position={[stackOffsetX, FLOOR_Y + 0.006, 0]} rotation={[-Math.PI / 2, 0, 0]}>
           <planeGeometry args={[5.8, 4.2]} />
           <meshBasicMaterial
             map={shadowTexture}
             transparent
-            opacity={0.55}
+            opacity={0.58}
             depthWrite={false}
           />
         </mesh>
@@ -266,19 +280,33 @@ function StudioEnvironment({ shadowTexture }: StudioRigProps) {
   );
 }
 
+interface ProjectedTagSlot {
+  x: number;
+  y: number;
+  visible: boolean;
+  tagWidth: number;
+}
+
 interface XRaySceneContentProps {
   system: ArchitectureSystemSpec;
   pendingSystemId: string | null;
   explodePct: number;
   selectedLayerId: ArchitectureLayerId;
   hoveredLayerId: ArchitectureLayerId | null;
+  isLayerFocused: boolean;
+  walkthroughActive: boolean;
+  packetSeq: number;
+  packetFromIdx: number;
+  packetToIdx: number;
   isMobile: boolean;
   reducedMotion: boolean;
+  onMeasureTagWidths: () => readonly number[];
+  onProjectTags: (slots: readonly ProjectedTagSlot[]) => void;
   onSelectLayer: (layerId: ArchitectureLayerId) => void;
   onHoverLayer: (layerId: ArchitectureLayerId | null) => void;
   onFlipMidpoint: () => void;
   onTransitionComplete: () => void;
-  onUserInteraction: () => void;
+  onUserOrbit: () => void;
   onTick: (freq?: number) => void;
 }
 
@@ -290,33 +318,51 @@ function XRaySceneContent({
   explodePct,
   selectedLayerId,
   hoveredLayerId,
+  isLayerFocused,
+  walkthroughActive,
+  packetSeq,
+  packetFromIdx,
+  packetToIdx,
   isMobile,
   reducedMotion,
+  onMeasureTagWidths,
+  onProjectTags,
   onSelectLayer,
   onHoverLayer,
   onFlipMidpoint,
   onTransitionComplete,
-  onUserInteraction,
+  onUserOrbit,
   onTick,
 }: XRaySceneContentProps) {
   const { camera } = useThree();
+  const controlsRef = useRef<{ target: THREE.Vector3; update: () => void } | null>(null);
   const stackPivotRef = useRef<THREE.Group | null>(null);
   const slabGroupRefs = useRef<Array<THREE.Group | null>>([]);
   const glassMatRefs = useRef<Array<THREE.MeshPhysicalMaterial | null>>([]);
+  const surfaceMatRefs = useRef<Array<THREE.MeshStandardMaterial | null>>([]);
   const edgeMatRefs = useRef<Array<THREE.LineBasicMaterial | null>>([]);
   const glowEdgeMatRefs = useRef<Array<THREE.LineBasicMaterial | null>>([]);
   const titaniumMatRefs = useRef<Array<THREE.MeshStandardMaterial | null>>([]);
+
+  // Animated slab-surface accents
+  const liveDotMatRef = useRef<THREE.MeshBasicMaterial | null>(null);
+  const apiBeadRef = useRef<THREE.Mesh | null>(null);
+  const tokenBarRefs = useRef<Array<THREE.Mesh | null>>([]);
+  const dataBeaconMatRef = useRef<THREE.MeshBasicMaterial | null>(null);
+
+  // Fiber-optic conduits + ambient pulses + step-by-step walkthrough packets
   const conduitRefs = useRef<Array<THREE.Mesh | null>>([]);
   const conduitMatRefs = useRef<Array<THREE.MeshBasicMaterial | null>>([]);
-  const pulseRefs = useRef<Array<THREE.Mesh | null>>([]);
-  const pulseMatRefs = useRef<Array<THREE.MeshBasicMaterial | null>>([]);
-  const trailRefs = useRef<Array<Array<THREE.Mesh | null>>>([]);
-  const trailMatRefs = useRef<Array<Array<THREE.MeshBasicMaterial | null>>>([]);
+  const ambientPulseRefs = useRef<Array<THREE.Mesh | null>>([]);
+  const ambientPulseMatRefs = useRef<Array<THREE.MeshBasicMaterial | null>>([]);
+  const ambientTrailRefs = useRef<Array<Array<THREE.Mesh | null>>>([]);
+  const ambientTrailMatRefs = useRef<Array<Array<THREE.MeshBasicMaterial | null>>>([]);
 
-  const [labelsVisible, setLabelsVisible] = useState(explodePct >= 22);
-  const labelsVisibleRef = useRef(explodePct >= 22);
+  const stepPacketRefs = useRef<Array<THREE.Mesh | null>>([]);
+  const stepPacketMatRefs = useRef<Array<THREE.MeshBasicMaterial | null>>([]);
+  const stepTrailRefs = useRef<Array<Array<THREE.Mesh | null>>>([]);
+  const stepTrailMatRefs = useRef<Array<Array<THREE.MeshBasicMaterial | null>>>([]);
 
-  // Ref-driven animation state for 60fps collapse -> 180deg flip -> re-explode
   const explodeAnimatedRef = useRef(explodePct / 100);
   const stageRef = useRef<FlipStage>('idle');
   const stageClockRef = useRef(0);
@@ -324,31 +370,83 @@ function XRaySceneContent({
   const midpointFiredRef = useRef(false);
   const activePendingRef = useRef<string | null>(null);
 
+  const focusLerpActiveRef = useRef(true);
+  const userDraggingRef = useRef(false);
+  const packetAnimRef = useRef({
+    active: false,
+    clock: 0,
+    fromIdx: 0,
+    toIdx: 0,
+  });
+  const arrivalFlashRef = useRef<{ layerIdx: number; intensity: number }>({
+    layerIdx: -1,
+    intensity: 0,
+  });
+
+  const stackOffsetX = isMobile ? -0.15 : -0.45;
+  const disableRaycasting = useCallback(() => null, []);
+  const projectedSlotsRef = useRef<ProjectedTagSlot[]>([
+    { x: 0, y: 0, visible: false, tagWidth: 120 },
+    { x: 0, y: 0, visible: false, tagWidth: 120 },
+    { x: 0, y: 0, visible: false, tagWidth: 120 },
+    { x: 0, y: 0, visible: false, tagWidth: 120 },
+  ]);
+
+  const callbacksRef = useRef({
+    onFlipMidpoint,
+    onTransitionComplete,
+    onMeasureTagWidths,
+    onProjectTags,
+  });
+  useEffect(() => {
+    callbacksRef.current = {
+      onFlipMidpoint,
+      onTransitionComplete,
+      onMeasureTagWidths,
+      onProjectTags,
+    };
+  }, [onFlipMidpoint, onTransitionComplete, onMeasureTagWidths, onProjectTags]);
+
   const {
     outerSlabGeo,
     outerEdgesGeo,
     innerCoreGeo,
     innerEdgesGeo,
+    surfacePlaneGeo,
     conduitGeo,
     nodePinGeo,
     shadowTexture,
   } = useMemo(() => {
     const outer = createBeveledSlabGeometry(3.26, 2.08, 0.088, 0.2, 0.026);
     const outerEdges = new THREE.EdgesGeometry(outer, 22);
-    const inner = createBeveledSlabGeometry(2.92, 1.76, 0.036, 0.14, 0.012);
+    const inner = createBeveledSlabGeometry(2.96, 1.82, 0.036, 0.14, 0.012);
     const innerEdges = new THREE.EdgesGeometry(inner, 24);
-    const conduit = new THREE.CylinderGeometry(0.008, 0.008, 1, 8);
+    const surfacePlane = new THREE.PlaneGeometry(3.0, 1.875);
+    const conduit = new THREE.CylinderGeometry(0.0085, 0.0085, 1, 8);
     const pin = new THREE.CylinderGeometry(0.032, 0.032, 0.144, 12);
     return {
       outerSlabGeo: outer,
       outerEdgesGeo: outerEdges,
       innerCoreGeo: inner,
       innerEdgesGeo: innerEdges,
+      surfacePlaneGeo: surfacePlane,
       conduitGeo: conduit,
       nodePinGeo: pin,
       shadowTexture: createAmbientShadowTexture(),
     };
   }, []);
+
+  const slabTextures = useMemo(() => {
+    return system.layers.map((layer) => createSlabSurfaceTexture(system, layer));
+  }, [system]);
+
+  useEffect(() => {
+    return () => {
+      for (const tex of slabTextures) {
+        tex?.dispose();
+      }
+    };
+  }, [slabTextures]);
 
   useEffect(() => {
     return () => {
@@ -356,6 +454,7 @@ function XRaySceneContent({
       outerEdgesGeo.dispose();
       innerCoreGeo.dispose();
       innerEdgesGeo.dispose();
+      surfacePlaneGeo.dispose();
       conduitGeo.dispose();
       nodePinGeo.dispose();
       shadowTexture?.dispose();
@@ -365,16 +464,11 @@ function XRaySceneContent({
     outerEdgesGeo,
     innerCoreGeo,
     innerEdgesGeo,
+    surfacePlaneGeo,
     conduitGeo,
     nodePinGeo,
     shadowTexture,
   ]);
-
-  // Stabilize callback refs so useFrame never drops transitions on parent re-render
-  const callbacksRef = useRef({ onFlipMidpoint, onTransitionComplete });
-  useEffect(() => {
-    callbacksRef.current = { onFlipMidpoint, onTransitionComplete };
-  }, [onFlipMidpoint, onTransitionComplete]);
 
   useLayoutEffect(() => {
     const initStep = THREE.MathUtils.lerp(COLLAPSED_STEP, EXPLODED_STEP, explodePct / 100);
@@ -387,13 +481,21 @@ function XRaySceneContent({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Re-enable smooth camera glide when focus state, active layer, walkthrough, or layout changes
   useEffect(() => {
-    const targetCam = isMobile
-      ? new THREE.Vector3(4.9, 2.5, 6.2)
-      : new THREE.Vector3(4.35, 2.18, 5.15);
-    camera.position.copy(targetCam);
-    camera.lookAt(0, 0.02, 0);
-  }, [camera, isMobile]);
+    focusLerpActiveRef.current = true;
+  }, [isLayerFocused, walkthroughActive, selectedLayerId, isMobile, system.id]);
+
+  // Launch directional step-by-step data packet when walkthrough advances or user clicks a layer
+  useEffect(() => {
+    if (packetSeq <= 0 || reducedMotion) return;
+    packetAnimRef.current = {
+      active: true,
+      clock: 0,
+      fromIdx: packetFromIdx,
+      toIdx: packetToIdx,
+    };
+  }, [packetSeq, packetFromIdx, packetToIdx, reducedMotion]);
 
   useEffect(() => {
     if (!pendingSystemId) return;
@@ -470,39 +572,52 @@ function XRaySceneContent({
     explodeAnimatedRef.current = currentExplode;
 
     const shouldShowLabels =
-      currentExplode >= 0.22 && stageRef.current !== 'flipping' && stageRef.current !== 'collapsing';
-    if (shouldShowLabels !== labelsVisibleRef.current) {
-      labelsVisibleRef.current = shouldShowLabels;
-      setLabelsVisible(shouldShowLabels);
-    }
+      currentExplode >= 0.22 &&
+      stageRef.current !== 'flipping' &&
+      stageRef.current !== 'collapsing';
 
     if (stackPivotRef.current) {
       const idleFloatY =
         reducedMotion || stageRef.current === 'flipping'
           ? 0
-          : Math.sin(state.clock.elapsedTime * 0.95) * 0.028;
-      stackPivotRef.current.position.y = idleFloatY;
+          : Math.sin(state.clock.elapsedTime * 0.9) * 0.022;
+      stackPivotRef.current.position.set(stackOffsetX, idleFloatY, 0);
       stackPivotRef.current.rotation.y = flipAngleY;
       stackPivotRef.current.scale.setScalar(flipScale);
     }
 
     const stepY = THREE.MathUtils.lerp(COLLAPSED_STEP, EXPLODED_STEP, currentExplode);
     const layerOffsets = [stepY * 1.5, stepY * 0.5, -stepY * 0.5, -stepY * 1.5];
+    const hasActiveFocus = isLayerFocused || walkthroughActive;
+    const focusedIndex = Math.max(
+      0,
+      system.layers.findIndex((l) => l.id === selectedLayerId),
+    );
+
+    if (arrivalFlashRef.current.intensity > 0) {
+      arrivalFlashRef.current.intensity = Math.max(
+        0,
+        arrivalFlashRef.current.intensity - dt * 0.95,
+      );
+    }
 
     for (let i = 0; i < 4; i += 1) {
       const layer = system.layers[i];
       const isSelected = layer.id === selectedLayerId;
       const isHovered = layer.id === hoveredLayerId;
-      const isHighlighted = isSelected || isHovered;
+      const isHighlighted = (hasActiveFocus && isSelected) || isHovered;
+      const isDimmed = hasActiveFocus && !isSelected && !isHovered;
+      const arrivalBoost =
+        arrivalFlashRef.current.layerIdx === i ? arrivalFlashRef.current.intensity : 0;
 
       const slabGroup = slabGroupRefs.current[i];
       if (slabGroup) {
         slabGroup.position.y = layerOffsets[i];
         const targetSlabScale =
-          stageRef.current === 'idle' && isSelected
-            ? 1.032
+          stageRef.current === 'idle' && (hasActiveFocus && isSelected)
+            ? 1.036
             : stageRef.current === 'idle' && isHovered
-              ? 1.016
+              ? 1.018
               : 1;
         const s = THREE.MathUtils.lerp(slabGroup.scale.x, targetSlabScale, 0.16);
         slabGroup.scale.set(s, 1, s);
@@ -510,26 +625,48 @@ function XRaySceneContent({
 
       const glassMat = glassMatRefs.current[i];
       if (glassMat) {
-        const targetGlassOpacity = isHighlighted ? 0.96 : 0.86;
+        const targetGlassOpacity = isDimmed ? 0.35 : isHighlighted ? 0.86 : 0.72;
         glassMat.opacity = THREE.MathUtils.lerp(glassMat.opacity, targetGlassOpacity, 0.15);
+      }
+
+      const surfaceMat = surfaceMatRefs.current[i];
+      if (surfaceMat) {
+        const targetSurfaceOpacity = isDimmed ? 0.35 : 1;
+        surfaceMat.opacity = THREE.MathUtils.lerp(surfaceMat.opacity, targetSurfaceOpacity, 0.16);
+        const targetEmissive = isDimmed
+          ? 0.14
+          : isHighlighted
+            ? 0.72 + arrivalBoost * 0.35
+            : 0.48;
+        surfaceMat.emissiveIntensity = THREE.MathUtils.lerp(
+          surfaceMat.emissiveIntensity,
+          targetEmissive,
+          0.16,
+        );
       }
 
       const edgeMat = edgeMatRefs.current[i];
       if (edgeMat) {
-        const baseOpacity = isSelected ? 0.95 : isHovered ? 0.78 : 0.34;
-        const targetEdgeOpacity = Math.min(1, baseOpacity + flipRimBoost);
+        const baseOpacity = isDimmed ? 0.18 : isHighlighted ? 0.96 : 0.42;
+        const targetEdgeOpacity = Math.min(1, baseOpacity + flipRimBoost + arrivalBoost * 0.35);
         edgeMat.opacity = THREE.MathUtils.lerp(edgeMat.opacity, targetEdgeOpacity, 0.18);
       }
 
       const glowEdgeMat = glowEdgeMatRefs.current[i];
       if (glowEdgeMat) {
-        const targetGlow = isSelected ? 0.34 : isHovered ? 0.18 : 0;
+        const targetGlow = isDimmed
+          ? 0
+          : isHighlighted
+            ? 0.36 + arrivalBoost * 0.3
+            : 0;
         glowEdgeMat.opacity = THREE.MathUtils.lerp(glowEdgeMat.opacity, targetGlow, 0.18);
       }
 
       const tiMat = titaniumMatRefs.current[i];
       if (tiMat) {
-        const targetEmissive = isSelected ? 0.38 : isHovered ? 0.22 : 0.04;
+        const targetTiOpacity = isDimmed ? 0.35 : 1;
+        tiMat.opacity = THREE.MathUtils.lerp(tiMat.opacity, targetTiOpacity, 0.16);
+        const targetEmissive = isDimmed ? 0.01 : isHighlighted ? 0.28 : 0.06;
         tiMat.emissiveIntensity = THREE.MathUtils.lerp(
           tiMat.emissiveIntensity,
           targetEmissive + flipRimBoost * 0.4,
@@ -538,42 +675,94 @@ function XRaySceneContent({
       }
     }
 
-    // Update 4 vertical fiber-optic conduits and photon pulses between Layer 01 & Layer 04
+    // Live animated surface details across slabs 01-04
+    if (liveDotMatRef.current) {
+      const pulse = reducedMotion ? 1 : 0.6 + 0.4 * Math.sin(state.clock.elapsedTime * 3.8);
+      liveDotMatRef.current.opacity = pulse;
+    }
+    if (apiBeadRef.current && !reducedMotion) {
+      const routeU = (state.clock.elapsedTime * 0.55) % 1;
+      apiBeadRef.current.position.x = THREE.MathUtils.lerp(-0.18, 1.14, routeU);
+    }
+    for (let b = 0; b < TOKEN_BAR_COUNT; b += 1) {
+      const bar = tokenBarRefs.current[b];
+      if (!bar) continue;
+      const barScale = reducedMotion
+        ? 0.85
+        : 0.45 + 0.55 * Math.abs(Math.sin(state.clock.elapsedTime * 4.2 + b * 0.65));
+      bar.scale.z = barScale;
+    }
+    if (dataBeaconMatRef.current) {
+      const dataPulse = reducedMotion ? 0.85 : 0.5 + 0.5 * Math.sin(state.clock.elapsedTime * 2.9);
+      dataBeaconMatRef.current.opacity = dataPulse;
+    }
+
+    // Update 4 vertical fiber-optic conduits + ambient + step-by-step walkthrough packets
     const topY = layerOffsets[0];
     const bottomY = layerOffsets[3];
     const spanY = Math.max(0.01, topY - bottomY);
     const midY = (topY + bottomY) * 0.5;
     const fiberVisibility = Math.max(0, Math.min(1, (currentExplode - 0.08) / 0.25));
 
+    // Advance step packet timeline if active
+    const pAnim = packetAnimRef.current;
+    let stepPacketActive = false;
+    let stepPacketY = topY;
+    let stepEnvelope = 0;
+    let stepFromY = topY;
+    let stepToY = topY;
+
+    if (pAnim.active && fiberVisibility > 0.1 && !reducedMotion) {
+      pAnim.clock += dt;
+      const rawU = Math.min(1, pAnim.clock / PACKET_TRAVEL_SEC);
+      const easedU = easeInOutCubic(rawU);
+      const fromClamped = Math.max(0, Math.min(3, pAnim.fromIdx));
+      const toClamped = Math.max(0, Math.min(3, pAnim.toIdx));
+      stepFromY =
+        fromClamped === toClamped && toClamped === 0
+          ? layerOffsets[0] + 0.34
+          : layerOffsets[fromClamped];
+      stepToY = layerOffsets[toClamped];
+      stepPacketY = THREE.MathUtils.lerp(stepFromY, stepToY, easedU);
+      stepEnvelope = Math.sin(rawU * Math.PI);
+      stepPacketActive = true;
+
+      if (rawU >= 1) {
+        pAnim.active = false;
+        arrivalFlashRef.current = { layerIdx: toClamped, intensity: 1 };
+      }
+    }
+
     for (let cIdx = 0; cIdx < CONDUIT_OFFSETS.length; cIdx += 1) {
+      const [cx, cz] = CONDUIT_OFFSETS[cIdx];
       const conduitMesh = conduitRefs.current[cIdx];
       const conduitMat = conduitMatRefs.current[cIdx];
       if (conduitMesh && conduitMat) {
         conduitMesh.visible = fiberVisibility > 0.01;
-        conduitMesh.position.set(CONDUIT_OFFSETS[cIdx][0], midY, CONDUIT_OFFSETS[cIdx][1]);
+        conduitMesh.position.set(cx, midY, cz);
         conduitMesh.scale.set(1, spanY, 1);
-        conduitMat.opacity = fiberVisibility * 0.42;
+        conduitMat.opacity = fiberVisibility * (hasActiveFocus ? 0.52 : 0.4);
       }
 
-      const pulseMesh = pulseRefs.current[cIdx];
-      const pulseMat = pulseMatRefs.current[cIdx];
-      const showPulses = fiberVisibility > 0.12 && !reducedMotion;
+      // Ambient subtle bidirectional pulses when no step packet is traveling
+      const ambMesh = ambientPulseRefs.current[cIdx];
+      const ambMat = ambientPulseMatRefs.current[cIdx];
+      const showAmbient = fiberVisibility > 0.12 && !reducedMotion && !stepPacketActive;
 
-      if (pulseMesh && pulseMat) {
-        pulseMesh.visible = showPulses;
-        if (showPulses) {
-          const downward = cIdx % 2 === 0;
-          const speed = 0.38 + (cIdx % 2) * 0.08;
+      if (ambMesh && ambMat) {
+        ambMesh.visible = showAmbient;
+        if (showAmbient) {
+          const downward = hasActiveFocus ? true : cIdx % 2 === 0;
+          const speed = hasActiveFocus ? 0.42 : 0.34 + (cIdx % 2) * 0.08;
           const rawPhase = (state.clock.elapsedTime * speed + cIdx * 0.27) % 1;
           const u = downward ? rawPhase : 1 - rawPhase;
           const py = THREE.MathUtils.lerp(topY, bottomY, u);
-          pulseMesh.position.set(CONDUIT_OFFSETS[cIdx][0], py, CONDUIT_OFFSETS[cIdx][1]);
-          const envelope = Math.sin(rawPhase * Math.PI);
-          pulseMat.opacity = envelope * fiberVisibility * 0.95;
+          ambMesh.position.set(cx, py, cz);
+          ambMat.opacity = Math.sin(rawPhase * Math.PI) * fiberVisibility * (hasActiveFocus ? 0.55 : 0.85);
 
-          const trailArr = trailRefs.current[cIdx] ?? [];
-          const trailMats = trailMatRefs.current[cIdx] ?? [];
-          for (let tIdx = 0; tIdx < PULSE_TRAIL_STEPS; tIdx += 1) {
+          const trailArr = ambientTrailRefs.current[cIdx] ?? [];
+          const trailMats = ambientTrailMatRefs.current[cIdx] ?? [];
+          for (let tIdx = 0; tIdx < AMBIENT_TRAIL_STEPS; tIdx += 1) {
             const tm = trailArr[tIdx];
             const tmat = trailMats[tIdx];
             if (!tm || !tmat) continue;
@@ -584,34 +773,128 @@ function XRaySceneContent({
             }
             tm.visible = true;
             const trailU = downward ? offsetPhase : 1 - offsetPhase;
-            tm.position.set(
-              CONDUIT_OFFSETS[cIdx][0],
-              THREE.MathUtils.lerp(topY, bottomY, trailU),
-              CONDUIT_OFFSETS[cIdx][1],
-            );
-            const falloff = 1 - (tIdx + 1) / (PULSE_TRAIL_STEPS + 1);
-            tm.scale.setScalar(falloff * 0.88);
-            tmat.opacity = Math.sin(offsetPhase * Math.PI) * falloff * fiberVisibility * 0.55;
+            tm.position.set(cx, THREE.MathUtils.lerp(topY, bottomY, trailU), cz);
+            const falloff = 1 - (tIdx + 1) / (AMBIENT_TRAIL_STEPS + 1);
+            tm.scale.setScalar(falloff * 0.86);
+            tmat.opacity = Math.sin(offsetPhase * Math.PI) * falloff * fiberVisibility * 0.48;
           }
         } else {
-          const trailArr = trailRefs.current[cIdx] ?? [];
+          const trailArr = ambientTrailRefs.current[cIdx] ?? [];
           for (const tm of trailArr) {
             if (tm) tm.visible = false;
           }
         }
       }
+
+      // Bright, crisp step-by-step walkthrough data packet
+      const sMesh = stepPacketRefs.current[cIdx];
+      const sMat = stepPacketMatRefs.current[cIdx];
+      if (sMesh && sMat) {
+        sMesh.visible = stepPacketActive;
+        if (stepPacketActive) {
+          sMesh.position.set(cx, stepPacketY, cz);
+          sMat.opacity = Math.max(0.25, stepEnvelope) * fiberVisibility;
+          const sTrail = stepTrailRefs.current[cIdx] ?? [];
+          const sTrailMats = stepTrailMatRefs.current[cIdx] ?? [];
+          const currentU = Math.min(1, pAnim.clock / PACKET_TRAVEL_SEC);
+          for (let tIdx = 0; tIdx < PACKET_TRAIL_STEPS; tIdx += 1) {
+            const tm = sTrail[tIdx];
+            const tmat = sTrailMats[tIdx];
+            if (!tm || !tmat) continue;
+            const trailRaw = currentU - (tIdx + 1) * 0.045;
+            if (trailRaw <= 0.01) {
+              tm.visible = false;
+              continue;
+            }
+            tm.visible = true;
+            const easedTrail = easeInOutCubic(trailRaw);
+            tm.position.set(cx, THREE.MathUtils.lerp(stepFromY, stepToY, easedTrail), cz);
+            const falloff = 1 - (tIdx + 1) / (PACKET_TRAIL_STEPS + 1);
+            tm.scale.setScalar(falloff * 1.15);
+            tmat.opacity = falloff * fiberVisibility * 0.85;
+          }
+        } else {
+          const sTrail = stepTrailRefs.current[cIdx] ?? [];
+          for (const tm of sTrail) {
+            if (tm) tm.visible = false;
+          }
+        }
+      }
+    }
+
+    // Smoothly glide camera & lookAt target between Overview and Active Layer focus
+    if (hasActiveFocus) {
+      const targetLayerY = layerOffsets[focusedIndex] ?? 0;
+      if (isMobile) {
+        _camTargetPos.set(stackOffsetX + 4.6, targetLayerY + 1.65, 6.45);
+        _camLookTarget.set(stackOffsetX + 0.48, targetLayerY - 0.04, 0);
+      } else {
+        _camTargetPos.set(stackOffsetX + 4.15, targetLayerY + 1.48, 5.65);
+        _camLookTarget.set(stackOffsetX + 0.68, targetLayerY - 0.04, 0);
+      }
+    } else if (isMobile) {
+      _camTargetPos.set(5.1, 2.7, 7.2);
+      _camLookTarget.set(0.14, -0.04, 0);
+    } else {
+      _camTargetPos.set(4.65, 2.45, 6.45);
+      _camLookTarget.set(0.18, -0.04, 0);
+    }
+
+    if (focusLerpActiveRef.current && !userDraggingRef.current) {
+      const alpha = reducedMotion ? 1 : 0.085;
+      camera.position.lerp(_camTargetPos, alpha);
+      if (controlsRef.current) {
+        controlsRef.current.target.lerp(_camLookTarget, alpha);
+        controlsRef.current.update();
+      } else {
+        camera.lookAt(_camLookTarget);
+      }
+      if (camera.position.distanceTo(_camTargetPos) < 0.025) {
+        focusLerpActiveRef.current = false;
+      }
+    }
+
+    // Project each slab's right-edge callout anchor cleanly into 2D overlay coordinates
+    if (stackPivotRef.current) {
+      camera.updateMatrixWorld();
+      stackPivotRef.current.updateWorldMatrix(true, true);
+      const { width, height } = state.size;
+      const widths = callbacksRef.current.onMeasureTagWidths();
+      const slots = projectedSlotsRef.current;
+
+      for (let i = 0; i < 4; i += 1) {
+        const slabGroup = slabGroupRefs.current[i];
+        const slot = slots[i];
+        if (!slabGroup || !slot) continue;
+
+        _projVec.set(1.64, 0, 0.22).applyMatrix4(slabGroup.matrixWorld).project(camera);
+        const rawX = (_projVec.x * 0.5 + 0.5) * width;
+        const rawY = (-_projVec.y * 0.5 + 0.5) * height;
+        const tagWidth = widths[i] || 124;
+        const clampedX = Math.max(8, Math.min(width - tagWidth - 10, rawX));
+        const clampedY = Math.max(54, Math.min(height - 20, rawY));
+        const inFront = _projVec.z >= -1 && _projVec.z <= 1;
+
+        slot.x = clampedX;
+        slot.y = clampedY;
+        slot.visible = shouldShowLabels && inFront;
+        slot.tagWidth = tagWidth;
+      }
+      callbacksRef.current.onProjectTags(slots);
     }
   });
 
   return (
     <>
-      <StudioEnvironment shadowTexture={shadowTexture} />
+      <StudioEnvironment shadowTexture={shadowTexture} stackOffsetX={stackOffsetX} />
 
-      <group ref={stackPivotRef}>
+      <group ref={stackPivotRef} position={[stackOffsetX, 0, 0]}>
         {system.layers.map((layer: ArchitectureLayerSpec, idx: number) => {
           const isSelected = layer.id === selectedLayerId;
           const isHovered = layer.id === hoveredLayerId;
-          const isHighlighted = isSelected || isHovered;
+          const hasActiveFocus = isLayerFocused || walkthroughActive;
+          const isHighlighted = (hasActiveFocus && isSelected) || isHovered;
+          const surfaceTex = slabTextures[idx];
 
           return (
             <group
@@ -619,25 +902,32 @@ function XRaySceneContent({
               ref={(el) => {
                 slabGroupRefs.current[idx] = el;
               }}
-              onClick={(e) => {
-                e.stopPropagation();
-                onUserInteraction();
-                onTick(600);
-                onSelectLayer(layer.id);
-              }}
-              onPointerOver={(e) => {
-                e.stopPropagation();
-                onHoverLayer(layer.id);
-                if (typeof document !== 'undefined') document.body.style.cursor = 'pointer';
-              }}
-              onPointerOut={(e) => {
-                e.stopPropagation();
-                onHoverLayer(null);
-                if (typeof document !== 'undefined') document.body.style.cursor = '';
-              }}
             >
+              {/* Single unified hit volume so hovering/clicking child meshes never flickers */}
+              <mesh
+                onClick={(e) => {
+                  if (e.delta > 6) return;
+                  e.stopPropagation();
+                  onTick(600);
+                  onSelectLayer(layer.id);
+                }}
+                onPointerOver={(e) => {
+                  e.stopPropagation();
+                  onHoverLayer(layer.id);
+                  if (typeof document !== 'undefined') document.body.style.cursor = 'pointer';
+                }}
+                onPointerOut={(e) => {
+                  e.stopPropagation();
+                  onHoverLayer(null);
+                  if (typeof document !== 'undefined') document.body.style.cursor = '';
+                }}
+              >
+                <boxGeometry args={[3.36, 0.24, 2.18]} />
+                <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+              </mesh>
+
               {/* Inner Dark-Titanium Structural Core */}
-              <mesh geometry={innerCoreGeo}>
+              <mesh geometry={innerCoreGeo} raycast={disableRaycasting}>
                 <meshStandardMaterial
                   ref={(el) => {
                     titaniumMatRefs.current[idx] = el;
@@ -646,11 +936,13 @@ function XRaySceneContent({
                   metalness={0.86}
                   roughness={0.28}
                   emissive="#cbd5e1"
-                  emissiveIntensity={isSelected ? 0.36 : 0.04}
+                  emissiveIntensity={0.06}
                   envMapIntensity={1.65}
+                  transparent
+                  opacity={1}
                 />
               </mesh>
-              <lineSegments geometry={innerEdgesGeo}>
+              <lineSegments geometry={innerEdgesGeo} raycast={disableRaycasting}>
                 <lineBasicMaterial
                   color={isHighlighted ? '#e2e8f0' : '#475569'}
                   transparent
@@ -664,6 +956,7 @@ function XRaySceneContent({
                   key={`${layer.id}-pin-${pinIdx}`}
                   geometry={nodePinGeo}
                   position={[cx, 0, cz]}
+                  raycast={disableRaycasting}
                 >
                   <meshStandardMaterial
                     color={isHighlighted ? '#e2e8f0' : '#64748b'}
@@ -674,80 +967,139 @@ function XRaySceneContent({
               ))}
 
               {/* Outer Beveled Frosted Obsidian-Glass Slab */}
-              <mesh geometry={outerSlabGeo}>
+              <mesh geometry={outerSlabGeo} raycast={disableRaycasting}>
                 <meshPhysicalMaterial
                   ref={(el) => {
                     glassMatRefs.current[idx] = el;
                   }}
                   color="#182030"
-                  metalness={0.26}
+                  metalness={0.22}
                   roughness={0.14}
                   clearcoat={1}
                   clearcoatRoughness={0.05}
-                  transmission={0.36}
-                  thickness={0.52}
+                  transmission={0.48}
+                  thickness={0.44}
                   ior={1.58}
-                  envMapIntensity={2.4}
+                  envMapIntensity={2.35}
                   transparent
-                  opacity={0.9}
+                  opacity={0.74}
                 />
               </mesh>
 
+              {/* Branded High-Contrast Top Surface Graphic Layer */}
+              {surfaceTex && (
+                <mesh
+                  geometry={surfacePlaneGeo}
+                  position={[0, 0.072, 0]}
+                  rotation={[-Math.PI / 2, 0, 0]}
+                  raycast={disableRaycasting}
+                >
+                  <meshStandardMaterial
+                    ref={(el) => {
+                      surfaceMatRefs.current[idx] = el;
+                    }}
+                    map={surfaceTex}
+                    emissiveMap={surfaceTex}
+                    emissive="#ffffff"
+                    emissiveIntensity={0.48}
+                    roughness={0.24}
+                    metalness={0.08}
+                    transparent
+                    opacity={1}
+                  />
+                </mesh>
+              )}
+
+              {/* Live Animated WebGL Accents per Layer */}
+              {layer.id === 'client' && (
+                <mesh position={[1.09, 0.077, -0.71]} raycast={disableRaycasting}>
+                  <sphereGeometry args={[0.024, 12, 12]} />
+                  <meshBasicMaterial
+                    ref={liveDotMatRef}
+                    color="#30d158"
+                    transparent
+                    opacity={0.95}
+                  />
+                </mesh>
+              )}
+
+              {layer.id === 'api' && (
+                <mesh
+                  ref={apiBeadRef}
+                  position={[0.4, 0.077, -0.05]}
+                  raycast={disableRaycasting}
+                >
+                  <sphereGeometry args={[0.028, 12, 12]} />
+                  <meshBasicMaterial color="#5eead4" transparent opacity={0.95} />
+                </mesh>
+              )}
+
+              {layer.id === 'inference' &&
+                Array.from({ length: TOKEN_BAR_COUNT }).map((_, bIdx) => (
+                  <mesh
+                    key={`tok-bar-${bIdx}`}
+                    ref={(el) => {
+                      tokenBarRefs.current[bIdx] = el;
+                    }}
+                    position={[0.06 + bIdx * 0.21, 0.079, -0.03]}
+                    raycast={disableRaycasting}
+                  >
+                    <boxGeometry args={[0.055, 0.014, 0.28]} />
+                    <meshBasicMaterial
+                      color={bIdx % 2 === 0 ? '#F55036' : '#fb923c'}
+                      transparent
+                      opacity={0.85}
+                    />
+                  </mesh>
+                ))}
+
+              {layer.id === 'data' && (
+                <mesh position={[0, 0.077, 0.36]} raycast={disableRaycasting}>
+                  <sphereGeometry args={[0.024, 12, 12]} />
+                  <meshBasicMaterial
+                    ref={dataBeaconMatRef}
+                    color="#00E599"
+                    transparent
+                    opacity={0.9}
+                  />
+                </mesh>
+              )}
+
               {/* Crisp Silver-Edge Rim Border */}
-              <lineSegments geometry={outerEdgesGeo}>
+              <lineSegments geometry={outerEdgesGeo} raycast={disableRaycasting}>
                 <lineBasicMaterial
                   ref={(el) => {
                     edgeMatRefs.current[idx] = el;
                   }}
                   color={isHighlighted ? '#ffffff' : '#94a3b8'}
                   transparent
-                  opacity={isSelected ? 0.95 : 0.34}
+                  opacity={isHighlighted ? 0.96 : 0.42}
                 />
               </lineSegments>
 
               {/* Subtle Silver-White Coaxial Outer Glow on Hover / Selection */}
-              <lineSegments geometry={outerEdgesGeo} scale={[1.012, 1.06, 1.012]}>
+              <lineSegments
+                geometry={outerEdgesGeo}
+                scale={[1.012, 1.06, 1.012]}
+                raycast={disableRaycasting}
+              >
                 <lineBasicMaterial
                   ref={(el) => {
                     glowEdgeMatRefs.current[idx] = el;
                   }}
                   color="#f8fafc"
                   transparent
-                  opacity={isSelected ? 0.34 : 0}
+                  opacity={isHighlighted ? 0.36 : 0}
                   blending={THREE.AdditiveBlending}
                   depthWrite={false}
                 />
               </lineSegments>
-
-              {/* Minimal Right-Edge Telemetry Tag (revealed when stack is exploded) */}
-              {labelsVisible && (
-                <Html position={[1.78, 0, 0.45]} zIndexRange={[8, 1]}>
-                  <div className={`xray-slab-tag-wrap${isSelected ? ' active' : ''}${isHovered ? ' hovered' : ''}`}>
-                    <span className="xray-slab-stem" aria-hidden="true" />
-                    <button
-                      type="button"
-                      className={`xray-slab-tag${isSelected ? ' active' : ''}${isHovered ? ' hovered' : ''}`}
-                      onMouseEnter={() => onHoverLayer(layer.id)}
-                      onMouseLeave={() => onHoverLayer(null)}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onUserInteraction();
-                        onTick(600);
-                        onSelectLayer(layer.id);
-                      }}
-                    >
-                      <span className="xray-slab-num">{layer.layerNumber}</span>
-                      <span className="xray-slab-name">{layer.slabLabel}</span>
-                    </button>
-                  </div>
-                </Html>
-              )}
             </group>
           );
         })}
 
-        {/* 4 Vertical Fiber-Optic Conduits + Directional Light Pulses */}
-        {CONDUIT_OFFSETS.map(([,], cIdx) => (
+        {/* 4 Vertical Fiber-Optic Conduits + Ambient & Step-by-Step Pulses */}
+        {CONDUIT_OFFSETS.map((_, cIdx) => (
           <group key={`fiber-conduit-${cIdx}`}>
             <mesh
               ref={(el) => {
@@ -755,6 +1107,7 @@ function XRaySceneContent({
               }}
               geometry={conduitGeo}
               visible={explodePct >= 10}
+              raycast={disableRaycasting}
             >
               <meshBasicMaterial
                 ref={(el) => {
@@ -762,20 +1115,68 @@ function XRaySceneContent({
                 }}
                 color="#cbd5e1"
                 transparent
-                opacity={0.38}
+                opacity={0.4}
               />
             </mesh>
 
+            {/* Ambient photon pulse */}
             <mesh
               ref={(el) => {
-                pulseRefs.current[cIdx] = el;
+                ambientPulseRefs.current[cIdx] = el;
               }}
               visible={false}
+              raycast={disableRaycasting}
             >
               <sphereGeometry args={[0.024, 10, 10]} />
               <meshBasicMaterial
                 ref={(el) => {
-                  pulseMatRefs.current[cIdx] = el;
+                  ambientPulseMatRefs.current[cIdx] = el;
+                }}
+                color="#ffffff"
+                transparent
+                opacity={0.9}
+                blending={THREE.AdditiveBlending}
+                depthWrite={false}
+              />
+            </mesh>
+
+            {Array.from({ length: AMBIENT_TRAIL_STEPS }).map((_, tIdx) => (
+              <mesh
+                key={`amb-trail-${cIdx}-${tIdx}`}
+                ref={(el) => {
+                  if (!ambientTrailRefs.current[cIdx]) ambientTrailRefs.current[cIdx] = [];
+                  ambientTrailRefs.current[cIdx][tIdx] = el;
+                }}
+                visible={false}
+                raycast={disableRaycasting}
+              >
+                <sphereGeometry args={[0.017, 8, 8]} />
+                <meshBasicMaterial
+                  ref={(el) => {
+                    if (!ambientTrailMatRefs.current[cIdx]) ambientTrailMatRefs.current[cIdx] = [];
+                    ambientTrailMatRefs.current[cIdx][tIdx] = el;
+                  }}
+                  color="#e2e8f0"
+                  transparent
+                  opacity={0}
+                  blending={THREE.AdditiveBlending}
+                  depthWrite={false}
+                />
+              </mesh>
+            ))}
+
+            {/* High-Contrast Step Walkthrough Data Packet */}
+            <mesh
+              ref={(el) => {
+                stepPacketRefs.current[cIdx] = el;
+              }}
+              visible={false}
+              raycast={disableRaycasting}
+            >
+              <sphereGeometry args={[0.036, 12, 12]} />
+              <meshBasicMaterial
+                ref={(el) => {
+                  stepPacketMatRefs.current[cIdx] = el;
                 }}
                 color="#ffffff"
                 transparent
@@ -785,22 +1186,23 @@ function XRaySceneContent({
               />
             </mesh>
 
-            {Array.from({ length: PULSE_TRAIL_STEPS }).map((_, tIdx) => (
+            {Array.from({ length: PACKET_TRAIL_STEPS }).map((_, tIdx) => (
               <mesh
-                key={`fiber-trail-${cIdx}-${tIdx}`}
+                key={`step-trail-${cIdx}-${tIdx}`}
                 ref={(el) => {
-                  if (!trailRefs.current[cIdx]) trailRefs.current[cIdx] = [];
-                  trailRefs.current[cIdx][tIdx] = el;
+                  if (!stepTrailRefs.current[cIdx]) stepTrailRefs.current[cIdx] = [];
+                  stepTrailRefs.current[cIdx][tIdx] = el;
                 }}
                 visible={false}
+                raycast={disableRaycasting}
               >
-                <sphereGeometry args={[0.017, 8, 8]} />
+                <sphereGeometry args={[0.024, 10, 10]} />
                 <meshBasicMaterial
                   ref={(el) => {
-                    if (!trailMatRefs.current[cIdx]) trailMatRefs.current[cIdx] = [];
-                    trailMatRefs.current[cIdx][tIdx] = el;
+                    if (!stepTrailMatRefs.current[cIdx]) stepTrailMatRefs.current[cIdx] = [];
+                    stepTrailMatRefs.current[cIdx][tIdx] = el;
                   }}
-                  color="#e2e8f0"
+                  color="#bae6fd"
                   transparent
                   opacity={0}
                   blending={THREE.AdditiveBlending}
@@ -813,7 +1215,13 @@ function XRaySceneContent({
       </group>
 
       <OrbitControls
-        target={[0, 0.02, 0]}
+        ref={(inst) => {
+          controlsRef.current = inst as unknown as {
+            target: THREE.Vector3;
+            update: () => void;
+          } | null;
+        }}
+        target={[0.18, -0.04, 0]}
         enableZoom={false}
         enablePan={false}
         enableDamping
@@ -821,7 +1229,14 @@ function XRaySceneContent({
         rotateSpeed={0.55}
         minPolarAngle={Math.PI * 0.18}
         maxPolarAngle={Math.PI * 0.68}
-        onStart={onUserInteraction}
+        onStart={() => {
+          userDraggingRef.current = true;
+          focusLerpActiveRef.current = false;
+          onUserOrbit();
+        }}
+        onEnd={() => {
+          userDraggingRef.current = false;
+        }}
       />
     </>
   );
@@ -833,15 +1248,44 @@ export function ArchitectureXRay3D({
   explodePct,
   selectedLayerId,
   hoveredLayerId,
+  isLayerFocused,
+  walkthroughActive,
+  packetSeq,
+  packetFromIdx,
+  packetToIdx,
   onSelectLayer,
   onHoverLayer,
   onFlipMidpoint,
   onTransitionComplete,
-  onUserInteraction,
+  onUserOrbit,
   onTick,
 }: ArchitectureXRay3DProps) {
   const isMobile = useMediaQuery('(max-width: 767px)');
   const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
+  const tagWrapRefs = useRef<Array<HTMLDivElement | null>>([]);
+  const tagWidthsRef = useRef<number[]>([124, 124, 124, 124]);
+  const hasActiveFocus = isLayerFocused || walkthroughActive;
+
+  const measureTagWidths = useCallback(() => {
+    for (let i = 0; i < 4; i += 1) {
+      const el = tagWrapRefs.current[i];
+      if (el && el.offsetWidth > 0) {
+        tagWidthsRef.current[i] = el.offsetWidth;
+      }
+    }
+    return tagWidthsRef.current;
+  }, []);
+
+  const applyTagProjection = useCallback((slots: readonly ProjectedTagSlot[]) => {
+    for (let i = 0; i < slots.length; i += 1) {
+      const el = tagWrapRefs.current[i];
+      const slot = slots[i];
+      if (!el || !slot) continue;
+      el.style.transform = `translate3d(${slot.x.toFixed(1)}px, ${slot.y.toFixed(1)}px, 0) translateY(-50%)`;
+      el.style.opacity = slot.visible ? '1' : '0';
+      el.style.pointerEvents = slot.visible ? 'auto' : 'none';
+    }
+  }, []);
 
   useEffect(() => {
     return () => {
@@ -859,7 +1303,6 @@ export function ArchitectureXRay3D({
             type="button"
             className={`xray-fallback-slab${active ? ' active' : ''}`}
             onClick={() => {
-              onUserInteraction();
               onTick(600);
               onSelectLayer(layer.id);
             }}
@@ -882,10 +1325,10 @@ export function ArchitectureXRay3D({
         <Canvas
           dpr={[1, 2]}
           camera={{
-            position: isMobile ? [4.9, 2.5, 6.2] : [4.35, 2.18, 5.15],
+            position: isMobile ? [5.1, 2.7, 7.2] : [4.65, 2.45, 6.45],
             fov: 36,
             near: 0.1,
-            far: 40,
+            far: 45,
           }}
           gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
         >
@@ -895,16 +1338,56 @@ export function ArchitectureXRay3D({
             explodePct={explodePct}
             selectedLayerId={selectedLayerId}
             hoveredLayerId={hoveredLayerId}
+            isLayerFocused={isLayerFocused}
+            walkthroughActive={walkthroughActive}
+            packetSeq={packetSeq}
+            packetFromIdx={packetFromIdx}
+            packetToIdx={packetToIdx}
             isMobile={isMobile}
             reducedMotion={reducedMotion}
+            onMeasureTagWidths={measureTagWidths}
+            onProjectTags={applyTagProjection}
             onSelectLayer={onSelectLayer}
             onHoverLayer={onHoverLayer}
             onFlipMidpoint={onFlipMidpoint}
             onTransitionComplete={onTransitionComplete}
-            onUserInteraction={onUserInteraction}
+            onUserOrbit={onUserOrbit}
             onTick={onTick}
           />
         </Canvas>
+        <div className="xray-tags-overlay" aria-label="3D layer callouts">
+          {system.layers.map((layer, idx) => {
+            const isSelected = layer.id === selectedLayerId;
+            const isHovered = layer.id === hoveredLayerId;
+            const active = hasActiveFocus && isSelected;
+            return (
+              <div
+                key={layer.id}
+                ref={(el) => {
+                  tagWrapRefs.current[idx] = el;
+                }}
+                style={{ opacity: 0 }}
+                className={`xray-slab-tag-wrap${active ? ' active' : ''}${isHovered ? ' hovered' : ''}`}
+              >
+                <span className="xray-slab-stem" aria-hidden="true" />
+                <button
+                  type="button"
+                  className={`xray-slab-tag${active ? ' active' : ''}${isHovered ? ' hovered' : ''}`}
+                  onMouseEnter={() => onHoverLayer(layer.id)}
+                  onMouseLeave={() => onHoverLayer(null)}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onTick(600);
+                    onSelectLayer(layer.id);
+                  }}
+                >
+                  <span className="xray-slab-num">{layer.layerNumber}</span>
+                  <span className="xray-slab-name">{layer.slabLabel}</span>
+                </button>
+              </div>
+            );
+          })}
+        </div>
       </WebGLErrorBoundary>
     </div>
   );
