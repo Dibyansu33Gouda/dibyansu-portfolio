@@ -39,7 +39,7 @@ export const DESK_ITEMS: readonly DeskItemSpec[] = [
     description:
       'Python 3.12, FastAPI & Groq Llama 3.3. Currently shipping Hybrid RAG pipelines.',
     tag: 'VS Code + PowerShell',
-    tooltipAnchor: { leftPct: 60, topPct: 10, align: 'left' },
+    tooltipAnchor: { leftPct: 62, topPct: 5, align: 'left' },
   },
   {
     id: 'notebook',
@@ -48,7 +48,7 @@ export const DESK_ITEMS: readonly DeskItemSpec[] = [
     description:
       '27+ Python DSA commits. Solving problems from scratch before touching shortcuts.',
     tag: 'Trees · Linked Lists',
-    tooltipAnchor: { leftPct: 48, topPct: 68, align: 'left' },
+    tooltipAnchor: { leftPct: 4, topPct: 69, align: 'left' },
   },
   {
     id: 'f1-car',
@@ -57,7 +57,7 @@ export const DESK_ITEMS: readonly DeskItemSpec[] = [
     description:
       'Formula 1 telemetry & race strategy nerd. Where my obsession with millisecond latency comes from.',
     tag: 'F1 Telemetry',
-    tooltipAnchor: { leftPct: 67, topPct: 26, align: 'right' },
+    tooltipAnchor: { leftPct: 63, topPct: 2, align: 'right' },
   },
   {
     id: 'mug',
@@ -66,7 +66,7 @@ export const DESK_ITEMS: readonly DeskItemSpec[] = [
     description:
       'NIST University (3rd Sem CSE). Open for AI & Backend internships.',
     tag: 'IST Fuel',
-    tooltipAnchor: { leftPct: 68, topPct: 62, align: 'right' },
+    tooltipAnchor: { leftPct: 65, topPct: 80, align: 'right' },
   },
   {
     id: 'headphones',
@@ -75,7 +75,7 @@ export const DESK_ITEMS: readonly DeskItemSpec[] = [
     description:
       'Deep-work sessions, late-night debugging, and shipping before deadlines.',
     tag: 'Deep Work',
-    tooltipAnchor: { leftPct: 4, topPct: 16, align: 'left' },
+    tooltipAnchor: { leftPct: 4, topPct: 6, align: 'left' },
   },
 ] as const;
 
