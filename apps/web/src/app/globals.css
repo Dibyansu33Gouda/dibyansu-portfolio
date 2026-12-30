@@ -417,10 +417,6 @@ body.loaded .hero-load { opacity: 1; transform: none; transition: opacity 0.65s 
 .worm-dot { width: 8px; height: 8px; border-radius: 9999px; border: 0; background: var(--border-strong); cursor: pointer; transition: width 0.36s var(--ease-spring), background-color 0.2s; }
 .worm-dot.active { width: 32px; background: var(--accent); }
 
-/* Dotted Globe */
-.globe-wrap { text-align: center; padding: 20px 0; }
-.globe-canvas { display: block; margin: 0; position: relative; z-index: 2; max-width: 100%; cursor: grab; touch-action: none; }
-.globe-canvas:active { cursor: grabbing; }
 .range-input { -webkit-appearance: none; appearance: none; width: 100%; height: 6px; border-radius: 99px; background: var(--surface-3); outline: none; cursor: pointer; }
 .range-input::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%; background: var(--surface); border: 1.5px solid var(--border-strong); box-shadow: 0 2px 8px rgba(0,0,0,0.3); }
 .switch { position: relative; width: 42px; height: 24px; border-radius: 99px; border: 0; background: var(--surface-3); cursor: pointer; transition: background 0.2s; flex-shrink: 0; }
@@ -671,15 +667,298 @@ body.loaded .blur-word { opacity: 1; filter: blur(0); transform: none; }
 .milestone-card:hover { transform: translateY(-2px); border-color: var(--border-strong); }
 .milestone-tag { font-family: var(--font-mono); font-size: 11px; font-weight: 700; color: var(--accent); letter-spacing: 0.04em; text-transform: uppercase; }
 
-.globe-orbit-stage { position: relative; width: min(560px, 100%); height: 370px; margin: 10px auto 14px; display: flex; align-items: center; justify-content: center; }
-.globe-orbit-ring { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.orbit-satellite { position: absolute; z-index: 3; pointer-events: none; display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 9999px; background: var(--glass); backdrop-filter: blur(18px) saturate(180%); -webkit-backdrop-filter: blur(18px) saturate(180%); border: 1px solid var(--border-strong); box-shadow: var(--shadow-glass); font-size: 11.5px; font-weight: 600; color: var(--fg); animation: satFloat 6s ease-in-out infinite alternate; }
-.sat-nw { top: 22px; left: 16px; animation-delay: 0s; }
-.sat-ne { top: 28px; right: 16px; animation-delay: -1.6s; }
-.sat-se { bottom: 26px; right: 20px; animation-delay: -3.2s; }
-.sat-sw { bottom: 22px; left: 20px; animation-delay: -4.8s; }
-@keyframes satFloat { from { transform: translateY(0px); } to { transform: translateY(-7px); } }
-@media (max-width: 560px) { .orbit-satellite { display: none; } .globe-orbit-stage { height: 340px; } }
+/* Interactive Isometric My Desk Workspace */
+.desk-stage {
+  position: relative;
+  border-radius: 28px;
+  padding: 20px 24px 22px;
+  border: 1px solid rgba(148, 163, 184, 0.34);
+  overflow: hidden;
+  transition: background-color 0.45s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.45s ease, box-shadow 0.45s ease;
+}
+.desk-stage--day {
+  background-color: #f8fafc;
+  background-image: radial-gradient(rgba(100, 116, 139, 0.24) 1px, transparent 1px);
+  background-size: 20px 20px;
+  color: #0f172a;
+  box-shadow: 0 22px 48px -28px rgba(15, 23, 42, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+.desk-stage--night {
+  background-color: #090d16;
+  background-image: radial-gradient(rgba(148, 163, 184, 0.2) 1px, transparent 1px);
+  background-size: 20px 20px;
+  border-color: rgba(148, 163, 184, 0.2);
+  color: #f8fafc;
+  box-shadow: 0 28px 60px -24px rgba(2, 6, 23, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+.desk-night-ambient {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(circle at 52% 40%, rgba(37, 99, 235, 0.22), rgba(56, 189, 248, 0.07) 36%, transparent 66%);
+  transition: opacity 0.45s ease;
+}
+.desk-stage--night .desk-night-ambient {
+  opacity: 1;
+}
+
+/* Mat & Object Vector Surface Tokens */
+.desk-mat-surface {
+  fill: #ffffff;
+  stroke: #cbd5e1;
+  stroke-width: 1.4;
+  transition: fill 0.45s ease, stroke 0.45s ease;
+}
+.desk-mat-bevel-left {
+  fill: #e2e8f0;
+  stroke: #cbd5e1;
+  stroke-width: 1.1;
+  transition: fill 0.45s ease, stroke 0.45s ease;
+}
+.desk-mat-bevel-right {
+  fill: #cbd5e1;
+  stroke: #94a3b8;
+  stroke-width: 1.1;
+  transition: fill 0.45s ease, stroke 0.45s ease;
+}
+.desk-mat-hairline {
+  fill: none;
+  stroke: rgba(100, 116, 139, 0.35);
+  stroke-width: 1;
+  transition: stroke 0.45s ease;
+}
+.desk-stage--night .desk-mat-surface { fill: #0f172a; stroke: #334155; }
+.desk-stage--night .desk-mat-bevel-left { fill: #0b1120; stroke: #1e293b; }
+.desk-stage--night .desk-mat-bevel-right { fill: #020617; stroke: #1e293b; }
+.desk-stage--night .desk-mat-hairline { stroke: rgba(148, 163, 184, 0.22); }
+
+/* Modular Desk Items */
+.desk-item {
+  cursor: pointer;
+  outline: none;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+}
+.desk-item:hover,
+.desk-item:focus-visible,
+.desk-item--active {
+  transform: translateY(-4px);
+}
+.desk-item--dimmed {
+  opacity: 0.24;
+}
+
+.desk-item-shadow {
+  fill: rgba(15, 23, 42, 0.08);
+  transition: fill 0.35s ease;
+}
+.desk-stage--night .desk-item-shadow {
+  fill: rgba(0, 0, 0, 0.45);
+}
+
+.desk-surface-top,
+.desk-surface,
+.desk-surface-edge,
+.desk-surface-side,
+.desk-detail-fill,
+.desk-dark-fill,
+.desk-stroke-thick,
+.desk-stroke-thin,
+.desk-stroke-hairline,
+.desk-stroke-box,
+.desk-sketch-line,
+.desk-sketch-node,
+.desk-sketch-circle {
+  transition: stroke 0.24s ease, fill 0.35s ease;
+}
+
+.desk-surface-top { fill: #ffffff; stroke: #64748b; stroke-width: 1.3; stroke-linejoin: round; }
+.desk-surface { fill: #f1f5f9; stroke: #64748b; stroke-width: 1.25; stroke-linejoin: round; }
+.desk-surface-edge { fill: #e2e8f0; stroke: #64748b; stroke-width: 1.15; stroke-linejoin: round; }
+.desk-surface-side { fill: #cbd5e1; stroke: #64748b; stroke-width: 1.15; stroke-linejoin: round; }
+.desk-detail-fill { fill: #f1f5f9; stroke: #94a3b8; stroke-width: 1.05; stroke-linejoin: round; }
+.desk-dark-fill { fill: #334155; stroke: #1e293b; stroke-width: 1; }
+.desk-chai-fill { fill: #c2854f; stroke: #78350f; stroke-width: 0.9; }
+.desk-accent-fill { fill: rgba(37, 99, 235, 0.14); stroke: #2563EB; stroke-width: 1.2; stroke-linejoin: round; }
+.desk-accent-stroke { fill: none; stroke: #2563EB; stroke-width: 1.1; }
+
+.desk-stroke-thick { stroke: #475569; stroke-width: 3.2; stroke-linecap: round; }
+.desk-stroke-thin { stroke: #94a3b8; stroke-width: 1.1; stroke-linecap: round; }
+.desk-stroke-hairline { stroke: #94a3b8; stroke-width: 1; stroke-linecap: round; }
+.desk-stroke-box { fill: transparent; stroke: #94a3b8; stroke-width: 1; }
+
+.desk-sketch-line { stroke: #64748b; stroke-width: 1.05; stroke-linecap: round; }
+.desk-sketch-node { fill: rgba(37, 99, 235, 0.08); stroke: #2563EB; stroke-width: 1.05; }
+.desk-sketch-circle { fill: #ffffff; stroke: #2563EB; stroke-width: 1.15; }
+
+/* Night mode vector palette */
+.desk-stage--night .desk-surface-top { fill: #1e293b; stroke: #94a3b8; }
+.desk-stage--night .desk-surface { fill: #0f172a; stroke: #64748b; }
+.desk-stage--night .desk-surface-edge { fill: #0b1120; stroke: #475569; }
+.desk-stage--night .desk-surface-side { fill: #020617; stroke: #475569; }
+.desk-stage--night .desk-detail-fill { fill: #0f172a; stroke: #475569; }
+.desk-stage--night .desk-stroke-thick { stroke: #cbd5e1; }
+.desk-stage--night .desk-stroke-hairline { stroke: #475569; }
+.desk-stage--night .desk-sketch-line { stroke: #94a3b8; }
+.desk-stage--night .desk-sketch-circle { fill: #0f172a; stroke: #38BDF8; }
+
+/* Electric Blue #2563EB hover / active / DSA spotlight outline */
+.desk-item:hover .desk-surface-top,
+.desk-item:hover .desk-surface,
+.desk-item:hover .desk-surface-edge,
+.desk-item:hover .desk-surface-side,
+.desk-item:hover .desk-stroke-thick,
+.desk-item:hover .desk-stroke-box,
+.desk-item:focus-visible .desk-surface-top,
+.desk-item:focus-visible .desk-surface,
+.desk-item:focus-visible .desk-stroke-thick,
+.desk-item--active .desk-surface-top,
+.desk-item--active .desk-surface,
+.desk-item--active .desk-surface-edge,
+.desk-item--active .desk-surface-side,
+.desk-item--active .desk-stroke-thick,
+.desk-item--active .desk-stroke-box,
+.desk-item--dsa-spot .desk-surface-top,
+.desk-item--dsa-spot .desk-surface {
+  stroke: #2563EB;
+}
+.desk-stage--night .desk-item:hover .desk-surface-top,
+.desk-stage--night .desk-item--active .desk-surface-top {
+  stroke: #38BDF8;
+}
+
+/* Laptop Screen Details (VS Code + PowerShell) */
+.desk-screen-bg { fill: #0f172a; stroke: #475569; stroke-width: 1; }
+.desk-screen-sidebar { fill: #1e293b; stroke: #334155; stroke-width: 0.7; }
+.desk-screen-terminal { fill: #020617; stroke: #334155; stroke-width: 0.7; }
+.desk-code-line { stroke: rgba(148, 163, 184, 0.75); stroke-width: 1.8; stroke-linecap: round; }
+.desk-code-accent { stroke: #38BDF8; stroke-width: 2; stroke-linecap: round; }
+.desk-term-accent { stroke: #60A5FA; stroke-width: 1.8; stroke-linecap: round; }
+.desk-screen-led { fill: #22c55e; }
+.desk-stage--night .desk-screen-bg { stroke: #38BDF8; }
+
+/* DSA Connector & Race Telemetry Pulses */
+.desk-dsa-connector {
+  stroke: #2563EB;
+  stroke-width: 1.6;
+  stroke-dasharray: 5 5;
+  animation: deskFlowDash 1.4s linear infinite;
+}
+@keyframes deskFlowDash {
+  to { stroke-dashoffset: -20; }
+}
+
+.desk-race-pulse-red {
+  fill: rgba(239, 68, 68, 0.08);
+  stroke: #EF4444;
+  stroke-width: 1.4;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: deskRacePulse 2s ease-in-out infinite;
+}
+.desk-race-pulse-blue {
+  fill: rgba(37, 99, 235, 0.08);
+  stroke: #2563EB;
+  stroke-width: 1.3;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: deskRacePulse 2s ease-in-out infinite 0.55s;
+}
+@keyframes deskRacePulse {
+  0%, 100% { opacity: 0.45; transform: scale(0.97); }
+  50% { opacity: 1; transform: scale(1.04); }
+}
+
+/* Rising Chai Steam Animation */
+.desk-steam-path {
+  stroke: #64748b;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  animation: deskSteam 3.2s ease-in-out infinite;
+}
+.desk-steam-2 { animation-delay: 1.2s; }
+.desk-stage--night .desk-steam-path { stroke: #94a3b8; }
+@keyframes deskSteam {
+  0% { opacity: 0; transform: translateY(3px); }
+  45% { opacity: 0.65; }
+  100% { opacity: 0; transform: translateY(-7px); }
+}
+
+/* Desktop Tooltip Card */
+.desk-tooltip {
+  position: absolute;
+  z-index: 10;
+  width: min(260px, 32%);
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(37, 99, 235, 0.28);
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 18px 34px -16px rgba(15, 23, 42, 0.25);
+  pointer-events: none;
+  animation: deskTooltipIn 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.desk-stage--night .desk-tooltip {
+  background: rgba(15, 23, 42, 0.92);
+  border-color: rgba(56, 189, 248, 0.38);
+  box-shadow: 0 18px 36px -14px rgba(0, 0, 0, 0.72);
+}
+@keyframes deskTooltipIn {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Mobile Telemetry Info Bar */
+.desk-mobile-bar {
+  margin-top: 12px;
+  border-radius: 14px;
+  padding: 12px 14px;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  background: rgba(255, 255, 255, 0.85);
+}
+.desk-stage--night .desk-mobile-bar {
+  border-color: rgba(148, 163, 184, 0.2);
+  background: rgba(15, 23, 42, 0.8);
+}
+
+/* Bottom 4-Mode Pills */
+.desk-mode-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 15px;
+  border-radius: 9999px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--fg-muted);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+.desk-mode-pill:hover {
+  border-color: rgba(37, 99, 235, 0.45);
+  color: var(--fg);
+  transform: translateY(-1px);
+}
+.desk-mode-pill--active {
+  border-color: rgba(37, 99, 235, 0.55);
+  background: rgba(37, 99, 235, 0.1);
+  color: #2563EB;
+}
+html[data-theme="dark"] .desk-mode-pill--active,
+.dark .desk-mode-pill--active {
+  color: #60A5FA;
+  background: rgba(37, 99, 235, 0.18);
+  border-color: rgba(56, 189, 248, 0.5);
+}
+
+@media (max-width: 640px) {
+  .desk-stage {
+    padding: 14px 12px 16px;
+    border-radius: 22px;
+  }
+}
 
 .svg-draw-line { transition: stroke-dashoffset 0.72s var(--ease); }
 .dsa-ring-circle { transition: stroke-dashoffset 0.75s var(--ease); }

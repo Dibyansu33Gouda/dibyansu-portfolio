@@ -8,7 +8,7 @@ const RAIL_SECTIONS = [
   { id: 'manifestoSec', label: 'Manifesto' },
   { id: 'bentoSec', label: 'Showcase' },
   { id: 'milestonesSec', label: 'Milestones' },
-  { id: 'globeSec', label: '360° Globe' },
+  { id: 'deskSec', label: 'My Desk' },
   { id: 'walkthroughSec', label: 'Walkthrough' },
 ] as const;
 

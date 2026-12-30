@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { DottedGlobe3D } from '@/components/canvas/DottedGlobe3D';
+import { MyDeskSection } from '@/components/views/MyDeskSection';
 import { MorphCore3D } from '@/components/canvas/MorphCore3D';
 import { LiveSystemWalkthroughSection } from '@/components/views/LiveSystemWalkthroughSection';
 import { getProjectArtifact } from '@/data/project-artifacts';
@@ -723,8 +723,8 @@ export function HomeView({
         </div>
       </div>
 
-      {/* Borderless 360° Orbiting Dotted Globe */}
-      <DottedGlobe3D theme={theme} accentRgb={accentColors[0]} onTick={onTick} />
+      {/* Interactive Isometric My Desk Workspace */}
+      <MyDeskSection onTick={onTick} />
 
       {/* Live System Walkthrough (Real Screenshots + Animated Pipeline) */}
       <LiveSystemWalkthroughSection
