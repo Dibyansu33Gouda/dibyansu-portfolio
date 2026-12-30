@@ -21,6 +21,7 @@ ALLOWED_REDIRECT_TARGETS: frozenset[str] = frozenset(
         "mail",
         "career-compass-ai",
         "authentix",
+        "gate-pass",
         "fifa-2026-player-analysis",
         "python-todo-cli",
         "snake-game",

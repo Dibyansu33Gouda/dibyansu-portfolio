@@ -147,10 +147,19 @@ export const SKILL_TREE_PILLARS: SkillTreePillar[] = [
             repoUrl: 'https://github.com/Dibyansu33Gouda/career-compass-ai',
             demoUrl: 'https://career-compass-ai-belv-56zacrjzk-dibyansu-coding.vercel.app/',
           },
+          {
+            name: 'GatePass Smart Visitor DBMS',
+            description:
+              'Role-based FastAPI + Jinja2 + MySQL 8.0 web app with ACID visitor registration, Argon2 RBAC, and live SQL analytics.',
+            projectSlug: 'gate-pass',
+            repoUrl: 'https://github.com/Dibyansu33Gouda/Gate_Pass',
+            demoUrl: 'https://gate-pass-1-gp8o.onrender.com/',
+          },
         ],
-        achievements: ['Google × CN VIBE2SHIP Hackathon', 'Live Render Production API'],
+        achievements: ['Google × CN VIBE2SHIP Hackathon', 'Live Render Production API', '3-Role DBMS Portal'],
         actions: [
           { label: 'Inspect Project', kind: 'project', projectSlug: 'career-compass-ai', view: 'projects' },
+          { label: 'Inspect GatePass', kind: 'project', projectSlug: 'gate-pass', view: 'projects' },
           { label: 'View Cert', kind: 'cert', certSlug: 'vibe2ship-hackathon', view: 'certifications' },
           { label: 'Read Note', kind: 'note', noteSlug: 'fastapi-cors-pydantic-v2-render', view: 'notes' },
           { label: 'Live Demo', kind: 'external', url: 'https://career-compass-ai-belv-56zacrjzk-dibyansu-coding.vercel.app/' },
@@ -453,18 +462,28 @@ export const SKILL_TREE_PILLARS: SkillTreePillar[] = [
         role: 'HNSW, GIN & Schemas',
         position: [0.9, -0.82, 0.38],
         curveLift: [0.52, -0.08, -0.2],
-        evidenceTitle: 'Indexed Portfolio Schema & Analytical Queries',
+        evidenceTitle: 'Indexed Portfolio & GatePass MySQL 8.0 Schemas',
         evidenceDetail:
-          'Combines pgvector HNSW vector indexes with GIN tsvector indexes and clean relational constraints.',
+          'Combines pgvector HNSW + GIN indexes in Neon Postgres with 7-table 3NF MySQL 8.0 schemas, CHECK bounds, B-Tree indexes, SQL Views, and HAVING subqueries.',
         projectsBuilt: [
           {
             name: 'Hybrid Vector & Relational SQL Schema',
             description:
               'Indexes 1536d embeddings with HNSW vector_cosine_ops alongside GIN full-text search and strict relational constraints.',
           },
+          {
+            name: 'GatePass 3NF MySQL 8.0 DBMS',
+            description:
+              '7-table relational schema with 4 B-Tree indexes, ACID transactions, v_visit_history SQL View, JOINs, and parameterized queries.',
+            projectSlug: 'gate-pass',
+            repoUrl: 'https://github.com/Dibyansu33Gouda/Gate_Pass',
+            demoUrl: 'https://gate-pass-1-gp8o.onrender.com/',
+          },
         ],
-        achievements: ['Dual-Index Hybrid Retrieval'],
+        achievements: ['Dual-Index Hybrid Retrieval', '3NF + ACID + SQL Views'],
         actions: [
+          { label: 'Inspect GatePass', kind: 'project', projectSlug: 'gate-pass', view: 'projects' },
+          { label: 'Live DBMS App', kind: 'external', url: 'https://gate-pass-1-gp8o.onrender.com/' },
           { label: 'Read Notes', kind: 'view', view: 'notes' },
           { label: 'Inspect Projects', kind: 'view', view: 'projects' },
         ],

@@ -103,13 +103,13 @@ def _infer_offline_redirect(query: str) -> str | None:
         return "certifications"
     if any(k in lowered for k in ("dsa", "leetcode", "striver", "heap", "binary search", "linked list", "knapsack", "kmp", "rabin", "lcs")):
         return "dsa"
-    if any(k in lowered for k in ("skill", "stack", "python", "pandas", "fastapi", "javascript")):
+    if any(k in lowered for k in ("skill", "stack", "python", "pandas", "fastapi", "javascript", "mysql", "sql")):
         return "skills"
     if any(k in lowered for k in ("note", "blog", "post-mortem", "pandas", "cors")):
         return "notes"
     if any(k in lowered for k in ("hire", "intern", "email", "contact", "reach")):
         return "contact"
-    if any(k in lowered for k in ("project", "careercompass", "authentix", "deepfake", "flutter", "apk", "fifa", "todo", "snake")):
+    if any(k in lowered for k in ("project", "careercompass", "authentix", "gatepass", "gate pass", "dbms", "deepfake", "flutter", "apk", "fifa", "todo", "snake")):
         return "projects"
     return None
 

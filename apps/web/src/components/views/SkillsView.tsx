@@ -760,14 +760,14 @@ export function SkillsView({
                     Backed by public repos, live deploys &amp; verified certificates
                   </span>
                 </div>
-                <span className="meta-pill">5 Repos · 8 Certs</span>
+                <span className="meta-pill">6 Repos · 8 Certs</span>
               </div>
 
               <div className="evidence-map">
                 <div className="evidence-row">
                   <div>
-                    <strong>Python &amp; Data Core</strong>
-                    <span>CareerCompass AI · FIFA 2026 EDA · Todo CLI</span>
+                    <strong>Python, DBMS &amp; Data Core</strong>
+                    <span>CareerCompass AI · GatePass DBMS · FIFA 2026 EDA</span>
                   </div>
                   <button
                     type="button"

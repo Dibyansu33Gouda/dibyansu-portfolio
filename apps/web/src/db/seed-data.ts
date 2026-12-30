@@ -132,6 +132,25 @@ export const SEED_PROJECTS: SeedProject[] = [
     featuredOrder: 2,
   },
   {
+    slug: 'gate-pass',
+    name: 'GatePass',
+    cat: 'data',
+    status: 'Live · DBMS Project',
+    tag: 'FastAPI + MySQL 8.0 + Jinja2',
+    summary:
+      'Role-based residential gate & delivery portal featuring a 7-table 3NF MySQL 8.0 schema, ACID transactions, SQL views, and Argon2 RBAC.',
+    stack: ['Python', 'FastAPI', 'MySQL 8.0', 'Jinja2'],
+    logs: [
+      '+ 7-table 3NF MySQL 8.0 schema with CHECK time bounds, UNIQUE keys & 4 B-Tree indexes',
+      '+ ACID visitor registration transactions, v_visit_history View, JOINs & HAVING subqueries',
+      '+ 100% parameterized %s queries, Argon2 RBAC & atomic GP-YYYYMMDD-XXXX gate passes',
+    ],
+    sourceUrl: 'https://github.com/Dibyansu33Gouda/Gate_Pass',
+    demoUrl: 'https://gate-pass-1-gp8o.onrender.com/',
+    views: 96,
+    featuredOrder: 3,
+  },
+  {
     slug: 'fifa-2026-player-analysis',
     name: 'FIFA 2026 Player EDA',
     cat: 'data',
@@ -147,7 +166,7 @@ export const SEED_PROJECTS: SeedProject[] = [
     sourceUrl: 'https://github.com/Dibyansu33Gouda/kaggle_practice_dataset',
     demoUrl: null,
     views: 89,
-    featuredOrder: 3,
+    featuredOrder: 4,
   },
   {
     slug: 'python-todo-cli',
@@ -162,7 +181,7 @@ export const SEED_PROJECTS: SeedProject[] = [
     sourceUrl: 'https://github.com/Dibyansu33Gouda/python-todo-cli2',
     demoUrl: null,
     views: 64,
-    featuredOrder: 4,
+    featuredOrder: 5,
   },
   {
     slug: 'snake-game',
@@ -177,7 +196,7 @@ export const SEED_PROJECTS: SeedProject[] = [
     sourceUrl: null,
     demoUrl: null,
     views: 41,
-    featuredOrder: 5,
+    featuredOrder: 6,
   },
   {
     slug: 'calculator',
@@ -192,7 +211,7 @@ export const SEED_PROJECTS: SeedProject[] = [
     sourceUrl: null,
     demoUrl: null,
     views: 33,
-    featuredOrder: 6,
+    featuredOrder: 7,
   },
 ];
 
@@ -302,12 +321,13 @@ export const SEED_SKILLS: SeedSkill[] = [
   },
   {
     slug: 'sql-postgres',
-    name: 'SQL (Postgres)',
+    name: 'SQL (MySQL 8.0 & Postgres)',
     category: 'data',
     groupLabel: 'Languages',
-    levelPct: 84,
-    cadenceTag: null,
-    description: 'Relational modeling, pgvector similarity search, FTS GIN & role isolation.',
+    levelPct: 86,
+    cadenceTag: 'DBMS',
+    description:
+      '3NF relational schema design, ACID transactions, SQL views, correlated subqueries, B-Tree/HNSW/GIN indexing & pgvector retrieval.',
     sortOrder: 3,
   },
   {
@@ -730,7 +750,7 @@ export const SEED_META = {
     },
     {
       q: 'How quickly can I verify live shipped builds?',
-      a: 'CareerCompass AI is live on Vercel + Render, and source code plus VIBE2SHIP & Cisco certificates are linked in Projects & Certs.',
+      a: 'CareerCompass AI (Vercel + Render) and GatePass DBMS (MySQL 8.0 + FastAPI on Render) are both live, with GitHub repos and VIBE2SHIP & Cisco certs linked in Projects & Certs.',
     },
   ],
 } as const;
@@ -749,7 +769,9 @@ export function buildPortfolioChunks(): PortfolioChunkSeed[] {
       const extraDetails =
         p.slug === 'authentix'
           ? ' Private repository with Android APK download available via Google Drive; bilingual English/Hindi, StopNCII.org guidance, 1930 helpline, IT Rules Amendment 2026 (2h/3h takedowns), and zero media disk storage.'
-          : '';
+          : p.slug === 'gate-pass'
+            ? ' Academic DBMS project live on Render (https://gate-pass-1-gp8o.onrender.com/) and open-source on GitHub (https://github.com/Dibyansu33Gouda/Gate_Pass). Demonstrates 1NF/2NF/3NF normalization across 7 MySQL 8.0 tables (visitors, residents, security_staff, delivery_agents, visits, deliveries), foreign keys, CHECK time constraints (chk_times), UNIQUE phone and gate_pass_no keys, 4 B-Tree indexes, ACID visitor registration transactions, v_visit_history SQL View, 3/4-table INNER JOIN, LEFT OUTER JOIN, GROUP BY aggregates, correlated HAVING subqueries, parameterized %s queries, and Argon2 RBAC. Demo logins: admin/admin123 (Admin), guard_ramesh/guard123 (Security Guard), resident_aarav/resident123 (Resident Flat A-101).'
+            : '';
       return {
         chunkKey: `project:${p.slug}`,
         sourceType: 'project' as const,

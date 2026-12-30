@@ -48,10 +48,12 @@ beforeEach(() => {
 describe('Neon schema & seed integrity', () => {
   it('builds comprehensive portfolio RAG chunks and matches public cert assets', () => {
     const chunks = buildPortfolioChunks();
-    expect(chunks.length).toBeGreaterThanOrEqual(27);
-    expect(SEED_PROJECTS).toHaveLength(6);
+    expect(chunks.length).toBeGreaterThanOrEqual(28);
+    expect(SEED_PROJECTS).toHaveLength(7);
+    expect(chunks.some((c) => c.chunkKey === 'project:gate-pass')).toBe(true);
     expect(SEED_CERTIFICATIONS).toHaveLength(8);
     expect(fs.existsSync(path.join(process.cwd(), 'public/assets/projects/authentix-laptop.jpg'))).toBe(true);
+    expect(fs.existsSync(path.join(process.cwd(), 'public/images/projects/gatepass-dashboard.png'))).toBe(true);
 
     for (const cert of SEED_CERTIFICATIONS) {
       expect(fs.existsSync(path.join(process.cwd(), 'public', cert.thumbPath))).toBe(true);
@@ -105,6 +107,7 @@ describe('Security primitives & HMAC contracts', () => {
   it('strips CRLF sequences and sanitizes LLM redirect targets', () => {
     expect(stripCrlf('Alice\r\nBcc: attacker@evil.com')).toBe('Alice Bcc: attacker@evil.com');
     expect(sanitizeRedirectTarget('projects')).toBe('projects');
+    expect(sanitizeRedirectTarget('gate-pass')).toBe('gate-pass');
     expect(sanitizeRedirectTarget('https://evil.com')).toBeNull();
     expect(sanitizeRedirectTarget('javascript:alert(1)')).toBeNull();
   });
@@ -136,7 +139,7 @@ describe('Next.js BFF Route Handlers', () => {
     expect(overviewRes.status).toBe(200);
     const overview = await overviewRes.json();
     expect(overview.source).toBe('seed');
-    expect(overview.data.projects).toHaveLength(6);
+    expect(overview.data.projects).toHaveLength(7);
 
     const aiProjectsRes = await getProjects(new Request('http://localhost/api/projects?cat=ai'));
     const aiProjects = await aiProjectsRes.json();

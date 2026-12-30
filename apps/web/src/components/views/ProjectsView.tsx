@@ -203,7 +203,7 @@ export function ProjectsView({
                   [
                     ['all', `All (${projects.length})`],
                     ['ai', 'AI Systems'],
-                    ['data', 'Data & EDA'],
+                    ['data', 'Data & DBMS'],
                     ['cli', 'Python Tools'],
                   ] as const
                 ).map(([cat, label]) => (
@@ -229,6 +229,7 @@ export function ProjectsView({
                 ['Next.js', 'Next.js 16'],
                 ['Flutter', 'Flutter'],
                 ['FastAPI', 'FastAPI'],
+                ['MySQL 8.0', 'MySQL 8.0'],
                 ['Llama 3.3', 'Groq Llama 3.3'],
                 ['Pandas', 'Pandas'],
                 ['NumPy', 'NumPy'],
@@ -434,14 +435,24 @@ export function ProjectsView({
                                       type="button"
                                       onClick={() =>
                                         onQuickLook({
-                                          title: `${p.name} — Laptop Preview`,
+                                          title: artifact.apkUrl ? `${p.name} — Laptop Preview` : `${p.name} — UI Preview`,
                                           desc: artifact.deploymentNote ?? p.tag,
                                           thumb: artifact.thumbnailPath!,
-                                          href: artifact.apkUrl ?? artifact.thumbnailPath!,
+                                          href: p.demoUrl ?? artifact.apkUrl ?? artifact.thumbnailPath!,
                                         })
                                       }
                                     >
                                       Preview Screen
+                                    </button>
+                                  )}
+                                  {p.demoUrl && (
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        window.open(p.demoUrl!, '_blank', 'noopener,noreferrer')
+                                      }
+                                    >
+                                      Live Demo &#8599;
                                     </button>
                                   )}
                                   {artifact?.apkUrl && (
@@ -475,14 +486,14 @@ export function ProjectsView({
                             <button
                               type="button"
                               className="proj-thumb"
-                              aria-label={`Preview ${p.name} laptop screen`}
+                              aria-label={`Preview ${p.name} screen`}
                               onClick={() => {
                                 onTick(580);
                                 onQuickLook?.({
-                                  title: `${p.name} — Laptop Preview`,
+                                  title: artifact.apkUrl ? `${p.name} — Laptop Preview` : `${p.name} — UI Preview`,
                                   desc: artifact.deploymentNote ?? p.tag,
                                   thumb: artifact.thumbnailPath!,
-                                  href: artifact.apkUrl ?? artifact.thumbnailPath!,
+                                  href: p.demoUrl ?? artifact.apkUrl ?? artifact.thumbnailPath!,
                                 });
                               }}
                             >
@@ -490,8 +501,11 @@ export function ProjectsView({
                                 src={artifact.thumbnailPath}
                                 alt={artifact.thumbnailAlt ?? `${p.name} preview`}
                                 loading="lazy"
+                                style={artifact.thumbnailPath.includes('gatepass') ? { objectPosition: 'center top' } : undefined}
                               />
-                              <span className="proj-thumb-badge">Laptop Preview · QuickLook</span>
+                              <span className="proj-thumb-badge">
+                                {artifact.apkUrl ? 'Laptop Preview · QuickLook' : 'UI Preview · QuickLook'}
+                              </span>
                             </button>
                           )}
                           <h3 style={{ fontFamily: 'var(--font-display)', fontSize: 20, fontWeight: 700 }}>
@@ -509,6 +523,17 @@ export function ProjectsView({
                             ))}
                           </div>
                           <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+                            {p.demoUrl && (
+                              <a
+                                href={p.demoUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="pill-btn"
+                                style={{ height: 29 }}
+                              >
+                                Live &#8599;
+                              </a>
+                            )}
                             {artifact?.apkUrl && (
                               <a
                                 href={artifact.apkUrl}
@@ -555,6 +580,11 @@ export function ProjectsView({
                         <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: 'var(--muted)', gap: 8, flexWrap: 'wrap' }}>
                           <span>{p.views} tracked views</span>
                           <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+                            {p.demoUrl && (
+                              <a href={p.demoUrl} target="_blank" rel="noopener noreferrer">
+                                Live Demo &#8599;
+                              </a>
+                            )}
                             {artifact?.apkUrl && (
                               <a href={artifact.apkUrl} target="_blank" rel="noopener noreferrer">
                                 {artifact.apkLabel ?? 'Download APK'} &#8599;
@@ -632,27 +662,50 @@ export function ProjectsView({
                     </h2>
                     <p style={{ color: 'var(--fg-2)', marginTop: 8 }}>{activeCase.summary}</p>
                     {activeArtifact?.thumbnailPath && (
-                      <button
-                        type="button"
-                        className="proj-case-preview"
-                        onClick={() => {
-                          onTick(580);
-                          onQuickLook?.({
-                            title: `${activeCase.name} — Laptop Preview`,
-                            desc: activeArtifact.deploymentNote ?? activeCase.tag,
-                            thumb: activeArtifact.thumbnailPath!,
-                            href: activeArtifact.apkUrl ?? activeArtifact.thumbnailPath!,
-                          });
-                        }}
-                      >
-                        <img
-                          src={activeArtifact.thumbnailPath}
-                          alt={activeArtifact.thumbnailAlt ?? `${activeCase.name} preview`}
-                        />
-                        <span className="proj-thumb-badge">
-                          {activeArtifact.deploymentNote ?? 'Click to enlarge'}
-                        </span>
-                      </button>
+                      <>
+                        <button
+                          type="button"
+                          className="proj-case-preview"
+                          onClick={() => {
+                            onTick(580);
+                            onQuickLook?.({
+                              title: activeArtifact.apkUrl
+                                ? `${activeCase.name} — Laptop Preview`
+                                : `${activeCase.name} — UI Preview`,
+                              desc: activeArtifact.deploymentNote ?? activeCase.tag,
+                              thumb: activeArtifact.thumbnailPath!,
+                              href: activeCase.demoUrl ?? activeArtifact.apkUrl ?? activeArtifact.thumbnailPath!,
+                            });
+                          }}
+                        >
+                          <img
+                            src={activeArtifact.thumbnailPath}
+                            alt={activeArtifact.thumbnailAlt ?? `${activeCase.name} preview`}
+                            style={
+                              activeArtifact.thumbnailPath.includes('gatepass')
+                                ? { objectPosition: 'center top' }
+                                : undefined
+                            }
+                          />
+                          <span className="proj-thumb-badge">Click to enlarge preview</span>
+                        </button>
+                        {activeArtifact.deploymentNote && (
+                          <div
+                            style={{
+                              marginTop: 10,
+                              padding: '8px 12px',
+                              borderRadius: 10,
+                              background: 'var(--surface-2)',
+                              border: '1px solid var(--border)',
+                              fontSize: 12,
+                              fontFamily: 'var(--font-mono)',
+                              color: 'var(--fg-2)',
+                            }}
+                          >
+                            {activeArtifact.deploymentNote}
+                          </div>
+                        )}
+                      </>
                     )}
                     <div className="pipe-row" style={{ margin: '18px 0' }}>
                       {activeCase.stack.map((s, idx) => (

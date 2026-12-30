@@ -175,6 +175,14 @@ export function SpotlightModal({
       },
     },
     {
+      label: 'Case Study: GatePass',
+      hint: 'FastAPI + MySQL 8.0 DBMS',
+      run: () => {
+        onClose();
+        onNavigate('projects', 'gate-pass');
+      },
+    },
+    {
       label: 'Certifications & QuickLook',
       hint: '/certifications',
       run: () => {

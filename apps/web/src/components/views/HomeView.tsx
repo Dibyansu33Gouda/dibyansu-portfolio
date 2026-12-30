@@ -40,6 +40,7 @@ const MARQUEE_ITEMS = [
   'Pandas',
   'NumPy',
   'PostgreSQL',
+  'MySQL 8.0',
   'pgvector',
   'Redis',
   'Three.js',
@@ -193,8 +194,9 @@ export function HomeView({
   useEffect(() => {
     if (!autoFeatured || projects.length < 2) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const featuredCount = Math.min(3, projects.length);
     const id = window.setInterval(() => {
-      setFeaturedSlide((idx) => (idx === 0 ? 1 : 0));
+      setFeaturedSlide((idx) => (idx + 1) % featuredCount);
     }, 5200);
     return () => window.clearInterval(id);
   }, [autoFeatured, projects.length]);
@@ -526,6 +528,58 @@ export function HomeView({
                 </div>
               )}
 
+              {featuredProject.slug === 'gate-pass' && (
+                <div className="mini-ui-stage home-authentix-stage">
+                  {featuredArtifact?.thumbnailPath && (
+                    <button
+                      type="button"
+                      className="home-authentix-thumb"
+                      aria-label="Preview GatePass Admin Dashboard view"
+                      onClick={() => {
+                        setAutoFeatured(false);
+                        onTick(580);
+                        onQuickLook({
+                          title: 'GatePass — Admin Dashboard Preview',
+                          desc: featuredArtifact.deploymentNote ?? featuredProject.tag,
+                          thumb: featuredArtifact.thumbnailPath!,
+                          href: featuredProject.demoUrl ?? featuredArtifact.thumbnailPath!,
+                        });
+                      }}
+                    >
+                      <Image
+                        src={featuredArtifact.thumbnailPath}
+                        alt={featuredArtifact.thumbnailAlt ?? 'GatePass dashboard preview'}
+                        width={1920}
+                        height={986}
+                        sizes="(max-width: 768px) 100vw, 180px"
+                        loading="lazy"
+                        style={{
+                          width: '100%',
+                          height: '100%',
+                          objectFit: 'cover',
+                          objectPosition: 'center top',
+                          display: 'block',
+                        }}
+                      />
+                    </button>
+                  )}
+                  <div style={{ display: 'grid', gap: 7, minWidth: 0 }}>
+                    <div className="sandbox-row">
+                      <span>7-Table 3NF + CHECK Keys</span>
+                      <span style={{ color: 'var(--accent)', fontWeight: 600, fontSize: 11.5 }}>MySQL 8.0</span>
+                    </div>
+                    <div className="sandbox-row">
+                      <span>ACID Flow + v_visit_history</span>
+                      <span style={{ color: 'var(--green)', fontWeight: 600, fontSize: 11.5 }}>Views · JOINs</span>
+                    </div>
+                    <div className="sandbox-row">
+                      <span>Argon2 RBAC (3 Roles)</span>
+                      <span style={{ color: 'var(--muted)', fontWeight: 600, fontSize: 11.5 }}>Render Live</span>
+                    </div>
+                  </div>
+                </div>
+              )}
+
               {featuredProject.slug === 'fifa-2026-player-analysis' && (
                 <div className="mini-ui-stage">
                   <div style={{ fontSize: 11.5, color: 'var(--muted)', fontWeight: 600, marginBottom: 8 }}>
@@ -581,6 +635,17 @@ export function HomeView({
                   ))}
                 </div>
                 <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                  {featuredProject.demoUrl && (
+                    <a
+                      href={featuredProject.demoUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="pill-btn"
+                      onClick={() => setAutoFeatured(false)}
+                    >
+                      Live Demo &#8599;
+                    </a>
+                  )}
                   {featuredArtifact?.apkUrl && (
                     <a
                       href={featuredArtifact.apkUrl}
