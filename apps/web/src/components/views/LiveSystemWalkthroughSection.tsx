@@ -256,13 +256,12 @@ export function LiveSystemWalkthroughSection({
   // Observe when the walkthrough scrolls into view before starting system auto-cycle
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      setAutoCycleSystems(false);
       return;
     }
     const el = sectionRef.current;
     if (!el || typeof IntersectionObserver === 'undefined') {
-      setHasEnteredView(true);
-      return;
+      const id = window.setTimeout(() => setHasEnteredView(true), 0);
+      return () => window.clearTimeout(id);
     }
     const obs = new IntersectionObserver(
       (entries) => {
@@ -280,6 +279,7 @@ export function LiveSystemWalkthroughSection({
   // Automatically scroll/cycle between projects (CareerCompass AI <-> Authentix -> RAG)
   useEffect(() => {
     if (!autoCycleSystems || tracePlaying || !hasEnteredView || systems.length < 2) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const delayMs = firstAutoSwitchDoneRef.current ? 5600 : 2800;
     const timer = window.setTimeout(() => {
       firstAutoSwitchDoneRef.current = true;

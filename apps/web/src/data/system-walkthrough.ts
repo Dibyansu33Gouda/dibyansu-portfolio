@@ -236,13 +236,13 @@ function buildAuthentixSystem(
     name: project.name,
     shortName: project.name,
     status: project.status,
-    urlDisplay: 'authentix · android + web',
+    urlDisplay: 'authentix.app · Private Repo',
     liveUrl:
       'https://drive.google.com/file/d/1GTryft20-NTWC5BgoIFjWUBrkogp7QRK/view?usp=drive_link',
-    previewImage: '/assets/projects/authentix-laptop.jpg',
+    previewImage: '/images/projects/authentix-preview.png',
     previewAlt:
       'Authentix desktop view displaying the 1930 Cyber Helpline alert, bilingual EN/HI switch, and AI deepfake screening controls',
-    placeholderPath: 'public/assets/projects/authentix-laptop.jpg',
+    placeholderPath: 'public/images/projects/authentix-preview.png',
     caseStudyTarget: {
       view: 'projects',
       slug: project.slug,
@@ -387,9 +387,9 @@ export function buildWalkthroughSystems(
 
   const rawSystems: Array<Omit<WalkthroughSystemSpec, 'indexLabel'>> = [
     buildCareerCompassSystem(careerCompass),
-    PORTFOLIO_RAG_SYSTEM,
     ...(authentix ? [buildAuthentixSystem(authentix)] : []),
     ...extraAiProjects.map(buildGenericAiSystem),
+    PORTFOLIO_RAG_SYSTEM,
   ];
 
   return rawSystems.map((sys, idx) => ({
