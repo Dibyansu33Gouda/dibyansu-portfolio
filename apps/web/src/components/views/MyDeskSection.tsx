@@ -13,18 +13,29 @@ interface MyDeskSectionProps {
   onTick: (freq?: number) => void;
 }
 
-// Full-width perspective wooden desk surface + thick solid wood front lip inside 920x475
-const WOOD_TABLE_TOP = '0,66 920,66 920,454 0,454';
-const WOOD_TABLE_FRONT_EDGE = '0,454 920,454 920,475 0,475';
+// Physical table surface geometry inside 920x475 stage
+const WOOD_TABLE_TOP = '0,66 920,66 920,446 0,446';
+const WOOD_TABLE_BEVEL_TOP = '0,446 920,446 920,449 0,449';
+const WOOD_TABLE_FRONT_FACE = '0,449 920,449 920,464 0,464';
+const WOOD_TABLE_UNDER_SHADOW = '0,464 920,464 920,475 0,475';
 
-// Centered architectural felt desk mat resting on top of the wooden tabletop
-const DESK_MAT_TOP = '118,104 802,104 866,438 54,438';
-const DESK_MAT_FRONT_BEVEL = '54,438 866,438 866,447 54,447';
-const DESK_MAT_STITCH = '128,113 792,113 850,428 70,428';
-const DESK_MAT_AMBIENT_SHADOW = '48,444 872,444 872,456 48,456';
+// Formula 1 Ferrari-inspired carbon-fiber desk mat on top of wooden desk
+const DESK_MAT_TOP = '118,104 802,104 866,432 54,432';
+const DESK_MAT_BEVEL_BOTTOM = '54,432 866,432 866,436 54,436';
+const DESK_MAT_STITCH = '127,112 793,112 851,423 69,423';
+const DESK_MAT_AO_PERIMETER = '116,105 804,105 869,436 52,436';
+const DESK_MAT_CAST_SHADOW = '122,109 810,109 874,442 60,442';
 
 // Subtle upward blueprint curve connecting centered Notebook spiral/BST to Laptop in DSA Grind mode
 const DSA_FLOW_PATH = 'M460,316 Q504,255 460,212';
+
+interface ShadowEllipse {
+  cx: number;
+  cy: number;
+  rx: number;
+  ry: number;
+  rotate: number;
+}
 
 interface RenderedAssetBox {
   id: DeskItemId;
@@ -34,26 +45,11 @@ interface RenderedAssetBox {
   y: number;
   width: number;
   height: number;
-  shadow: {
-    cx: number;
-    cy: number;
-    rx: number;
-    ry: number;
-    rotate: number;
-  };
-  aura: {
-    cx: number;
-    cy: number;
-    rx: number;
-    ry: number;
-    rotate: number;
-  };
+  cast: ShadowEllipse;
+  aura: ShadowEllipse;
+  hotspot: { cx: number; cy: number };
 }
 
-// Aligned viewer-facing POV layout:
-// Center axis (x=460): Front-facing Laptop + Open Notebook (spiral spine locked on x=460)
-// Left wing: Sony WH-1000XM5 Headphones
-// Right wing: #16 Ferrari F1-75 (top-right) & Artisanal Chai Mug aligned below it
 const DESK_ASSETS: readonly RenderedAssetBox[] = [
   {
     id: 'laptop',
@@ -63,8 +59,9 @@ const DESK_ASSETS: readonly RenderedAssetBox[] = [
     y: 20,
     width: 228,
     height: 260,
-    shadow: { cx: 460, cy: 232, rx: 112, ry: 44, rotate: 0 },
-    aura: { cx: 460, cy: 226, rx: 122, ry: 50, rotate: 0 },
+    cast: { cx: 472, cy: 242, rx: 112, ry: 42, rotate: 0 },
+    aura: { cx: 460, cy: 228, rx: 122, ry: 48, rotate: 0 },
+    hotspot: { cx: 562, cy: 48 },
   },
   {
     id: 'f1-car',
@@ -74,8 +71,9 @@ const DESK_ASSETS: readonly RenderedAssetBox[] = [
     y: 134,
     width: 194,
     height: 121,
-    shadow: { cx: 680, cy: 208, rx: 82, ry: 27, rotate: -14 },
+    cast: { cx: 691, cy: 219, rx: 86, ry: 29, rotate: -14 },
     aura: { cx: 680, cy: 204, rx: 94, ry: 35, rotate: -14 },
+    hotspot: { cx: 598, cy: 150 },
   },
   {
     id: 'headphones',
@@ -85,8 +83,9 @@ const DESK_ASSETS: readonly RenderedAssetBox[] = [
     y: 186,
     width: 166,
     height: 141,
-    shadow: { cx: 222, cy: 268, rx: 70, ry: 40, rotate: -10 },
+    cast: { cx: 231, cy: 277, rx: 74, ry: 43, rotate: -10 },
     aura: { cx: 222, cy: 262, rx: 82, ry: 46, rotate: -10 },
+    hotspot: { cx: 148, cy: 204 },
   },
   {
     id: 'mug',
@@ -96,8 +95,9 @@ const DESK_ASSETS: readonly RenderedAssetBox[] = [
     y: 274,
     width: 104,
     height: 105,
-    shadow: { cx: 684, cy: 356, rx: 44, ry: 18, rotate: 0 },
+    cast: { cx: 694, cy: 364, rx: 47, ry: 20, rotate: 0 },
     aura: { cx: 684, cy: 350, rx: 52, ry: 23, rotate: 0 },
+    hotspot: { cx: 644, cy: 288 },
   },
   {
     id: 'notebook',
@@ -107,8 +107,9 @@ const DESK_ASSETS: readonly RenderedAssetBox[] = [
     y: 294,
     width: 224,
     height: 134,
-    shadow: { cx: 468, cy: 368, rx: 108, ry: 44, rotate: 0 },
+    cast: { cx: 479, cy: 382, rx: 110, ry: 46, rotate: 0 },
     aura: { cx: 468, cy: 362, rx: 120, ry: 52, rotate: 0 },
+    hotspot: { cx: 368, cy: 310 },
   },
 ];
 
@@ -167,11 +168,153 @@ export function MyDeskSection({ onTick }: MyDeskSectionProps) {
     onTick(nextMode === 'night-ship' ? 440 : 620);
   };
 
+  /** Tight pin-point ambient-occlusion contact patches matching each object's true ground footprint */
+  const renderConformingAo = (id: DeskItemId) => {
+    const aoFill = isNightMode ? 'rgba(0, 0, 0, 0.92)' : 'rgba(2, 6, 23, 0.84)';
+    const aoSoft = isNightMode ? 'rgba(0, 0, 0, 0.82)' : 'rgba(2, 6, 23, 0.64)';
+
+    switch (id) {
+      case 'laptop':
+        return (
+          <g>
+            {/* Full trapezoidal base plate occlusion */}
+            <polygon
+              points="370,150 550,150 564,277 356,277"
+              fill={aoSoft}
+              filter="url(#deskAoTightBlur)"
+            />
+            {/* Sharp dark front bevel contact line + rear rubber feet pads */}
+            <line
+              x1="357"
+              y1="277"
+              x2="563"
+              y2="277"
+              stroke={aoFill}
+              strokeWidth="4.2"
+              strokeLinecap="round"
+              filter="url(#deskAoPinBlur)"
+            />
+            <ellipse cx="364" cy="276" rx="9" ry="3.5" fill={aoFill} />
+            <ellipse cx="556" cy="276" rx="9" ry="3.5" fill={aoFill} />
+          </g>
+        );
+      case 'f1-car':
+        return (
+          <g>
+            {/* Grounded underfloor carbon plank & front wing occlusion */}
+            <polygon
+              points="596,232 646,247 744,200 726,184"
+              fill={aoSoft}
+              filter="url(#deskAoTightBlur)"
+            />
+            {/* 4 pinpoint Pirelli tire contact patches where rubber meets carbon mat */}
+            <ellipse cx="614" cy="218" rx="13" ry="6" transform="rotate(-12 614 218)" fill={aoFill} filter="url(#deskAoPinBlur)" />
+            <ellipse cx="652" cy="249" rx="15" ry="6.5" transform="rotate(-14 652 249)" fill={aoFill} filter="url(#deskAoPinBlur)" />
+            <ellipse cx="722" cy="206" rx="13" ry="5.5" transform="rotate(-12 722 206)" fill={aoFill} filter="url(#deskAoPinBlur)" />
+            <ellipse cx="758" cy="190" rx="14" ry="6" transform="rotate(-12 758 190)" fill={aoFill} filter="url(#deskAoPinBlur)" />
+            {/* Front wing lowest skirt crease */}
+            <line
+              x1="595"
+              y1="234"
+              x2="634"
+              y2="250"
+              stroke={aoFill}
+              strokeWidth="3.5"
+              strokeLinecap="round"
+              filter="url(#deskAoPinBlur)"
+            />
+          </g>
+        );
+      case 'headphones':
+        return (
+          <g>
+            {/* Left & Right leather ear cushion compression contact patches */}
+            <ellipse
+              cx="208"
+              cy="296"
+              rx="32"
+              ry="23"
+              transform="rotate(-14 208 296)"
+              fill={aoFill}
+              filter="url(#deskAoTightBlur)"
+            />
+            <ellipse
+              cx="263"
+              cy="268"
+              rx="29"
+              ry="20"
+              transform="rotate(10 263 268)"
+              fill={aoFill}
+              filter="url(#deskAoTightBlur)"
+            />
+            {/* Elevated headband arc subtle shadow on mat */}
+            <path
+              d="M158,256 Q165,204 246,204"
+              stroke={aoSoft}
+              strokeWidth="12"
+              strokeLinecap="round"
+              fill="none"
+              filter="url(#deskCastShadowBlur)"
+            />
+          </g>
+        );
+      case 'notebook':
+        return (
+          <g>
+            {/* Exact hardcover A5 footprint contact + tight bottom spine crease */}
+            <polygon
+              points="374,298 552,298 559,424 368,424"
+              fill={aoSoft}
+              filter="url(#deskAoTightBlur)"
+            />
+            <line
+              x1="369"
+              y1="424"
+              x2="559"
+              y2="424"
+              stroke={aoFill}
+              strokeWidth="4.5"
+              strokeLinecap="round"
+              filter="url(#deskAoPinBlur)"
+            />
+            {/* Dedicated tight diagonal AO & cast shadow under gunmetal rollerball pen */}
+            <line
+              x1="564"
+              y1="331"
+              x2="574"
+              y2="394"
+              stroke={aoFill}
+              strokeWidth="5.5"
+              strokeLinecap="round"
+              filter="url(#deskAoPinBlur)"
+            />
+          </g>
+        );
+      case 'mug':
+        return (
+          <g>
+            {/* Tight dark coaster rim contact occlusion */}
+            <ellipse
+              cx="685"
+              cy="364"
+              rx="39"
+              ry="14"
+              fill={aoFill}
+              filter="url(#deskAoTightBlur)"
+            />
+          </g>
+        );
+    }
+  };
+
   const renderAssetItem = (asset: RenderedAssetBox) => {
     const isActive = activeItemId === asset.id;
     const isRaceFerrari = isRaceMode && asset.id === 'f1-car';
     const isRaceHeadphones = isRaceMode && asset.id === 'headphones';
     const isDsaSpot = isDsaMode && (asset.id === 'laptop' || asset.id === 'notebook');
+    const isDimmed =
+      (isDsaMode && !isDsaSpot && !isActive) ||
+      (isRaceMode && !(asset.id === 'f1-car' || asset.id === 'headphones') && !isActive);
 
     return (
       <g
@@ -191,27 +334,23 @@ export function MyDeskSection({ onTick }: MyDeskSectionProps) {
         }}
         onKeyDown={(e: KeyboardEvent<SVGGElement>) => handleItemKeyDown(e, asset.id)}
       >
-        <g className="desk-item-ground-shadow" pointerEvents="none">
-          <ellipse
-            cx={asset.shadow.cx}
-            cy={asset.shadow.cy}
-            rx={asset.shadow.rx}
-            ry={asset.shadow.ry}
-            transform={`rotate(${asset.shadow.rotate} ${asset.shadow.cx} ${asset.shadow.cy})`}
-            fill={isNightMode ? 'rgba(0, 0, 0, 0.72)' : 'rgba(15, 23, 42, 0.22)'}
-            filter="url(#deskContactShadow)"
-          />
-          <ellipse
-            cx={asset.shadow.cx}
-            cy={asset.shadow.cy + 3}
-            rx={asset.shadow.rx * 0.76}
-            ry={asset.shadow.ry * 0.72}
-            transform={`rotate(${asset.shadow.rotate} ${asset.shadow.cx} ${asset.shadow.cy + 3})`}
-            fill={isNightMode ? 'rgba(0, 0, 0, 0.85)' : 'rgba(15, 23, 42, 0.24)'}
-            filter="url(#deskTightShadow)"
-          />
+        {/* Dual-layer Grounded Shadow: Directional Soft Bottom-Right Cast + Conforming Pin-Point AO Footprint */}
+        <g pointerEvents="none">
+          <g className="desk-shadow-cast">
+            <ellipse
+              cx={asset.cast.cx}
+              cy={asset.cast.cy}
+              rx={asset.cast.rx}
+              ry={asset.cast.ry}
+              transform={`rotate(${asset.cast.rotate} ${asset.cast.cx} ${asset.cast.cy})`}
+              fill={isNightMode ? 'rgba(0, 0, 0, 0.78)' : 'rgba(2, 6, 23, 0.52)'}
+              filter="url(#deskCastShadowBlur)"
+            />
+          </g>
+          <g className="desk-shadow-ao">{renderConformingAo(asset.id)}</g>
         </g>
 
+        {/* Grounded selection / Race / DSA aura ring on F1 mat */}
         {(isActive || isDsaSpot || isRaceFerrari || isRaceHeadphones) && (
           <g
             transform={`rotate(${asset.aura.rotate} ${asset.aura.cx} ${asset.aura.cy})`}
@@ -263,6 +402,7 @@ export function MyDeskSection({ onTick }: MyDeskSectionProps) {
           </g>
         )}
 
+        {/* Photorealistic 3D PNG asset layer with smooth vertical hover lift */}
         <g className="desk-item-body">
           <image
             href={asset.src}
@@ -274,6 +414,64 @@ export function MyDeskSection({ onTick }: MyDeskSectionProps) {
             className="desk-asset-img"
           />
 
+          {/* Livelier VS Code Display: brightened syntax accents, blinking cursor & status pill */}
+          {asset.id === 'laptop' && (
+            <g className="desk-laptop-live" pointerEvents="none" aria-hidden="true">
+              <rect
+                x="398"
+                y="42"
+                width="148"
+                height="92"
+                rx="4"
+                fill={isNightMode ? 'rgba(56, 189, 248, 0.14)' : 'rgba(56, 189, 248, 0.06)'}
+                filter="url(#deskScreenLuma)"
+              />
+
+              <line x1="414" y1="49" x2="462" y2="49" stroke="#38BDF8" strokeWidth="1.25" opacity="0.88" strokeLinecap="round" />
+              <line x1="418" y1="56" x2="448" y2="56" stroke="#C084FC" strokeWidth="1.15" opacity="0.8" strokeLinecap="round" />
+              <line x1="418" y1="63" x2="454" y2="63" stroke="#FBBF24" strokeWidth="1.2" opacity="0.85" strokeLinecap="round" />
+              <line x1="422" y1="69" x2="472" y2="69" stroke="#34D399" strokeWidth="1.2" opacity="0.88" strokeLinecap="round" />
+
+              <line x1="412" y1="108" x2="456" y2="108" stroke="#34D399" strokeWidth="1.25" opacity="0.9" strokeLinecap="round" />
+              <rect x="460" y="104.5" width="3" height="6.2" rx="0.6" className="desk-term-cursor" />
+
+              <rect
+                x="371"
+                y="136.5"
+                width="178"
+                height="10.5"
+                rx="1.5"
+                fill="rgba(15, 23, 42, 0.92)"
+                stroke="rgba(56, 189, 248, 0.25)"
+                strokeWidth="0.5"
+              />
+              <circle cx="379" cy="141.7" r="1.9" fill="#22C55E" className="desk-status-pulse-dot" />
+              <text
+                x="384"
+                y="144"
+                fontSize="5.4"
+                fontWeight="700"
+                fontFamily="ui-monospace, Consolas, monospace"
+                fill="#E2E8F0"
+                letterSpacing="0.2"
+              >
+                FastAPI :8000
+              </text>
+              <text
+                x="544"
+                y="144"
+                textAnchor="end"
+                fontSize="4.9"
+                fontWeight="600"
+                fontFamily="ui-monospace, Consolas, monospace"
+                fill="#38BDF8"
+              >
+                Py 3.12 · UTF-8
+              </text>
+            </g>
+          )}
+
+          {/* Subtle CSS steam wisps rising above the chai crema */}
           {asset.id === 'mug' && (
             <g filter="url(#deskSteamBlur)" pointerEvents="none" aria-hidden="true">
               <path
@@ -288,6 +486,17 @@ export function MyDeskSection({ onTick }: MyDeskSectionProps) {
               />
             </g>
           )}
+        </g>
+
+        {/* Subtle pulsing electric-blue discoverability hotspot dot */}
+        <g
+          className={`desk-hotspot ${isActive || isDimmed ? 'desk-hotspot--hidden' : ''}`}
+          transform={`translate(${asset.hotspot.cx}, ${asset.hotspot.cy})`}
+          pointerEvents="none"
+          aria-hidden="true"
+        >
+          <circle cx="0" cy="0" r="8" className="desk-hotspot-ping" />
+          <circle cx="0" cy="0" r="3.4" className="desk-hotspot-core" />
         </g>
       </g>
     );
@@ -325,7 +534,7 @@ export function MyDeskSection({ onTick }: MyDeskSectionProps) {
         </div>
       </div>
 
-      {/* Horizontal Perspective Wooden Table Stage */}
+      {/* Physical Studio Ash/Oak Wooden Desk Stage */}
       <div
         className={`desk-stage ${isNightMode ? 'desk-stage--night' : 'desk-stage--day'} ${
           isDsaMode ? 'desk-stage--dsa' : ''
@@ -339,163 +548,310 @@ export function MyDeskSection({ onTick }: MyDeskSectionProps) {
             viewBox="0 0 920 475"
             className="desk-svg"
             role="img"
-            aria-label="Viewer-facing warm wooden desk setup with front-facing laptop, open engineering notebook in front, Ferrari F1-75 and chai mug on the right, and headphones on the left"
+            aria-label="Viewer-facing ash-oak desk with Scuderia Ferrari carbon-fiber Monza desk mat, active Space Black laptop wired via USB-C running FastAPI, open notebook, #16 Ferrari F1-75, chai mug, and headphones"
           >
             <defs>
-              {/* Warm Oak / Walnut Wooden Desk Tabletop Gradients */}
-              <linearGradient id="woodDayGrad" x1="50%" y1="0%" x2="50%" y2="100%">
-                <stop offset="0%" stopColor="#cca177" />
-                <stop offset="48%" stopColor="#bc8c5e" />
-                <stop offset="100%" stopColor="#a77549" />
+              {/* Finely Textured Matte Ash / Natural Oak Wood Tabletop */}
+              <linearGradient id="woodAshDayGrad" x1="15%" y1="0%" x2="85%" y2="100%">
+                <stop offset="0%" stopColor="#d2c1ad" />
+                <stop offset="50%" stopColor="#bea88e" />
+                <stop offset="100%" stopColor="#a38b70" />
               </linearGradient>
-              <linearGradient id="woodDayFrontLip" x1="50%" y1="0%" x2="50%" y2="100%">
-                <stop offset="0%" stopColor="#855832" />
-                <stop offset="100%" stopColor="#653f20" />
-              </linearGradient>
-              <linearGradient id="woodNightGrad" x1="50%" y1="0%" x2="50%" y2="100%">
-                <stop offset="0%" stopColor="#2c1e15" />
-                <stop offset="55%" stopColor="#21160f" />
-                <stop offset="100%" stopColor="#160f0a" />
-              </linearGradient>
-              <linearGradient id="woodNightFrontLip" x1="50%" y1="0%" x2="50%" y2="100%">
-                <stop offset="0%" stopColor="#150d08" />
-                <stop offset="100%" stopColor="#090604" />
+              <linearGradient id="woodAshNightGrad" x1="15%" y1="0%" x2="85%" y2="100%">
+                <stop offset="0%" stopColor="#26201b" />
+                <stop offset="55%" stopColor="#1c1714" />
+                <stop offset="100%" stopColor="#130f0d" />
               </linearGradient>
 
-              {/* Soft overhead wood studio sheen */}
-              <radialGradient id="woodStudioSheen" cx="50%" cy="46%" r="58%">
-                <stop offset="0%" stopColor="#fff4e6" stopOpacity={isNightMode ? '0.04' : '0.26'} />
-                <stop offset="70%" stopColor="#f3d9b8" stopOpacity={isNightMode ? '0.01' : '0.08'} />
-                <stop offset="100%" stopColor="#5e3b1e" stopOpacity="0.16" />
+              <radialGradient id="woodDirectionalLight" cx="22%" cy="14%" r="82%">
+                <stop offset="0%" stopColor="#fff9f0" stopOpacity={isNightMode ? '0.03' : '0.3'} />
+                <stop offset="52%" stopColor="#f5e9da" stopOpacity={isNightMode ? '0.01' : '0.1'} />
+                <stop offset="100%" stopColor="#291d12" stopOpacity={isNightMode ? '0.35' : '0.18'} />
               </radialGradient>
 
-              {/* Procedural fine anisotropic horizontal walnut wood grain pattern */}
-              <pattern id="woodGrainPattern" width="320" height="72" patternUnits="userSpaceOnUse">
+              <linearGradient id="woodWallCreaseGrad" x1="50%" y1="0%" x2="50%" y2="100%">
+                <stop offset="0%" stopColor="#1a120b" stopOpacity={isNightMode ? '0.68' : '0.32'} />
+                <stop offset="40%" stopColor="#1a120b" stopOpacity={isNightMode ? '0.26' : '0.1'} />
+                <stop offset="100%" stopColor="#1a120b" stopOpacity="0" />
+              </linearGradient>
+
+              <linearGradient id="woodBevelTopGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stopColor={isNightMode ? '#332b24' : '#e2d2be'} />
+                <stop offset="55%" stopColor={isNightMode ? '#29221c' : '#cfb99e'} />
+                <stop offset="100%" stopColor={isNightMode ? '#1e1914' : '#b2977a'} />
+              </linearGradient>
+              <linearGradient id="woodFrontFaceGrad" x1="50%" y1="0%" x2="50%" y2="100%">
+                <stop offset="0%" stopColor={isNightMode ? '#181410' : '#8e7459'} />
+                <stop offset="100%" stopColor={isNightMode ? '#0d0a08' : '#6c543e'} />
+              </linearGradient>
+              <linearGradient id="woodUnderShadowGrad" x1="50%" y1="0%" x2="50%" y2="100%">
+                <stop offset="0%" stopColor="#090604" stopOpacity={isNightMode ? '0.88' : '0.45'} />
+                <stop offset="100%" stopColor="#090604" stopOpacity="0" />
+              </linearGradient>
+
+              <pattern id="woodAshGrainPattern" width="360" height="84" patternUnits="userSpaceOnUse">
+                <rect x="0" y="0" width="360" height="42" fill={isNightMode ? 'rgba(0,0,0,0.06)' : 'rgba(130,98,64,0.04)'} />
                 <path
-                  d="M0,12 Q80,9 160,13 T320,11 M0,29 Q95,33 185,27 T320,30 M0,48 Q70,45 150,50 T320,47 M0,64 Q110,67 210,62 T320,65"
+                  d="M0,10 Q95,7 180,11 T360,9 M0,26 Q110,29 215,24 T360,27 M0,42 Q85,39 175,43 T360,41 M0,59 Q130,62 245,57 T360,60 M0,76 Q90,73 190,77 T360,75"
                   fill="none"
-                  stroke={isNightMode ? 'rgba(0,0,0,0.28)' : 'rgba(92,51,18,0.13)'}
-                  strokeWidth="1.2"
+                  stroke={isNightMode ? 'rgba(0,0,0,0.34)' : 'rgba(72,50,28,0.12)'}
+                  strokeWidth="1.05"
                 />
                 <path
-                  d="M0,20 Q60,22 140,19 T320,21 M0,39 Q120,36 220,41 T320,38 M0,56 Q90,59 190,54 T320,57"
+                  d="M0,18 Q70,21 155,17 T360,19 M0,35 Q140,32 250,37 T360,34 M0,50 Q100,53 200,48 T360,51 M0,68 Q115,65 230,70 T360,67"
                   fill="none"
-                  stroke={isNightMode ? 'rgba(255,220,185,0.04)' : 'rgba(255,244,225,0.16)'}
-                  strokeWidth="0.9"
+                  stroke={isNightMode ? 'rgba(255,235,210,0.035)' : 'rgba(255,248,236,0.18)'}
+                  strokeWidth="0.8"
                 />
               </pattern>
 
-              {/* Desk Mat Gradients */}
-              <linearGradient id="deskMatDayGrad" x1="50%" y1="0%" x2="50%" y2="100%">
-                <stop offset="0%" stopColor="#ffffff" />
-                <stop offset="68%" stopColor="#f8fafc" />
-                <stop offset="100%" stopColor="#edf2f7" />
-              </linearGradient>
-              <linearGradient id="deskMatNightGrad" x1="50%" y1="0%" x2="50%" y2="100%">
-                <stop offset="0%" stopColor="#162036" />
-                <stop offset="60%" stopColor="#0f172a" />
-                <stop offset="100%" stopColor="#090e1a" />
+              {/* Ferrari F1-Inspired Matte Carbon-Fiber Desk Mat & Woven Twill */}
+              <linearGradient id="f1MatBaseGrad" x1="20%" y1="0%" x2="84%" y2="100%">
+                <stop offset="0%" stopColor={isNightMode ? '#181e2c' : '#232a3a'} />
+                <stop offset="52%" stopColor={isNightMode ? '#121722' : '#181e2a'} />
+                <stop offset="100%" stopColor={isNightMode ? '#0b0e16' : '#11151f'} />
               </linearGradient>
 
-              <radialGradient id="deskNightScreenSpill" cx="50%" cy="38%" r="54%">
+              {/* 2x2 Forged Carbon-Fiber Twill Micro-Weave Pattern */}
+              <pattern id="f1CarbonTwill" width="10" height="10" patternUnits="userSpaceOnUse">
+                <rect width="10" height="10" fill="transparent" />
+                <path d="M0,5 L5,0 L10,0 L5,5 Z M5,10 L10,5 L10,10 Z" fill="rgba(255,255,255,0.035)" />
+                <path d="M0,0 L5,0 L0,5 Z M0,10 L5,5 L5,10 Z" fill="rgba(0,0,0,0.22)" />
+              </pattern>
+
+              {/* Braided USB-C Cable Cord Sheen */}
+              <linearGradient id="usbCordGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stopColor="#334155" />
+                <stop offset="50%" stopColor="#1e293b" />
+                <stop offset="100%" stopColor="#0f172a" />
+              </linearGradient>
+
+              {/* Unified Studio Top-Left Softbox Scene Harmonization Pass */}
+              <radialGradient id="studioHarmonyLight" cx="18%" cy="10%" r="86%">
+                <stop offset="0%" stopColor="#fff8ef" stopOpacity={isNightMode ? '0.02' : '0.07'} />
+                <stop offset="65%" stopColor="#0f172a" stopOpacity="0" />
+                <stop offset="100%" stopColor="#020617" stopOpacity={isNightMode ? '0.32' : '0.14'} />
+              </radialGradient>
+
+              {/* Night Blue Screen Reflection Cast onto F1 Carbon Mat */}
+              <radialGradient id="deskNightScreenSpill" cx="50%" cy="34%" r="56%">
                 <stop offset="0%" stopColor="#60A5FA" stopOpacity="0.48" />
-                <stop offset="44%" stopColor="#2563EB" stopOpacity="0.22" />
-                <stop offset="76%" stopColor="#1D4ED8" stopOpacity="0.06" />
+                <stop offset="38%" stopColor="#2563EB" stopOpacity="0.25" />
+                <stop offset="74%" stopColor="#1D4ED8" stopOpacity="0.08" />
                 <stop offset="100%" stopColor="#1D4ED8" stopOpacity="0" />
               </radialGradient>
+              <linearGradient id="deskNightMatRefl" x1="50%" y1="0%" x2="50%" y2="100%">
+                <stop offset="0%" stopColor="#38BDF8" stopOpacity="0.22" />
+                <stop offset="45%" stopColor="#2563EB" stopOpacity="0.1" />
+                <stop offset="100%" stopColor="#2563EB" stopOpacity="0" />
+              </linearGradient>
 
               <clipPath id="woodTopClip">
                 <polygon points={WOOD_TABLE_TOP} />
               </clipPath>
+              <clipPath id="slateMatClip">
+                <polygon points={DESK_MAT_TOP} />
+              </clipPath>
 
-              <filter id="deskMatShadow" x="-15%" y="-30%" width="130%" height="200%">
-                <feGaussianBlur stdDeviation="8" />
+              <filter id="deskMatAoBlur" x="-10%" y="-10%" width="120%" height="120%">
+                <feGaussianBlur stdDeviation="2.5" />
               </filter>
-              <filter id="deskContactShadow" x="-30%" y="-30%" width="160%" height="160%">
-                <feGaussianBlur stdDeviation="7" />
+              <filter id="deskMatCastBlur" x="-15%" y="-25%" width="130%" height="160%">
+                <feGaussianBlur stdDeviation="7.5" />
               </filter>
-              <filter id="deskTightShadow" x="-20%" y="-20%" width="140%" height="140%">
-                <feGaussianBlur stdDeviation="2.8" />
+              <filter id="deskCastShadowBlur" x="-30%" y="-30%" width="160%" height="160%">
+                <feGaussianBlur stdDeviation="9" />
+              </filter>
+              <filter id="deskAoTightBlur" x="-25%" y="-25%" width="150%" height="150%">
+                <feGaussianBlur stdDeviation="3.2" />
+              </filter>
+              <filter id="deskAoPinBlur" x="-20%" y="-20%" width="140%" height="140%">
+                <feGaussianBlur stdDeviation="1.4" />
+              </filter>
+              <filter id="deskScreenLuma" x="-20%" y="-20%" width="140%" height="140%">
+                <feGaussianBlur stdDeviation="4" />
               </filter>
               <filter id="deskSteamBlur" x="-50%" y="-50%" width="200%" height="200%">
                 <feGaussianBlur stdDeviation="1.4" />
               </filter>
             </defs>
 
-            {/* Realistic Warm Wooden Tabletop Surface + Beveled Front Wood Lip */}
+            {/* Matte Architectural Ash/Oak Tabletop + Wall Horizon Crease + 3D Front Bevel */}
             <g className="desk-wood-table" pointerEvents="none">
-              <polygon
-                points={WOOD_TABLE_TOP}
-                fill={isNightMode ? 'url(#woodNightGrad)' : 'url(#woodDayGrad)'}
-                className="desk-wood-surface"
-              />
-              <g clipPath="url(#woodTopClip)">
-                <rect x="0" y="64" width="920" height="392" fill="url(#woodGrainPattern)" />
-                <rect x="0" y="64" width="920" height="392" fill="url(#woodStudioSheen)" />
-                {/* Subtle organic plank join lines matching perspective depth */}
-                <line
-                  x1="34"
-                  y1="176"
-                  x2="886"
-                  y2="176"
-                  stroke={isNightMode ? 'rgba(0,0,0,0.22)' : 'rgba(92,51,18,0.1)'}
-                  strokeWidth="1"
-                />
-                <line
-                  x1="18"
-                  y1="306"
-                  x2="902"
-                  y2="306"
-                  stroke={isNightMode ? 'rgba(0,0,0,0.24)' : 'rgba(92,51,18,0.11)'}
-                  strokeWidth="1"
-                />
-              </g>
-              <polygon
-                points={WOOD_TABLE_FRONT_EDGE}
-                fill={isNightMode ? 'url(#woodNightFrontLip)' : 'url(#woodDayFrontLip)'}
-              />
               <line
                 x1="0"
-                y1="454"
+                y1="65.5"
                 x2="920"
-                y2="454"
-                stroke={isNightMode ? 'rgba(255,255,255,0.08)' : 'rgba(255,244,225,0.45)'}
-                strokeWidth="1.2"
+                y2="65.5"
+                stroke={isNightMode ? 'rgba(0,0,0,0.65)' : 'rgba(92,70,48,0.28)'}
+                strokeWidth="1.5"
               />
+
+              <polygon
+                points={WOOD_TABLE_TOP}
+                fill={isNightMode ? 'url(#woodAshNightGrad)' : 'url(#woodAshDayGrad)'}
+              />
+
+              <g clipPath="url(#woodTopClip)">
+                <rect x="0" y="66" width="920" height="380" fill="url(#woodAshGrainPattern)" />
+                <rect x="0" y="66" width="920" height="380" fill="url(#woodDirectionalLight)" />
+                <line
+                  x1="0"
+                  y1="176"
+                  x2="920"
+                  y2="176"
+                  stroke={isNightMode ? 'rgba(0,0,0,0.26)' : 'rgba(72,50,28,0.09)'}
+                  strokeWidth="1"
+                />
+                <line
+                  x1="0"
+                  y1="306"
+                  x2="920"
+                  y2="306"
+                  stroke={isNightMode ? 'rgba(0,0,0,0.28)' : 'rgba(72,50,28,0.1)'}
+                  strokeWidth="1"
+                />
+                <rect x="0" y="66" width="920" height="22" fill="url(#woodWallCreaseGrad)" />
+              </g>
+
+              <polygon points={WOOD_TABLE_BEVEL_TOP} fill="url(#woodBevelTopGrad)" />
+              <polygon points={WOOD_TABLE_FRONT_FACE} fill="url(#woodFrontFaceGrad)" />
+              <polygon points={WOOD_TABLE_UNDER_SHADOW} fill="url(#woodUnderShadowGrad)" />
             </g>
 
-            {/* Soft drop shadow cast by Desk Mat onto Wooden Table */}
-            <polygon
-              points={DESK_MAT_AMBIENT_SHADOW}
-              fill={isNightMode ? 'rgba(0, 0, 0, 0.8)' : 'rgba(54, 28, 8, 0.28)'}
-              filter="url(#deskMatShadow)"
-              pointerEvents="none"
-            />
-
-            {/* Centered Architectural Desk Mat resting on Wood */}
+            {/* Formula 1 Ferrari-Inspired Carbon-Fiber & Monza Extended Desk Mat */}
             <g className="desk-mat" pointerEvents="none">
-              <polygon points={DESK_MAT_FRONT_BEVEL} className="desk-mat-bevel-right" />
               <polygon
-                points={DESK_MAT_TOP}
-                fill={isNightMode ? 'url(#deskMatNightGrad)' : 'url(#deskMatDayGrad)'}
-                className="desk-mat-surface-stroke"
+                points={DESK_MAT_CAST_SHADOW}
+                fill={isNightMode ? 'rgba(0, 0, 0, 0.72)' : 'rgba(20, 14, 8, 0.34)'}
+                filter="url(#deskMatCastBlur)"
               />
+              <polygon
+                points={DESK_MAT_AO_PERIMETER}
+                fill={isNightMode ? 'rgba(0, 0, 0, 0.88)' : 'rgba(15, 10, 6, 0.48)'}
+                filter="url(#deskMatAoBlur)"
+              />
+              <polygon points={DESK_MAT_BEVEL_BOTTOM} className="desk-mat-bevel-edge" />
+              <polygon points={DESK_MAT_TOP} fill="url(#f1MatBaseGrad)" className="desk-mat-rim" />
+
+              <g clipPath="url(#slateMatClip)">
+                {/* Subtle Autodromo Nazionale Monza Circuit Trace on Left Wing */}
+                <path
+                  d="M114,296 L166,184 Q173,174 185,180 L236,204 L249,188 L296,172 Q308,170 310,183 L301,226 L278,248 L272,279 L216,328 L168,366 Q142,382 124,368 Q106,352 114,296 Z"
+                  fill="none"
+                  stroke="rgba(148, 163, 184, 0.16)"
+                  strokeWidth="2.4"
+                  strokeLinejoin="round"
+                />
+                {/* Monza telemetry sector label & coordinates printed matte */}
+                <text
+                  x="90"
+                  y="406"
+                  fontSize="7.2"
+                  fontWeight="700"
+                  fontFamily="ui-monospace, Consolas, monospace"
+                  letterSpacing="1.6"
+                  fill="rgba(148, 163, 184, 0.28)"
+                >
+                  AUTODROMO DI MONZA · 5.793 KM
+                </text>
+
+                {/* Dynamic Sweeping Rosso Corsa (#DC0000) Ferrari Slash & Pinstripe across Right Wing */}
+                <polygon
+                  points="574,104 636,104 786,432 724,432"
+                  fill="rgba(220, 0, 0, 0.72)"
+                />
+                <polygon
+                  points="647,104 653,104 803,432 797,432"
+                  fill="rgba(220, 0, 0, 0.56)"
+                />
+
+                {/* Subtle Ferrari / Scuderia watermark typography top-right */}
+                <text
+                  x="788"
+                  y="128"
+                  textAnchor="end"
+                  fontSize="6.8"
+                  fontWeight="700"
+                  fontFamily="ui-monospace, Consolas, monospace"
+                  letterSpacing="1.4"
+                  fill="rgba(226, 232, 240, 0.28)"
+                >
+                  SCUDERIA WORKSPACE · F1-75
+                </text>
+
+                {/* Crisp 3-Band Italian Tricolore Corner Ribbon (Bottom-Right) */}
+                <g transform="translate(808, 392) skewX(-24)">
+                  <rect x="0" y="0" width="9" height="22" fill="rgba(0, 146, 70, 0.88)" />
+                  <rect x="9" y="0" width="9" height="22" fill="rgba(244, 245, 240, 0.9)" />
+                  <rect x="18" y="0" width="9" height="22" fill="rgba(206, 43, 55, 0.9)" />
+                </g>
+
+                {/* Carbon-Fiber 2x2 Twill Weave OVER graphics so artwork appears dyed into woven cloth */}
+                <rect x="54" y="104" width="812" height="330" fill="url(#f1CarbonTwill)" />
+              </g>
+
+              {/* Double Overlock Stitched Seam with subtle Rosso Corsa thread accent */}
               <polygon
                 points={DESK_MAT_STITCH}
                 className="desk-mat-hairline"
-                strokeDasharray="4 4"
+                strokeDasharray="4 3"
+              />
+              <polygon
+                points={DESK_MAT_STITCH}
+                fill="none"
+                stroke="rgba(220, 0, 0, 0.26)"
+                strokeWidth="0.7"
+                strokeDasharray="4 10"
               />
             </g>
 
-            {isNightMode && (
-              <ellipse
-                cx="460"
-                cy="275"
-                rx="240"
-                ry="145"
-                fill="url(#deskNightScreenSpill)"
-                pointerEvents="none"
+            {/* Real-World Grounded USB-C Power/Data Cable anchored from Laptop back-left cleanly over back desk edge */}
+            <g className="desk-usb-cable" clipPath="url(#woodTopClip)" pointerEvents="none">
+              <path
+                d="M366,174 C332,175 294,158 272,126 C252,96 238,76 226,64"
+                fill="none"
+                stroke="rgba(2, 6, 23, 0.65)"
+                strokeWidth="5.2"
+                strokeLinecap="round"
+                transform="translate(2, 3)"
+                filter="url(#deskAoPinBlur)"
               />
+              <path
+                d="M366,174 C332,175 294,158 272,126 C252,96 238,76 226,64"
+                fill="none"
+                stroke="url(#usbCordGrad)"
+                strokeWidth="3.2"
+                strokeLinecap="round"
+              />
+              {/* Matte aluminum USB-C connector plug sleeve */}
+              <rect
+                x="356"
+                y="171.2"
+                width="12"
+                height="5.4"
+                rx="1.2"
+                fill="#334155"
+                stroke="#64748b"
+                strokeWidth="0.6"
+              />
+            </g>
+
+            {/* 2 AM Ship Mode: Soft Blue Screen Reflection Cast onto F1 Carbon Mat */}
+            {isNightMode && (
+              <g pointerEvents="none">
+                <polygon
+                  points="355,152 565,152 620,308 300,308"
+                  fill="url(#deskNightMatRefl)"
+                />
+                <ellipse
+                  cx="460"
+                  cy="272"
+                  rx="242"
+                  ry="142"
+                  fill="url(#deskNightScreenSpill)"
+                />
+              </g>
             )}
 
             {isDsaMode && (
@@ -508,6 +864,16 @@ export function MyDeskSection({ onTick }: MyDeskSectionProps) {
             )}
 
             {DESK_ASSETS.map(renderAssetItem)}
+
+            {/* Subtle global top-left key light / studio shadow harmonization overlay */}
+            <rect
+              x="0"
+              y="66"
+              width="920"
+              height="409"
+              fill="url(#studioHarmonyLight)"
+              pointerEvents="none"
+            />
           </svg>
 
           {activeSpec && (
