@@ -1,4 +1,5 @@
 import { sql } from 'drizzle-orm';
+import { invalidateCacheKeys } from '../lib/ratelimit';
 import { getDb } from './index';
 import {
   certifications,
@@ -229,6 +230,21 @@ export async function runSeed(): Promise<{
         },
       });
   }
+
+  await invalidateCacheKeys([
+    'portfolio:bundle:all',
+    'portfolio:projects:all',
+    'portfolio:projects:ai',
+    'portfolio:projects:data',
+    'portfolio:projects:cli',
+    'portfolio:skills:all',
+    'portfolio:skills:ai',
+    'portfolio:skills:data',
+    'portfolio:skills:frontend',
+    'portfolio:certs:all',
+    'portfolio:notes:all',
+    'portfolio:dsa:dashboard',
+  ]);
 
   return {
     projects: SEED_PROJECTS.length,

@@ -65,7 +65,7 @@ export async function getProjects(category?: string) {
     300,
     async () => {
       const db = getDb();
-      const rows =
+      let rows =
         normalized === 'all'
           ? await db.select().from(projects).orderBy(asc(projects.featuredOrder))
           : await db
@@ -73,7 +73,12 @@ export async function getProjects(category?: string) {
               .from(projects)
               .where(eq(projects.cat, normalized))
               .orderBy(asc(projects.featuredOrder));
-      if (rows.length === 0 && normalized === 'all') return SEED_PROJECTS;
+      if (normalized === 'all' && SEED_PROJECTS.some((sp) => !rows.some((r) => r.slug === sp.slug))) {
+        await ensureSeededIfEmpty();
+        rows = await db.select().from(projects).orderBy(asc(projects.featuredOrder));
+      } else if (rows.length === 0 && normalized === 'all') {
+        return SEED_PROJECTS;
+      }
       return rows;
     },
     () =>
@@ -244,7 +249,10 @@ export async function getPortfolioOverview() {
     async () => {
       const db = getDb();
       let projRows = await db.select().from(projects).orderBy(asc(projects.featuredOrder));
-      if (projRows.length === 0) {
+      const needsSync =
+        projRows.length === 0 ||
+        SEED_PROJECTS.some((sp) => !projRows.some((r) => r.slug === sp.slug));
+      if (needsSync) {
         await ensureSeededIfEmpty();
         projRows = await db.select().from(projects).orderBy(asc(projects.featuredOrder));
       }
