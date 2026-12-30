@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { MyDeskSection } from '@/components/views/MyDeskSection';
 import { MorphCore3D } from '@/components/canvas/MorphCore3D';
 import { LiveSystemWalkthroughSection } from '@/components/views/LiveSystemWalkthroughSection';
+import { HomeClosingFooter } from '@/components/views/HomeClosingFooter';
 import { getProjectArtifact } from '@/data/project-artifacts';
 import { PALETTES } from '@/lib/ui-helpers';
 import type {
@@ -731,6 +732,15 @@ export function HomeView({
         projects={projects}
         onNavigate={onNavigate}
         onOpenAi={onOpenAi}
+        onTick={onTick}
+      />
+
+      {/* Understated Closing Sign-Off & Telemetry Footer */}
+      <HomeClosingFooter
+        email={email}
+        githubUrl={githubUrl}
+        onCopy={onCopy}
+        onNavigate={onNavigate}
         onTick={onTick}
       />
     </section>
