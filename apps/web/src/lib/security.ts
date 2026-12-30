@@ -107,6 +107,7 @@ export const ALLOWED_CHAT_REDIRECTS = new Set([
   'contact',
   'mail',
   'career-compass-ai',
+  'authentix',
   'fifa-2026-player-analysis',
   'python-todo-cli',
   'snake-game',

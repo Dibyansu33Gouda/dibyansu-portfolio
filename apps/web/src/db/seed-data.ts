@@ -113,6 +113,25 @@ export const SEED_PROJECTS: SeedProject[] = [
     featuredOrder: 1,
   },
   {
+    slug: 'authentix',
+    name: 'Authentix',
+    cat: 'ai',
+    status: 'Android APK · Ready',
+    tag: 'Flutter + FastAPI + Groq + Indian IT Rules 2026',
+    summary:
+      'Cross-platform AI deepfake awareness, multimodal screening (Image/Audio/Video + ML Kit OCR), 1930 panic mode, and Section 63 BSA evidence hashing.',
+    stack: ['Flutter', 'FastAPI', 'Groq AI', 'ML Kit OCR'],
+    logs: [
+      '+ Multimodal FastAPI detector (Groq Qwen/Whisper/Llama) with offline heuristic fallback',
+      '+ On-device Google ML Kit OCR, SHA-256 Section 63 BSA certificates & PDF FIR export',
+      '+ 1930 Panic-Mode dialer, persistent 2h/3h IT Rules 2026 takedown timer & EN/HI UI',
+    ],
+    sourceUrl: null,
+    demoUrl: null,
+    views: 118,
+    featuredOrder: 2,
+  },
+  {
     slug: 'fifa-2026-player-analysis',
     name: 'FIFA 2026 Player EDA',
     cat: 'data',
@@ -128,7 +147,7 @@ export const SEED_PROJECTS: SeedProject[] = [
     sourceUrl: 'https://github.com/Dibyansu33Gouda/kaggle_practice_dataset',
     demoUrl: null,
     views: 89,
-    featuredOrder: 2,
+    featuredOrder: 3,
   },
   {
     slug: 'python-todo-cli',
@@ -143,7 +162,7 @@ export const SEED_PROJECTS: SeedProject[] = [
     sourceUrl: 'https://github.com/Dibyansu33Gouda/python-todo-cli2',
     demoUrl: null,
     views: 64,
-    featuredOrder: 3,
+    featuredOrder: 4,
   },
   {
     slug: 'snake-game',
@@ -158,7 +177,7 @@ export const SEED_PROJECTS: SeedProject[] = [
     sourceUrl: null,
     demoUrl: null,
     views: 41,
-    featuredOrder: 4,
+    featuredOrder: 5,
   },
   {
     slug: 'calculator',
@@ -173,7 +192,7 @@ export const SEED_PROJECTS: SeedProject[] = [
     sourceUrl: null,
     demoUrl: null,
     views: 33,
-    featuredOrder: 5,
+    featuredOrder: 6,
   },
 ];
 
@@ -726,14 +745,20 @@ export function buildPortfolioChunks(): PortfolioChunkSeed[] {
       content: `${OWNER_PROFILE.name} (${OWNER_PROFILE.role}) in ${OWNER_PROFILE.location}. ${OWNER_PROFILE.availability} Contact: ${OWNER_PROFILE.email}. GitHub: ${OWNER_PROFILE.github}.`,
       metadata: { route: 'home', email: OWNER_PROFILE.email },
     },
-    ...SEED_PROJECTS.map((p) => ({
-      chunkKey: `project:${p.slug}`,
-      sourceType: 'project' as const,
-      sourceSlug: p.slug,
-      title: `Project: ${p.name} (${p.status})`,
-      content: `${p.name} — ${p.tag}. ${p.summary} Tech stack: ${p.stack.join(', ')}. Changelog: ${p.logs.join(' | ')}.`,
-      metadata: { route: 'projects', slug: p.slug, sourceUrl: p.sourceUrl, demoUrl: p.demoUrl },
-    })),
+    ...SEED_PROJECTS.map((p) => {
+      const extraDetails =
+        p.slug === 'authentix'
+          ? ' Private repository with Android APK download available via Google Drive; bilingual English/Hindi, StopNCII.org guidance, 1930 helpline, IT Rules Amendment 2026 (2h/3h takedowns), and zero media disk storage.'
+          : '';
+      return {
+        chunkKey: `project:${p.slug}`,
+        sourceType: 'project' as const,
+        sourceSlug: p.slug,
+        title: `Project: ${p.name} (${p.status})`,
+        content: `${p.name} — ${p.tag}. ${p.summary}${extraDetails} Tech stack: ${p.stack.join(', ')}. Changelog: ${p.logs.join(' | ')}.`,
+        metadata: { route: 'projects', slug: p.slug, sourceUrl: p.sourceUrl, demoUrl: p.demoUrl },
+      };
+    }),
     ...SEED_CERTIFICATIONS.map((c) => ({
       chunkKey: `cert:${c.slug}`,
       sourceType: 'certification' as const,

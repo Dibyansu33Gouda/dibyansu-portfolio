@@ -9,7 +9,7 @@ const RAIL_SECTIONS = [
   { id: 'bentoSec', label: 'Showcase' },
   { id: 'milestonesSec', label: 'Milestones' },
   { id: 'globeSec', label: '360° Globe' },
-  { id: 'architectureSec', label: 'Architecture X-Ray' },
+  { id: 'walkthroughSec', label: 'Walkthrough' },
 ] as const;
 
 interface SideRailProps {

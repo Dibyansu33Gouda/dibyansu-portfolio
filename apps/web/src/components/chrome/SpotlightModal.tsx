@@ -167,6 +167,14 @@ export function SpotlightModal({
       },
     },
     {
+      label: 'Case Study: Authentix',
+      hint: 'Flutter + Deepfake AI',
+      run: () => {
+        onClose();
+        onNavigate('projects', 'authentix');
+      },
+    },
+    {
       label: 'Certifications & QuickLook',
       hint: '/certifications',
       run: () => {

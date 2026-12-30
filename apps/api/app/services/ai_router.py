@@ -109,7 +109,7 @@ def _infer_offline_redirect(query: str) -> str | None:
         return "notes"
     if any(k in lowered for k in ("hire", "intern", "email", "contact", "reach")):
         return "contact"
-    if any(k in lowered for k in ("project", "careercompass", "fifa", "todo", "snake")):
+    if any(k in lowered for k in ("project", "careercompass", "authentix", "deepfake", "flutter", "apk", "fifa", "todo", "snake")):
         return "projects"
     return None
 

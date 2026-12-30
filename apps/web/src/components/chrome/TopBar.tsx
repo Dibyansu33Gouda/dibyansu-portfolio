@@ -25,7 +25,7 @@ interface TopBarProps {
   onOpenAi: (preset?: string) => void;
   onCopy: (text: string, msg: string) => void;
   onToggleMobileMenu: () => void;
-  onJumpArchitecture: () => void;
+  onJumpWalkthrough: () => void;
 }
 
 export function TopBar({
@@ -40,7 +40,7 @@ export function TopBar({
   onOpenAi,
   onCopy,
   onToggleMobileMenu,
-  onJumpArchitecture,
+  onJumpWalkthrough,
 }: TopBarProps) {
   const [hidden, setHidden] = useState(false);
   const [cascadeOpen, setCascadeOpen] = useState(false);
@@ -167,15 +167,13 @@ export function TopBar({
                 </span>
                 <span>Ask AI Copilot</span>
               </button>
-              <button type="button" className="cascade-item" onClick={onJumpArchitecture}>
+              <button type="button" className="cascade-item" onClick={onJumpWalkthrough}>
                 <span className="mono-badge">
                   <svg width="12" height="12" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
-                    <path d="M12 2 2 7l10 5 10-5-10-5Z" />
-                    <path d="m2 12 10 5 10-5" />
-                    <path d="m2 17 10 5 10-5" />
+                    <polygon points="5 3 19 12 5 21 5 3" />
                   </svg>
                 </span>
-                <span>Architecture X-Ray</span>
+                <span>Live System Walkthrough</span>
               </button>
               <button type="button" className="cascade-item" onClick={() => onNavigate('notes')}>
                 <span className="mono-badge">

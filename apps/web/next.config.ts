@@ -7,7 +7,7 @@ const SECURITY_HEADERS = [
       "default-src 'self'",
       "script-src 'self' 'unsafe-inline' https://vercel.live",
       "style-src 'self' 'unsafe-inline' https://vercel.live",
-      "img-src 'self' data: blob: https://*.public.blob.vercel-storage.com https://*.aws.neon.tech https://vercel.live https://vercel.com",
+      "img-src 'self' data: blob: https://*.public.blob.vercel-storage.com https://*.aws.neon.tech https://vercel.live https://vercel.com https://cdn.simpleicons.org https://unpkg.com",
       "font-src 'self' data: https://vercel.live https://assets.vercel.com",
       "connect-src 'self' https://*.onrender.com https://*.aws.neon.tech https://vercel.live wss://ws-us3.pusher.com",
       "frame-src 'self' https://*.aws.neon.tech https://vercel.live",

@@ -209,10 +209,10 @@ export function PortfolioApp({ initialOverview }: PortfolioAppProps) {
             s.open ? { ...s, open: false } : { open: true, title: 'Navigation', mode: 'mobile' },
           );
         }}
-        onJumpArchitecture={() => {
+        onJumpWalkthrough={() => {
           navigateTo('home');
           window.setTimeout(() => {
-            document.getElementById('architectureSec')?.scrollIntoView({ behavior: 'smooth' });
+            document.getElementById('walkthroughSec')?.scrollIntoView({ behavior: 'smooth' });
           }, 90);
         }}
       />
@@ -260,6 +260,7 @@ export function PortfolioApp({ initialOverview }: PortfolioAppProps) {
                 projects: prev.projects.map((p) => (p.slug === slug ? { ...p, views } : p)),
               }));
             }}
+            onQuickLook={setQuickLook}
             onOpenAi={openSpotAi}
             onTick={onTick}
           />

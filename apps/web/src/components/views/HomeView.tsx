@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { DottedGlobe3D } from '@/components/canvas/DottedGlobe3D';
 import { MorphCore3D } from '@/components/canvas/MorphCore3D';
-import { ArchitectureXRaySection } from '@/components/views/ArchitectureXRaySection';
+import { LiveSystemWalkthroughSection } from '@/components/views/LiveSystemWalkthroughSection';
+import { getProjectArtifact } from '@/data/project-artifacts';
 import { PALETTES } from '@/lib/ui-helpers';
 import type {
   AccentPaletteId,
@@ -105,6 +106,7 @@ export function HomeView({
 
   const [coreMode, setCoreMode] = useState(0);
   const [featuredSlide, setFeaturedSlide] = useState(0);
+  const [autoFeatured, setAutoFeatured] = useState(true);
   const [beamIdx, setBeamIdx] = useState(2);
   const [tickerVals, setTickerVals] = useState([0, 0, 0, 0]);
 
@@ -185,7 +187,17 @@ export function HomeView({
     return () => cancelAnimationFrame(raf);
   }, [projects.length, certsCount, dsaSolvedCount]);
 
+  useEffect(() => {
+    if (!autoFeatured || projects.length < 2) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const id = window.setInterval(() => {
+      setFeaturedSlide((idx) => (idx === 0 ? 1 : 0));
+    }, 5200);
+    return () => window.clearInterval(id);
+  }, [autoFeatured, projects.length]);
+
   const featuredProject = projects[featuredSlide] ?? projects[0];
+  const featuredArtifact = featuredProject ? getProjectArtifact(featuredProject.slug) : undefined;
   const currentBeamStage = beamStages[beamIdx] ?? beamStages[0];
 
   return (
@@ -384,9 +396,11 @@ export function HomeView({
 
         <div className="bento-asym" style={{ marginBottom: 16 }}>
           {featuredProject && (
-            <div className={`card${featuredSlide === 0 ? ' flagship-beam' : ''}`}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <span className="eyebrow" style={{ margin: 0 }}>Featured Work</span>
+            <div className={`card${featuredProject.cat === 'ai' ? ' flagship-beam' : ''}`}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                <span className="eyebrow" style={{ margin: 0 }}>
+                  Featured Work {featuredArtifact?.isPrivateRepo ? '· Private Repo' : ''}
+                </span>
                 <span className="meta-pill">{featuredProject.status}</span>
               </div>
               <h3 style={{ fontFamily: 'var(--font-display)', fontSize: 25, fontWeight: 700, marginTop: 8 }}>
@@ -394,7 +408,7 @@ export function HomeView({
               </h3>
               <p style={{ fontSize: 14, color: 'var(--fg-2)', marginTop: 6 }}>{featuredProject.summary}</p>
 
-              {featuredSlide === 0 && (
+              {featuredProject.slug === 'career-compass-ai' && (
                 <div className="mini-ui-stage beam-circuit-wrap">
                   <div className="beam-nodes">
                     {['Next.js 16', 'FastAPI', 'Groq Llama 3.3', 'Neon + Redis'].map((lbl, idx) => (
@@ -403,6 +417,7 @@ export function HomeView({
                         type="button"
                         className={`beam-node-btn${beamIdx === idx ? ' active' : ''}`}
                         onClick={() => {
+                          setAutoFeatured(false);
                           onTick(620);
                           setBeamIdx(idx);
                         }}
@@ -426,7 +441,48 @@ export function HomeView({
                 </div>
               )}
 
-              {featuredSlide === 1 && (
+              {featuredProject.slug === 'authentix' && (
+                <div className="mini-ui-stage home-authentix-stage">
+                  {featuredArtifact?.thumbnailPath && (
+                    <button
+                      type="button"
+                      className="home-authentix-thumb"
+                      aria-label="Preview Authentix laptop view"
+                      onClick={() => {
+                        setAutoFeatured(false);
+                        onTick(580);
+                        onQuickLook({
+                          title: 'Authentix — Laptop Preview',
+                          desc: featuredArtifact.deploymentNote ?? featuredProject.tag,
+                          thumb: featuredArtifact.thumbnailPath!,
+                          href: featuredArtifact.apkUrl ?? featuredArtifact.thumbnailPath!,
+                        });
+                      }}
+                    >
+                      <img
+                        src={featuredArtifact.thumbnailPath}
+                        alt={featuredArtifact.thumbnailAlt ?? 'Authentix laptop preview'}
+                      />
+                    </button>
+                  )}
+                  <div style={{ display: 'grid', gap: 7, minWidth: 0 }}>
+                    <div className="sandbox-row">
+                      <span>Multimodal AI + ML Kit OCR</span>
+                      <span style={{ color: 'var(--accent)', fontWeight: 600, fontSize: 11.5 }}>EN / हिंदी</span>
+                    </div>
+                    <div className="sandbox-row">
+                      <span>1930 Panic + IT Rules 2026</span>
+                      <span style={{ color: 'var(--green)', fontWeight: 600, fontSize: 11.5 }}>2h / 3h</span>
+                    </div>
+                    <div className="sandbox-row">
+                      <span>Section 63 BSA SHA-256</span>
+                      <span style={{ color: 'var(--muted)', fontWeight: 600, fontSize: 11.5 }}>Zero-Storage</span>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {featuredProject.slug === 'fifa-2026-player-analysis' && (
                 <div className="mini-ui-stage">
                   <div style={{ fontSize: 11.5, color: 'var(--muted)', fontWeight: 600, marginBottom: 8 }}>
                     PER-90 NORMALIZED OUTPUT (PANDAS)
@@ -454,7 +510,7 @@ export function HomeView({
                 </div>
               )}
 
-              {featuredSlide === 2 && (
+              {featuredProject.slug === 'python-todo-cli' && (
                 <div className="mini-ui-stage">
                   <div style={{ fontSize: 11.5, color: 'var(--muted)', fontWeight: 600, marginBottom: 8 }}>
                     PERSISTENT JSON STORE PREVIEW
@@ -472,7 +528,7 @@ export function HomeView({
                 </div>
               )}
 
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 16 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 16, gap: 8, flexWrap: 'wrap' }}>
                 <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                   {featuredProject.stack.slice(0, 3).map((s) => (
                     <span key={s} className="chip-pill" style={{ height: 26, fontSize: 11.5 }}>
@@ -480,13 +536,26 @@ export function HomeView({
                     </span>
                   ))}
                 </div>
-                <button
-                  type="button"
-                  className="pill-btn"
-                  onClick={() => onNavigate('projects', featuredProject.slug)}
-                >
-                  Case Study &rarr;
-                </button>
+                <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                  {featuredArtifact?.apkUrl && (
+                    <a
+                      href={featuredArtifact.apkUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="pill-btn"
+                      onClick={() => setAutoFeatured(false)}
+                    >
+                      Download APK &#8599;
+                    </a>
+                  )}
+                  <button
+                    type="button"
+                    className="pill-btn"
+                    onClick={() => onNavigate('projects', featuredProject.slug)}
+                  >
+                    Case Study &rarr;
+                  </button>
+                </div>
               </div>
             </div>
           )}
@@ -556,6 +625,7 @@ export function HomeView({
               className={`worm-dot${featuredSlide === idx ? ' active' : ''}`}
               aria-label={`Featured Slide ${idx + 1}`}
               onClick={() => {
+                setAutoFeatured(false);
                 onTick(580);
                 setFeaturedSlide(idx);
               }}
@@ -656,10 +726,11 @@ export function HomeView({
       {/* Borderless 360° Orbiting Dotted Globe */}
       <DottedGlobe3D theme={theme} accentRgb={accentColors[0]} onTick={onTick} />
 
-      {/* Interactive 3D Architecture X-Ray Showcase */}
-      <ArchitectureXRaySection
+      {/* Live System Walkthrough (Real Screenshots + Animated Pipeline) */}
+      <LiveSystemWalkthroughSection
         projects={projects}
         onNavigate={onNavigate}
+        onOpenAi={onOpenAi}
         onTick={onTick}
       />
     </section>

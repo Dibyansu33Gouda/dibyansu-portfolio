@@ -48,9 +48,10 @@ beforeEach(() => {
 describe('Neon schema & seed integrity', () => {
   it('builds comprehensive portfolio RAG chunks and matches public cert assets', () => {
     const chunks = buildPortfolioChunks();
-    expect(chunks.length).toBeGreaterThanOrEqual(26);
-    expect(SEED_PROJECTS).toHaveLength(5);
+    expect(chunks.length).toBeGreaterThanOrEqual(27);
+    expect(SEED_PROJECTS).toHaveLength(6);
     expect(SEED_CERTIFICATIONS).toHaveLength(8);
+    expect(fs.existsSync(path.join(process.cwd(), 'public/assets/projects/authentix-laptop.jpg'))).toBe(true);
 
     for (const cert of SEED_CERTIFICATIONS) {
       expect(fs.existsSync(path.join(process.cwd(), 'public', cert.thumbPath))).toBe(true);
@@ -135,12 +136,15 @@ describe('Next.js BFF Route Handlers', () => {
     expect(overviewRes.status).toBe(200);
     const overview = await overviewRes.json();
     expect(overview.source).toBe('seed');
-    expect(overview.data.projects).toHaveLength(5);
+    expect(overview.data.projects).toHaveLength(6);
 
     const aiProjectsRes = await getProjects(new Request('http://localhost/api/projects?cat=ai'));
     const aiProjects = await aiProjectsRes.json();
-    expect(aiProjects.data).toHaveLength(1);
-    expect(aiProjects.data[0].slug).toBe('career-compass-ai');
+    expect(aiProjects.data).toHaveLength(2);
+    expect(aiProjects.data.map((p: { slug: string }) => p.slug)).toEqual([
+      'career-compass-ai',
+      'authentix',
+    ]);
 
     const dsaRes = await getDsa();
     expect(dsaRes.status).toBe(200);

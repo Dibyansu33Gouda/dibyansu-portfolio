@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import type { ProjectItem } from '@/types/portfolio';
+import { getProjectArtifact } from '@/data/project-artifacts';
+import type { ProjectItem, QuickLookTarget } from '@/types/portfolio';
 
 const SANDBOX_PRESETS = [
   {
@@ -47,6 +48,7 @@ interface ProjectsViewProps {
   activeCaseSlug: string | null;
   onOpenCase: (slug: string | null) => void;
   onViewIncremented: (slug: string, views: number) => void;
+  onQuickLook?: (target: QuickLookTarget) => void;
   onOpenAi: (preset?: string) => void;
   onTick: (freq?: number) => void;
 }
@@ -57,6 +59,7 @@ export function ProjectsView({
   activeCaseSlug,
   onOpenCase,
   onViewIncremented,
+  onQuickLook,
   onOpenAi,
   onTick,
 }: ProjectsViewProps) {
@@ -224,6 +227,7 @@ export function ProjectsView({
               {[
                 ['all', 'All Stacks'],
                 ['Next.js', 'Next.js 16'],
+                ['Flutter', 'Flutter'],
                 ['FastAPI', 'FastAPI'],
                 ['Llama 3.3', 'Groq Llama 3.3'],
                 ['Pandas', 'Pandas'],
@@ -368,6 +372,7 @@ export function ProjectsView({
               {gridItems.map((p) => {
                 const flipped = Boolean(flippedSlugs[p.slug]);
                 const kebabOpen = openKebab === p.slug;
+                const artifact = getProjectArtifact(p.slug);
                 return (
                   <div
                     key={p.slug}
@@ -379,7 +384,7 @@ export function ProjectsView({
                     <div className="flip-inner">
                       <div className="flip-face">
                         <div>
-                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
                             <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
                               <span className="icon-chip" style={{ width: 32, height: 32 }}>
                                 <svg width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
@@ -390,6 +395,7 @@ export function ProjectsView({
                               <div>
                                 <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--muted)', textTransform: 'uppercase' }}>
                                   {p.status}
+                                  {artifact?.isPrivateRepo ? ' · Private Repo' : ''}
                                 </div>
                                 <div style={{ fontSize: 12.5, fontWeight: 600 }}>{p.tag}</div>
                               </div>
@@ -423,6 +429,31 @@ export function ProjectsView({
                                   <button type="button" onClick={() => void handleOpenCase(p.slug)}>
                                     Open Case Study
                                   </button>
+                                  {artifact?.thumbnailPath && onQuickLook && (
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        onQuickLook({
+                                          title: `${p.name} — Laptop Preview`,
+                                          desc: artifact.deploymentNote ?? p.tag,
+                                          thumb: artifact.thumbnailPath!,
+                                          href: artifact.apkUrl ?? artifact.thumbnailPath!,
+                                        })
+                                      }
+                                    >
+                                      Preview Screen
+                                    </button>
+                                  )}
+                                  {artifact?.apkUrl && (
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        window.open(artifact.apkUrl!, '_blank', 'noopener,noreferrer')
+                                      }
+                                    >
+                                      {artifact.apkLabel ?? 'Download APK'} &#8599;
+                                    </button>
+                                  )}
                                   {p.sourceUrl && (
                                     <button
                                       type="button"
@@ -440,13 +471,36 @@ export function ProjectsView({
                               </div>
                             </div>
                           </div>
+                          {artifact?.thumbnailPath && (
+                            <button
+                              type="button"
+                              className="proj-thumb"
+                              aria-label={`Preview ${p.name} laptop screen`}
+                              onClick={() => {
+                                onTick(580);
+                                onQuickLook?.({
+                                  title: `${p.name} — Laptop Preview`,
+                                  desc: artifact.deploymentNote ?? p.tag,
+                                  thumb: artifact.thumbnailPath!,
+                                  href: artifact.apkUrl ?? artifact.thumbnailPath!,
+                                });
+                              }}
+                            >
+                              <img
+                                src={artifact.thumbnailPath}
+                                alt={artifact.thumbnailAlt ?? `${p.name} preview`}
+                                loading="lazy"
+                              />
+                              <span className="proj-thumb-badge">Laptop Preview · QuickLook</span>
+                            </button>
+                          )}
                           <h3 style={{ fontFamily: 'var(--font-display)', fontSize: 20, fontWeight: 700 }}>
                             {p.name}
                           </h3>
                           <p style={{ fontSize: 13.5, color: 'var(--fg-2)', marginTop: 5 }}>{p.summary}</p>
                         </div>
 
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 12 }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 10, gap: 8, flexWrap: 'wrap' }}>
                           <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap' }}>
                             {p.stack.slice(0, 3).map((s) => (
                               <span key={s} className="chip-pill" style={{ height: 24, fontSize: 11 }}>
@@ -454,14 +508,27 @@ export function ProjectsView({
                               </span>
                             ))}
                           </div>
-                          <button
-                            type="button"
-                            className="pill-btn"
-                            style={{ height: 29 }}
-                            onClick={() => void handleOpenCase(p.slug)}
-                          >
-                            Case Study &rarr;
-                          </button>
+                          <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+                            {artifact?.apkUrl && (
+                              <a
+                                href={artifact.apkUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="pill-btn"
+                                style={{ height: 29 }}
+                              >
+                                APK &#8599;
+                              </a>
+                            )}
+                            <button
+                              type="button"
+                              className="pill-btn"
+                              style={{ height: 29 }}
+                              onClick={() => void handleOpenCase(p.slug)}
+                            >
+                              Case Study &rarr;
+                            </button>
+                          </div>
                         </div>
                       </div>
 
@@ -485,15 +552,22 @@ export function ProjectsView({
                             {p.logs.join('\n')}
                           </div>
                         </div>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: 'var(--muted)' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: 'var(--muted)', gap: 8, flexWrap: 'wrap' }}>
                           <span>{p.views} tracked views</span>
-                          {p.sourceUrl ? (
-                            <a href={p.sourceUrl} target="_blank" rel="noopener noreferrer">
-                              GitHub Repo &#8599;
-                            </a>
-                          ) : (
-                            <span>Coursework Build</span>
-                          )}
+                          <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
+                            {artifact?.apkUrl && (
+                              <a href={artifact.apkUrl} target="_blank" rel="noopener noreferrer">
+                                {artifact.apkLabel ?? 'Download APK'} &#8599;
+                              </a>
+                            )}
+                            {p.sourceUrl ? (
+                              <a href={p.sourceUrl} target="_blank" rel="noopener noreferrer">
+                                GitHub Repo &#8599;
+                              </a>
+                            ) : (
+                              <span>{artifact?.isPrivateRepo ? 'Private Repo' : 'Coursework Build'}</span>
+                            )}
+                          </div>
                         </div>
                       </div>
                     </div>
@@ -529,7 +603,7 @@ export function ProjectsView({
                   <span className="sb-lbl">Case Studies</span>
                   <span>&#9776;</span>
                 </button>
-                {projects.slice(0, 3).map((item) => (
+                {projects.map((item) => (
                   <button
                     key={item.slug}
                     type="button"
@@ -542,56 +616,98 @@ export function ProjectsView({
                 ))}
               </aside>
 
-              {activeCase && (
-                <article className="card">
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
-                    <div className="eyebrow" style={{ margin: 0 }}>
-                      Case Study &middot; {activeCase.status}
+              {activeCase && (() => {
+                const activeArtifact = getProjectArtifact(activeCase.slug);
+                return (
+                  <article className="card">
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
+                      <div className="eyebrow" style={{ margin: 0 }}>
+                        Case Study &middot; {activeCase.status}
+                        {activeArtifact?.isPrivateRepo ? ' · Private Repo' : ''}
+                      </div>
+                      <span className="meta-pill">{activeCase.views} tracked views</span>
                     </div>
-                    <span className="meta-pill">{activeCase.views} tracked views</span>
-                  </div>
-                  <h2 className="sec-title" style={{ marginTop: 8 }}>
-                    {activeCase.name}
-                  </h2>
-                  <p style={{ color: 'var(--fg-2)', marginTop: 8 }}>{activeCase.summary}</p>
-                  <div className="pipe-row" style={{ margin: '18px 0' }}>
-                    {activeCase.stack.map((s, idx) => (
-                      <span key={s} style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                        <span className="pipe-node">{s}</span>
-                        {idx < activeCase.stack.length - 1 && <span>&rarr;</span>}
-                      </span>
-                    ))}
-                  </div>
-                  <strong style={{ fontSize: 14 }}>Engineering Log</strong>
-                  <div className="code-box">{activeCase.logs.join('\n')}</div>
-                  <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-                    <button type="button" className="pill-btn" onClick={() => onOpenCase(null)}>
-                      &larr; All Projects
-                    </button>
-                    {activeCase.sourceUrl && (
-                      <a
-                        className="pill-btn"
-                        href={activeCase.sourceUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
+                    <h2 className="sec-title" style={{ marginTop: 8 }}>
+                      {activeCase.name}
+                    </h2>
+                    <p style={{ color: 'var(--fg-2)', marginTop: 8 }}>{activeCase.summary}</p>
+                    {activeArtifact?.thumbnailPath && (
+                      <button
+                        type="button"
+                        className="proj-case-preview"
+                        onClick={() => {
+                          onTick(580);
+                          onQuickLook?.({
+                            title: `${activeCase.name} — Laptop Preview`,
+                            desc: activeArtifact.deploymentNote ?? activeCase.tag,
+                            thumb: activeArtifact.thumbnailPath!,
+                            href: activeArtifact.apkUrl ?? activeArtifact.thumbnailPath!,
+                          });
+                        }}
                       >
-                        GitHub Repo &#8599;
-                      </a>
+                        <img
+                          src={activeArtifact.thumbnailPath}
+                          alt={activeArtifact.thumbnailAlt ?? `${activeCase.name} preview`}
+                        />
+                        <span className="proj-thumb-badge">
+                          {activeArtifact.deploymentNote ?? 'Click to enlarge'}
+                        </span>
+                      </button>
                     )}
-                    {activeCase.demoUrl && (
-                      <a
-                        className="btn-primary"
-                        style={{ height: 34, fontSize: 12.5, padding: '0 14px' }}
-                        href={activeCase.demoUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        Live Demo &#8599;
-                      </a>
-                    )}
-                  </div>
-                </article>
-              )}
+                    <div className="pipe-row" style={{ margin: '18px 0' }}>
+                      {activeCase.stack.map((s, idx) => (
+                        <span key={s} style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                          <span className="pipe-node">{s}</span>
+                          {idx < activeCase.stack.length - 1 && <span>&rarr;</span>}
+                        </span>
+                      ))}
+                    </div>
+                    <strong style={{ fontSize: 14 }}>Engineering Log</strong>
+                    <div className="code-box">{activeCase.logs.join('\n')}</div>
+                    <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
+                      <button type="button" className="pill-btn" onClick={() => onOpenCase(null)}>
+                        &larr; All Projects
+                      </button>
+                      {activeArtifact?.apkUrl && (
+                        <a
+                          className="btn-primary"
+                          style={{ height: 34, fontSize: 12.5, padding: '0 14px' }}
+                          href={activeArtifact.apkUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          {activeArtifact.apkLabel ?? 'Download Android APK'} &#8599;
+                        </a>
+                      )}
+                      {activeCase.sourceUrl ? (
+                        <a
+                          className="pill-btn"
+                          href={activeCase.sourceUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          GitHub Repo &#8599;
+                        </a>
+                      ) : activeArtifact?.isPrivateRepo ? (
+                        <span className="pill-btn" style={{ cursor: 'default', opacity: 0.85 }}>
+                          Private Repository
+                        </span>
+                      ) : null}
+                      {activeCase.demoUrl && (
+                        <a
+                          className="btn-primary"
+                          style={{ height: 34, fontSize: 12.5, padding: '0 14px' }}
+                          href={activeCase.demoUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          Live Demo &#8599;
+                        </a>
+                      )}
+                    </div>
+                  </article>
+                );
+              })()}
             </div>
           </div>
         )}
