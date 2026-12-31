@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { HeroBackdrop } from '@/components/canvas/HeroBackdrop';
-import { BottomDock } from '@/components/chrome/BottomDock';
 import { Overlays, type ContextMenuState, type SheetState, type ToastMessage } from '@/components/chrome/Overlays';
 import { SideRail } from '@/components/chrome/SideRail';
 import { SpotlightModal } from '@/components/chrome/SpotlightModal';
@@ -16,7 +15,6 @@ import { ProjectsView } from '@/components/views/ProjectsView';
 import { SkillsView } from '@/components/views/SkillsView';
 import { hexToRgb, PALETTES, playTick } from '@/lib/ui-helpers';
 import type {
-  AccentPaletteId,
   PortfolioOverviewPayload,
   QuickLookTarget,
   ThemeMode,
@@ -34,8 +32,6 @@ export function PortfolioApp({ initialOverview }: PortfolioAppProps) {
   const [activeNoteSlug, setActiveNoteSlug] = useState<string | null>(null);
   const [activeSkillPillar, setActiveSkillPillar] = useState<string | null>(null);
   const [theme, setTheme] = useState<ThemeMode>('light');
-  const [palette, setPalette] = useState<AccentPaletteId>('blue');
-  const [soundOn, setSoundOn] = useState(true);
 
   const [spotOpen, setSpotOpen] = useState(false);
   const [spotMode, setSpotMode] = useState<'search' | 'ai'>('search');
@@ -56,18 +52,15 @@ export function PortfolioApp({ initialOverview }: PortfolioAppProps) {
     onOpen: () => {},
   });
 
-  const [aHex, bHex] = PALETTES[palette][theme];
+  const [aHex, bHex] = PALETTES.blue[theme];
   const accentColors: [[number, number, number], [number, number, number]] = [
     hexToRgb(aHex),
     hexToRgb(bHex),
   ];
 
-  const onTick = useCallback(
-    (freq = 560) => {
-      playTick(freq, soundOn);
-    },
-    [soundOn],
-  );
+  const onTick = useCallback((freq = 560) => {
+    playTick(freq, true);
+  }, []);
 
   const addToast = useCallback((text: string) => {
     const id = Date.now() + Math.floor(Math.random() * 1000);
@@ -214,7 +207,6 @@ export function PortfolioApp({ initialOverview }: PortfolioAppProps) {
           setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
         }}
         onOpenSpot={openSpotSearch}
-        onOpenAi={openSpotAi}
         onCopy={copyText}
         onToggleMobileMenu={() => {
           onTick(600);
@@ -236,20 +228,14 @@ export function PortfolioApp({ initialOverview }: PortfolioAppProps) {
         {activeView === 'home' && (
           <HomeView
             theme={theme}
-            palette={palette}
             accentColors={accentColors}
             projects={overview.projects}
             certsCount={overview.certifications.length}
             dsaSolvedCount={overview.dsa.snapshot.solved}
-            dsaStreak={overview.dsa.snapshot.currentStreak}
             milestones={overview.milestones}
             beamStages={overview.meta.beam_stages}
             email={overview.profile.email}
             githubUrl={overview.profile.github}
-            onSelectPalette={(pal) => {
-              onTick(600);
-              setPalette(pal);
-            }}
             onNavigate={navigateTo}
             onOpenAi={openSpotAi}
             onCopy={copyText}
@@ -351,19 +337,6 @@ export function PortfolioApp({ initialOverview }: PortfolioAppProps) {
           />
         )}
       </main>
-
-      <BottomDock
-        activeView={activeView}
-        soundOn={soundOn}
-        onNavigate={navigateTo}
-        onOpenAi={() => openSpotAi()}
-        onToggleSound={() => {
-          const next = !soundOn;
-          setSoundOn(next);
-          if (next) playTick(680, true);
-          addToast(next ? 'Click audio on' : 'Click audio muted');
-        }}
-      />
 
       <SpotlightModal
         open={spotOpen}

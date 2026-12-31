@@ -7,9 +7,7 @@ import { MorphCore3D } from '@/components/canvas/MorphCore3D';
 import { LiveSystemWalkthroughSection } from '@/components/views/LiveSystemWalkthroughSection';
 import { HomeClosingFooter } from '@/components/views/HomeClosingFooter';
 import { getProjectArtifact } from '@/data/project-artifacts';
-import { PALETTES } from '@/lib/ui-helpers';
 import type {
-  AccentPaletteId,
   MilestoneItem,
   ProjectItem,
   QuickLookTarget,
@@ -18,62 +16,51 @@ import type {
 } from '@/types/portfolio';
 
 const KINETIC_LINES = [
-  [{ t: 'Building' }, { t: 'applied AI', accent: true }, { t: 'systems.' }],
-  [{ t: 'Shipping' }, { t: 'FastAPI', accent: true }, { t: 'pipelines.' }],
-  [{ t: 'Crafting' }, { t: 'spatial 3D', accent: true }, { t: 'interfaces.' }],
-  [{ t: 'Turning' }, { t: 'raw data', accent: true }, { t: 'into insight.' }],
-] as const;
-
-const MORPH_PHRASES = [
-  'applied AI copilots',
-  'FastAPI + Llama 3.3 APIs',
-  'Pandas data pipelines',
-  'spatial 3D web craft',
+  [{ t: 'Building' }, { t: 'Python', accent: true }, { t: 'backends.' }],
+  [{ t: 'Writing' }, { t: 'FastAPI', accent: true }, { t: 'services.' }],
+  [{ t: 'Designing' }, { t: 'SQL', accent: true }, { t: 'schemas.' }],
+  [{ t: 'Building' }, { t: 'applied AI', accent: true }, { t: 'pipelines.' }],
 ] as const;
 
 const MARQUEE_ITEMS = [
   'Python 3.12',
   'FastAPI',
-  'Next.js 16',
-  'React 19',
-  'Groq Llama 3.3',
-  'Pandas',
-  'NumPy',
   'PostgreSQL',
   'MySQL 8.0',
+  'Pandas',
+  'NumPy',
   'pgvector',
+  'RAG Pipelines',
+  'Groq API',
+  'Gemini API',
+  'Pydantic V2',
   'Redis',
-  'Three.js',
-  'Tailwind CSS',
 ];
 
 const MANIFESTO_WORDS =
-  'No decorative bloat. Just fast AI inference, reproducible Pandas pipelines, and spatial craft that feels physical.'.split(
+  'Focused on backend fundamentals: structured SQL schemas, typed FastAPI endpoints, and Python data pipelines that hold up in production.'.split(
     ' ',
   );
 const MANIFESTO_HI = new Set([
-  'fast',
-  'AI',
-  'inference,',
-  'reproducible',
-  'Pandas',
-  'spatial',
-  'physical.',
+  'backend',
+  'SQL',
+  'schemas,',
+  'FastAPI',
+  'Python',
+  'data',
+  'production.',
 ]);
 
 interface HomeViewProps {
   theme: ThemeMode;
-  palette: AccentPaletteId;
   accentColors: [[number, number, number], [number, number, number]];
   projects: ProjectItem[];
   certsCount: number;
   dsaSolvedCount: number;
-  dsaStreak: number;
   milestones: MilestoneItem[];
   beamStages: readonly (readonly [string, string, string])[];
   email: string;
   githubUrl: string;
-  onSelectPalette: (pal: AccentPaletteId) => void;
   onNavigate: (view: ViewId, caseSlug?: string) => void;
   onOpenAi: (preset?: string) => void;
   onCopy: (text: string, msg: string) => void;
@@ -83,17 +70,14 @@ interface HomeViewProps {
 
 export function HomeView({
   theme,
-  palette,
   accentColors,
   projects,
   certsCount,
   dsaSolvedCount,
-  dsaStreak,
   milestones,
   beamStages,
   email,
   githubUrl,
-  onSelectPalette,
   onNavigate,
   onOpenAi,
   onCopy,
@@ -102,37 +86,16 @@ export function HomeView({
 }: HomeViewProps) {
   const [lineIdx, setLineIdx] = useState(0);
   const [linePhase, setLinePhase] = useState<'idle' | 'leaving'>('idle');
-  const [phraseIdx, setPhraseIdx] = useState(0);
-  const [phrasePhase, setPhrasePhase] = useState<'idle' | 'out'>('idle');
-  const [istClock, setIstClock] = useState('IST --:-- · Berhampur');
   const [litWords, setLitWords] = useState(6);
 
   const [coreMode, setCoreMode] = useState(0);
   const [featuredSlide, setFeaturedSlide] = useState(0);
   const [autoFeatured, setAutoFeatured] = useState(true);
   const [beamIdx, setBeamIdx] = useState(2);
-  const [tickerVals, setTickerVals] = useState([0, 0, 0, 0]);
+  const [tickerVals, setTickerVals] = useState([0, 0, 0]);
 
   const manifestoRef = useRef<HTMLParagraphElement | null>(null);
   const homeSectionRef = useRef<HTMLElement | null>(null);
-
-  useEffect(() => {
-    function syncIst() {
-      try {
-        const str = new Date().toLocaleTimeString('en-GB', {
-          timeZone: 'Asia/Kolkata',
-          hour: '2-digit',
-          minute: '2-digit',
-        });
-        setIstClock(`IST ${str} · Berhampur`);
-      } catch {
-        // ignore locale edge errors
-      }
-    }
-    syncIst();
-    const id = window.setInterval(syncIst, 20000);
-    return () => window.clearInterval(id);
-  }, []);
 
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -143,16 +106,8 @@ export function HomeView({
         setLinePhase('idle');
       }, 480);
     }, 3300);
-    const phraseTimer = window.setInterval(() => {
-      setPhrasePhase('out');
-      window.setTimeout(() => {
-        setPhraseIdx((i) => (i + 1) % MORPH_PHRASES.length);
-        setPhrasePhase('idle');
-      }, 340);
-    }, 2800);
     return () => {
       window.clearInterval(lineTimer);
-      window.clearInterval(phraseTimer);
     };
   }, []);
 
@@ -173,7 +128,7 @@ export function HomeView({
   }, []);
 
   useEffect(() => {
-    const targets = [projects.length, certsCount, dsaSolvedCount, 380];
+    const targets = [projects.length, certsCount, dsaSolvedCount];
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       setTickerVals(targets);
       return;
@@ -247,7 +202,6 @@ export function HomeView({
         <div className="hero-grid">
           <div>
             <div className="hero-meta-row hero-load">
-              <span className="meta-pill">{istClock}</span>
               <span
                 className="meta-pill"
                 style={{
@@ -259,6 +213,7 @@ export function HomeView({
                 <span className="dot-live" />
                 3rd Sem CSE · NIST
               </span>
+              <span className="meta-pill">Berhampur, IN</span>
             </div>
 
             <h1 className="hero-title hero-load">
@@ -294,44 +249,27 @@ export function HomeView({
             </h1>
 
             <p className="kinetic-subline hero-load">
-              I engineer{' '}
-              <span className="morph-phrase-wrap">
-                <span className={`morph-phrase${phrasePhase === 'out' ? ' out' : ''}`}>
-                  {MORPH_PHRASES[phraseIdx]}
-                </span>
-              </span>{' '}
-              powered by Python, FastAPI, Next.js 16, and Pandas — pairing Neon Postgres &amp;
-              pgvector pipelines with tactile 3D interfaces.
+              I build Python backends, FastAPI services, and applied AI pipelines — focused on
+              clean database schemas, practical RAG workflows, and reliable APIs.
             </p>
 
             <div className="cta-row hero-load">
               <button type="button" className="btn-primary" onClick={() => onNavigate('projects')}>
                 Explore Projects &rarr;
               </button>
-              <button
-                type="button"
+              <a
                 className="btn-secondary"
-                onClick={() => onOpenAi('Walk me through CareerCompass AI')}
+                href={githubUrl}
+                target="_blank"
+                rel="noopener noreferrer"
               >
                 <svg width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.9" viewBox="0 0 24 24">
-                  <path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z" />
+                  <circle cx="18" cy="18" r="3" />
+                  <circle cx="6" cy="6" r="3" />
+                  <path d="M6 9v12M13 6h3a2 2 0 0 1 2 2v7" />
                 </svg>
-                Ask AI Copilot
-              </button>
-            </div>
-
-            <div className="palette-row hero-load" aria-label="Single-accent palette">
-              <span>Accent</span>
-              {(Object.keys(PALETTES) as AccentPaletteId[]).map((palId) => (
-                <button
-                  key={palId}
-                  type="button"
-                  className={`swatch-btn${palette === palId ? ' on' : ''}`}
-                  style={{ background: PALETTES[palId].swatch }}
-                  aria-label={PALETTES[palId].label}
-                  onClick={() => onSelectPalette(palId)}
-                />
-              ))}
+                GitHub &#8599;
+              </a>
             </div>
           </div>
 
@@ -346,7 +284,7 @@ export function HomeView({
           />
         </div>
 
-        <div className="ticker-strip hero-load" aria-label="Live Portfolio Telemetry">
+        <div className="ticker-strip hero-load" aria-label="Portfolio summary">
           <div className="ticker-card">
             <div className="icon-chip">
               <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
@@ -358,7 +296,7 @@ export function HomeView({
             </div>
             <div>
               <div className="ticker-val">{String(tickerVals[0]).padStart(2, '0')}</div>
-              <div className="ticker-lbl">Shipped Projects</div>
+              <div className="ticker-lbl">Projects Built</div>
             </div>
           </div>
 
@@ -371,7 +309,7 @@ export function HomeView({
             </div>
             <div>
               <div className="ticker-val">{String(tickerVals[1]).padStart(2, '0')}</div>
-              <div className="ticker-lbl">Verified Creds</div>
+              <div className="ticker-lbl">Certifications</div>
             </div>
           </div>
 
@@ -383,19 +321,26 @@ export function HomeView({
             </div>
             <div>
               <div className="ticker-val">{String(tickerVals[2]).padStart(2, '0')}+</div>
-              <div className="ticker-lbl">DSA Commits</div>
+              <div className="ticker-lbl">DSA Solved</div>
             </div>
           </div>
 
           <div className="ticker-card">
             <div className="icon-chip">
               <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
-                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+                <ellipse cx="12" cy="5" rx="8" ry="3" />
+                <path d="M4 5v6c0 1.66 3.58 3 8 3s8-1.34 8-3V5" />
+                <path d="M4 11v6c0 1.66 3.58 3 8 3s8-1.34 8-3v-6" />
               </svg>
             </div>
             <div>
-              <div className="ticker-val">{String(tickerVals[3]).padStart(3, '0')}ms</div>
-              <div className="ticker-lbl">Groq P95 Latency</div>
+              <div
+                className="ticker-val"
+                style={{ fontSize: 'clamp(15px, 1.35vw, 17px)', lineHeight: 1.25, whiteSpace: 'nowrap' }}
+              >
+                FastAPI &middot; Python
+              </div>
+              <div className="ticker-lbl">Core Backend Stack</div>
             </div>
           </div>
         </div>
@@ -427,8 +372,8 @@ export function HomeView({
       <div className="section reveal-section" id="bentoSec">
         <div className="sec-head">
           <div>
-            <div className="eyebrow">Featured Systems &amp; Live Proof</div>
-            <h2 className="sec-title">Engineered to ship, measured in latency.</h2>
+            <div className="eyebrow">Projects</div>
+            <h2 className="sec-title">Selected Projects</h2>
           </div>
           <button type="button" className="pill-btn" onClick={() => onNavigate('projects')}>
             View All {String(projects.length).padStart(2, '0')} Projects &rarr;
@@ -679,10 +624,11 @@ export function HomeView({
                 </span>
               </div>
               <h3 style={{ fontSize: 18, fontWeight: 700, marginTop: 8 }}>
-                Shipping Neon PG Vector Search &amp; Striver A2Z
+                pgvector RAG &amp; Striver A2Z
               </h3>
               <p style={{ fontSize: 13.5, color: 'var(--fg-2)', marginTop: 6 }}>
-                Running Hybrid RAG across Next.js 16 + Render FastAPI while logging daily Python DSA commits.
+                Working on hybrid SQL and vector search in FastAPI and PostgreSQL alongside regular
+                Python DSA practice.
               </p>
               <div style={{ marginTop: 12 }}>
                 <button type="button" className="pill-btn" onClick={() => onNavigate('notes')}>
@@ -694,9 +640,6 @@ export function HomeView({
             <div className="card" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <span className="eyebrow" style={{ margin: 0 }}>Live Telemetry</span>
-                <span style={{ fontFamily: 'var(--font-mono)', fontSize: 12, color: 'var(--green)' }}>
-                  {dsaStreak}d Streak
-                </span>
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 8, margin: '12px 0' }}>
                 <div style={{ padding: 10, borderRadius: 12, background: 'var(--surface-2)', border: '1px solid var(--border)' }}>
@@ -747,8 +690,8 @@ export function HomeView({
       <div className="section reveal-section" id="milestonesSec">
         <div className="sec-head">
           <div>
-            <div className="eyebrow">Background &amp; Recruiter vCard</div>
-            <h2 className="sec-title">Education, Hackathons &amp; Engineering Cadence</h2>
+            <div className="eyebrow">Background</div>
+            <h2 className="sec-title">Education, Hackathons &amp; Practice</h2>
           </div>
           <button type="button" className="pill-btn" onClick={() => onNavigate('contact')}>
             Direct Contact &rarr;
@@ -758,10 +701,10 @@ export function HomeView({
         <div className="recruiter-strip">
           <div>
             <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--muted)' }}>
-              Recruiter Quick-Brief · Instant Actions
+              Quick Summary
             </div>
             <strong style={{ fontSize: 15 }}>
-              B.Tech CSE · Sem 3 · NIST University · Open to AI &amp; Full-Stack Internships
+              B.Tech CSE (3rd Sem) at NIST University &middot; Open to Python Backend &amp; Applied AI Internships
             </strong>
           </div>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>

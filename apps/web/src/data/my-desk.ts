@@ -57,7 +57,7 @@ export const DESK_ITEMS: readonly DeskItemSpec[] = [
     description:
       'Formula 1 telemetry & race strategy nerd. Where my obsession with millisecond latency comes from.',
     tag: 'F1 Telemetry',
-    tooltipAnchor: { leftPct: 63, topPct: 2, align: 'right' },
+    tooltipAnchor: { leftPct: 4, topPct: 6, align: 'left' },
   },
   {
     id: 'mug',
@@ -75,7 +75,7 @@ export const DESK_ITEMS: readonly DeskItemSpec[] = [
     description:
       'Deep-work sessions, late-night debugging, and shipping before deadlines.',
     tag: 'Deep Work',
-    tooltipAnchor: { leftPct: 4, topPct: 6, align: 'left' },
+    tooltipAnchor: { leftPct: 63, topPct: 2, align: 'right' },
   },
 ] as const;
 

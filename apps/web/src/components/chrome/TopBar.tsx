@@ -23,7 +23,6 @@ interface TopBarProps {
   onNavigate: (view: ViewId) => void;
   onToggleTheme: () => void;
   onOpenSpot: () => void;
-  onOpenAi: (preset?: string) => void;
   onCopy: (text: string, msg: string) => void;
   onToggleMobileMenu: () => void;
   onJumpWalkthrough: () => void;
@@ -38,7 +37,6 @@ export function TopBar({
   onNavigate,
   onToggleTheme,
   onOpenSpot,
-  onOpenAi,
   onCopy,
   onToggleMobileMenu,
   onJumpWalkthrough,
@@ -83,7 +81,12 @@ export function TopBar({
   useEffect(() => {
     window.addEventListener('resize', measureIndicator);
     const id = window.setTimeout(measureIndicator, 40);
+    let active = true;
+    document.fonts?.ready?.then(() => {
+      if (active) measureIndicator();
+    });
     return () => {
+      active = false;
       window.removeEventListener('resize', measureIndicator);
       window.clearTimeout(id);
     };
@@ -106,7 +109,7 @@ export function TopBar({
           >
             <span className="dot-live" />
             <span>Open</span>
-            <span className="extra">&middot; AI &amp; SWE Internships &middot; Copy</span>
+            <span className="extra">&middot; Backend &amp; AI Internships &middot; Copy</span>
           </button>
         </div>
 
@@ -135,7 +138,7 @@ export function TopBar({
               <path d="m21 21-4.3-4.3" />
             </svg>
             <span>Ask AI</span>
-            <kbd style={{ fontFamily: 'var(--font-mono)', fontSize: 10, opacity: 0.65 }}>⌘K</kbd>
+            <kbd style={{ fontFamily: 'var(--font-sans)', fontSize: 10.5, letterSpacing: '0.02em', opacity: 0.7 }}>⌘K</kbd>
           </button>
 
           <div className="cascade-wrap desktop-only">
@@ -156,18 +159,6 @@ export function TopBar({
               </svg>
             </button>
             <div className={`cascade-menu${cascadeOpen ? ' open' : ''}`}>
-              <button
-                type="button"
-                className="cascade-item"
-                onClick={() => onOpenAi('Summarize Dibyansu projects')}
-              >
-                <span className="mono-badge">
-                  <svg width="12" height="12" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
-                    <path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z" />
-                  </svg>
-                </span>
-                <span>Ask AI Copilot</span>
-              </button>
               <button type="button" className="cascade-item" onClick={onJumpWalkthrough}>
                 <span className="mono-badge">
                   <svg width="12" height="12" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">

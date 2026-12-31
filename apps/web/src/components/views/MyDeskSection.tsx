@@ -67,25 +67,25 @@ const DESK_ASSETS: readonly RenderedAssetBox[] = [
     id: 'f1-car',
     label: 'Ferrari F1-75 Model',
     src: '/images/desk/ferrari-f1-75.webp',
-    x: 584,
-    y: 134,
+    x: 120,
+    y: 196,
     width: 194,
     height: 121,
-    cast: { cx: 691, cy: 219, rx: 86, ry: 29, rotate: -14 },
-    aura: { cx: 680, cy: 204, rx: 94, ry: 35, rotate: -14 },
-    hotspot: { cx: 598, cy: 150 },
+    cast: { cx: 227, cy: 281, rx: 86, ry: 29, rotate: -14 },
+    aura: { cx: 216, cy: 266, rx: 94, ry: 35, rotate: -14 },
+    hotspot: { cx: 134, cy: 212 },
   },
   {
     id: 'headphones',
     label: 'Studio Headphones',
     src: '/images/desk/headphones.webp',
-    x: 134,
-    y: 186,
+    x: 598,
+    y: 118,
     width: 166,
     height: 141,
-    cast: { cx: 231, cy: 277, rx: 74, ry: 43, rotate: -10 },
-    aura: { cx: 222, cy: 262, rx: 82, ry: 46, rotate: -10 },
-    hotspot: { cx: 148, cy: 204 },
+    cast: { cx: 695, cy: 209, rx: 74, ry: 43, rotate: -10 },
+    aura: { cx: 686, cy: 194, rx: 82, ry: 46, rotate: -10 },
+    hotspot: { cx: 612, cy: 136 },
   },
   {
     id: 'mug',
@@ -203,21 +203,21 @@ export function MyDeskSection({ onTick }: MyDeskSectionProps) {
           <g>
             {/* Grounded underfloor carbon plank & front wing occlusion */}
             <polygon
-              points="596,232 646,247 744,200 726,184"
+              points="132,294 182,309 280,262 262,246"
               fill={aoSoft}
               filter="url(#deskAoTightBlur)"
             />
             {/* 4 pinpoint Pirelli tire contact patches where rubber meets carbon mat */}
-            <ellipse cx="614" cy="218" rx="13" ry="6" transform="rotate(-12 614 218)" fill={aoFill} filter="url(#deskAoPinBlur)" />
-            <ellipse cx="652" cy="249" rx="15" ry="6.5" transform="rotate(-14 652 249)" fill={aoFill} filter="url(#deskAoPinBlur)" />
-            <ellipse cx="722" cy="206" rx="13" ry="5.5" transform="rotate(-12 722 206)" fill={aoFill} filter="url(#deskAoPinBlur)" />
-            <ellipse cx="758" cy="190" rx="14" ry="6" transform="rotate(-12 758 190)" fill={aoFill} filter="url(#deskAoPinBlur)" />
+            <ellipse cx="150" cy="280" rx="13" ry="6" transform="rotate(-12 150 280)" fill={aoFill} filter="url(#deskAoPinBlur)" />
+            <ellipse cx="188" cy="311" rx="15" ry="6.5" transform="rotate(-14 188 311)" fill={aoFill} filter="url(#deskAoPinBlur)" />
+            <ellipse cx="258" cy="268" rx="13" ry="5.5" transform="rotate(-12 258 268)" fill={aoFill} filter="url(#deskAoPinBlur)" />
+            <ellipse cx="294" cy="252" rx="14" ry="6" transform="rotate(-12 294 252)" fill={aoFill} filter="url(#deskAoPinBlur)" />
             {/* Front wing lowest skirt crease */}
             <line
-              x1="595"
-              y1="234"
-              x2="634"
-              y2="250"
+              x1="131"
+              y1="296"
+              x2="170"
+              y2="312"
               stroke={aoFill}
               strokeWidth="3.5"
               strokeLinecap="round"
@@ -230,26 +230,26 @@ export function MyDeskSection({ onTick }: MyDeskSectionProps) {
           <g>
             {/* Left & Right leather ear cushion compression contact patches */}
             <ellipse
-              cx="208"
-              cy="296"
+              cx="672"
+              cy="228"
               rx="32"
               ry="23"
-              transform="rotate(-14 208 296)"
+              transform="rotate(-14 672 228)"
               fill={aoFill}
               filter="url(#deskAoTightBlur)"
             />
             <ellipse
-              cx="263"
-              cy="268"
+              cx="727"
+              cy="200"
               rx="29"
               ry="20"
-              transform="rotate(10 263 268)"
+              transform="rotate(10 727 200)"
               fill={aoFill}
               filter="url(#deskAoTightBlur)"
             />
             {/* Elevated headband arc subtle shadow on mat */}
             <path
-              d="M158,256 Q165,204 246,204"
+              d="M622,188 Q629,136 710,136"
               stroke={aoSoft}
               strokeWidth="12"
               strokeLinecap="round"

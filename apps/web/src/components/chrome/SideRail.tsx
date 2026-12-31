@@ -4,10 +4,10 @@ import { useEffect, useState } from 'react';
 import type { ViewId } from '@/types/portfolio';
 
 const RAIL_SECTIONS = [
-  { id: 'heroSec', label: 'Hero & 3D' },
-  { id: 'manifestoSec', label: 'Manifesto' },
-  { id: 'bentoSec', label: 'Showcase' },
-  { id: 'milestonesSec', label: 'Milestones' },
+  { id: 'heroSec', label: 'Overview' },
+  { id: 'manifestoSec', label: 'Focus' },
+  { id: 'bentoSec', label: 'Projects' },
+  { id: 'milestonesSec', label: 'Background' },
   { id: 'deskSec', label: 'My Desk' },
   { id: 'walkthroughSec', label: 'Walkthrough' },
 ] as const;

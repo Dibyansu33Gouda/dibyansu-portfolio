@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
 import './globals.css';
 
-const SITE_TITLE = 'Dibyansu Gouda — Applied AI & Backend Engineer';
+const SITE_TITLE = 'Dibyansu Gouda — Python Backend & Applied AI';
 const SITE_DESCRIPTION =
-  'Applied AI & Backend Engineer building FastAPI pipelines, Hybrid pgvector RAG systems, and spatial web craft from Berhampur, India.';
+  'B.Tech CSE student at NIST University building Python 3.12 backends, FastAPI services, PostgreSQL and MySQL 8.0 schemas, and applied AI pipelines.';
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'),

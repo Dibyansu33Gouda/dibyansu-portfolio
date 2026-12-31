@@ -69,7 +69,7 @@ body {
   line-height: 1.56;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
-  padding-bottom: 124px;
+  padding-bottom: 24px;
   transition: background-color 0.3s var(--ease), color 0.3s var(--ease);
 }
 button, input, textarea { font: inherit; color: inherit; }
@@ -579,27 +579,6 @@ body.loaded .hero-load { opacity: 1; transform: none; transition: opacity 0.65s 
 .textarea { height: 120px; padding: 12px 14px; resize: vertical; }
 .input:focus, .textarea:focus { outline: 2px solid var(--accent); border-color: transparent; }
 
-/* #13 Dock Magnify & #16 Bouncy Glass Tray */
-.dock-wrap { position: fixed; left: 0; right: 0; bottom: 14px; z-index: 75; display: flex; justify-content: center; pointer-events: none; padding: 0 10px; }
-.glass-dock {
-  pointer-events: auto; display: flex; align-items: flex-end; gap: 8px; height: 64px; padding: 8px 12px;
-  border-radius: 22px; background: var(--glass);
-  backdrop-filter: blur(26px) saturate(195%); -webkit-backdrop-filter: blur(26px) saturate(195%);
-  border: 1px solid var(--border-strong); box-shadow: var(--shadow-glass); position: relative;
-}
-.glass-dock::before { content: ""; position: absolute; inset: 1px 22px auto 22px; height: 1px; background: linear-gradient(90deg, transparent, var(--glass-rim), transparent); pointer-events: none; }
-.dock-tile { position: relative; width: 44px; height: 44px; border-radius: 13px; border: 1px solid var(--border); background: var(--surface); color: var(--fg); display: grid; place-items: center; cursor: pointer; transform-origin: bottom center; will-change: transform; flex-shrink: 0; }
-.dock-tile.active { background: var(--accent); border-color: var(--accent); color: #ffffff; }
-.dock-tile.active::after { content: ""; position: absolute; bottom: -7px; left: 50%; transform: translateX(-50%); width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
-.dock-tile.bounce { animation: dockBounce 0.48s var(--ease-spring); }
-@keyframes dockBounce { 0% { transform: translateY(0) scale(1); } 45% { transform: translateY(-13px) scale(1.1); } 100% { transform: translateY(0) scale(1); } }
-.dock-tip { position: absolute; bottom: calc(100% + 12px); left: 50%; transform: translateX(-50%) translateY(4px); padding: 4px 10px; border-radius: 8px; background: var(--fg); color: var(--bg); font-size: 11px; font-weight: 600; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 0.14s, transform 0.14s; }
-.dock-tile:hover .dock-tip { opacity: 1; transform: translateX(-50%) translateY(0); }
-.dock-sep { width: 1px; height: 28px; background: var(--border-strong); align-self: center; margin: 0 2px; }
-.dock-tile.util { width: 38px; height: 38px; border-radius: 11px; }
-.dock-tile.muted { opacity: 0.45; }
-@media (max-width: 680px) { .dock-tile.util, .dock-sep, .dock-tip { display: none; } .glass-dock { gap: 6px; padding: 7px 10px; } .dock-tile { width: 42px; height: 42px; } }
-
 /* Modals, Spotlight, Sheets & Toasts */
 .modal-bg { position: fixed; inset: 0; z-index: 200; background: rgba(0, 0, 0, 0.45); backdrop-filter: blur(10px); display: none; align-items: flex-start; justify-content: center; padding: 11vh 16px 24px; }
 .modal-bg.open { display: flex; }
@@ -624,7 +603,7 @@ body.loaded .hero-load { opacity: 1; transform: none; transition: opacity 0.65s 
 .ctx-item:hover { background: var(--accent); color: #fff; }
 
 .ql-box { width: 100%; max-width: 760px; background: var(--surface); border: 1px solid var(--border-strong); border-radius: 22px; padding: 18px; box-shadow: var(--shadow-glass); }
-.toast-stack { position: fixed; bottom: 92px; right: 20px; z-index: 240; display: grid; gap: 8px; pointer-events: none; }
+.toast-stack { position: fixed; bottom: 24px; right: 20px; z-index: 240; display: grid; gap: 8px; pointer-events: none; }
 .toast {
   pointer-events: auto;
   background: var(--surface);
@@ -2509,14 +2488,14 @@ body.loaded .blur-word { opacity: 1; filter: blur(0); transform: none; }
 /* Understated Closing Sign-Off & Telemetry Footer */
 .home-closing-wrap {
   margin-top: 64px;
-  padding-bottom: 112px; /* pb-28 clearance above fixed mobile dock */
+  padding-bottom: 24px;
   width: 100%;
   max-width: 100%;
 }
 @media (min-width: 768px) {
   .home-closing-wrap {
     margin-top: 76px;
-    padding-bottom: 128px; /* pb-32 clearance above fixed desktop dock */
+    padding-bottom: 32px;
   }
 }
 
@@ -2753,8 +2732,7 @@ body.loaded .blur-word { opacity: 1; filter: blur(0); transform: none; }
 .lsw-apk-btn,
 .lsw-case-btn,
 .lsw-placeholder-cta,
-.beam-node-btn,
-.dock-tile {
+.beam-node-btn {
   transition-property: transform, background-color, border-color, color, box-shadow, opacity;
   transition-duration: 150ms;
   transition-timing-function: ease-out;
@@ -2775,8 +2753,7 @@ body.loaded .blur-word { opacity: 1; filter: blur(0); transform: none; }
 .lsw-apk-btn:active,
 .lsw-case-btn:active,
 .lsw-placeholder-cta:active,
-.beam-node-btn:active,
-.dock-tile:active {
+.beam-node-btn:active {
   transform: scale(0.98) !important;
 }
 

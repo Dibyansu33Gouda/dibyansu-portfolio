@@ -97,11 +97,11 @@ export function HomeClosingFooter({
         {/* Top Row: Grounded Personal Sign-Off + Quick Utility Actions */}
         <div className="home-closing-top">
           <div className="home-closing-copy">
-            <p className="home-closing-eyebrow">END OF STREAM · BERHAMPUR, ODISHA</p>
+            <p className="home-closing-eyebrow">BERHAMPUR, ODISHA</p>
             <h2 className="home-closing-headline">Thanks for stopping by.</h2>
             <p className="home-closing-bio">
-              B.Tech CSE (3rd Sem) at NIST University · Building applied AI systems, FastAPI
-              pipelines, and spatial web craft.
+              B.Tech CSE (3rd Sem) at NIST University, Berhampur. Building Python backends, SQL
+              databases, and applied AI tools.
             </p>
           </div>
 
@@ -193,7 +193,7 @@ export function HomeClosingFooter({
 
           <div className="home-closing-status" aria-live="polite">
             <span className="home-closing-status-dot" aria-hidden="true" />
-            <span>IST {istHm} · All Systems Operational</span>
+            <span>IST {istHm} · Berhampur, IN</span>
           </div>
         </div>
       </div>

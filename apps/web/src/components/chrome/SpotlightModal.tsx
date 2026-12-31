@@ -38,7 +38,7 @@ export function SpotlightModal({
     {
       id: 'welcome',
       role: 'assistant',
-      text: 'Portfolio AI Copilot — Ask about CareerCompass AI, FIFA 2026 EDA, field notes, or Striver A2Z DSA progress. Powered by Hybrid RAG + Groq/Gemini.',
+      text: 'Ask about my projects (CareerCompass AI, Authentix, GatePass), Python and SQL stack, or DSA progress.',
     },
   ]);
 
@@ -143,7 +143,7 @@ export function SpotlightModal({
       },
     },
     {
-      label: 'Home — Kinetic Hero & 3D',
+      label: 'Home — Overview',
       hint: '/',
       run: () => {
         onClose();

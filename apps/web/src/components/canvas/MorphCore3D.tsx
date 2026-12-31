@@ -26,8 +26,6 @@ export function MorphCore3D({
 }: MorphCore3DProps) {
   const stageRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const chipTopRef = useRef<HTMLSpanElement | null>(null);
-  const chipBotRef = useRef<HTMLSpanElement | null>(null);
 
   const liveRef = useRef({ mode, autoRotate, speed, theme, accentColors });
   liveRef.current = { mode, autoRotate, speed, theme, accentColors };
@@ -131,19 +129,6 @@ export function MorphCore3D({
       drag = null;
     }
 
-    function onStageMove(e: PointerEvent) {
-      if (!stage) return;
-      const rect = stage.getBoundingClientRect();
-      const mx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
-      const my = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
-      if (chipTopRef.current) {
-        chipTopRef.current.style.transform = `translate(${(mx * 0.09 * 180).toFixed(1)}px, ${(my * 0.09 * 120).toFixed(1)}px)`;
-      }
-      if (chipBotRef.current) {
-        chipBotRef.current.style.transform = `translate(${(mx * -0.07 * 180).toFixed(1)}px, ${(my * -0.07 * 120).toFixed(1)}px)`;
-      }
-    }
-
     function loop() {
       rafId = requestAnimationFrame(loop);
       if (document.hidden || !ctx) return;
@@ -209,7 +194,6 @@ export function MorphCore3D({
     canvas.addEventListener('pointerdown', onPointerDown);
     canvas.addEventListener('pointermove', onPointerMove);
     canvas.addEventListener('pointerup', onPointerUp);
-    stage.addEventListener('pointermove', onStageMove, { passive: true });
     rafId = requestAnimationFrame(loop);
 
     return () => {
@@ -218,7 +202,6 @@ export function MorphCore3D({
       canvas.removeEventListener('pointerdown', onPointerDown);
       canvas.removeEventListener('pointermove', onPointerMove);
       canvas.removeEventListener('pointerup', onPointerUp);
-      stage.removeEventListener('pointermove', onStageMove);
     };
   }, []);
 
@@ -226,14 +209,8 @@ export function MorphCore3D({
     <div ref={stageRef} className="hero-spatial hero-load" id="heroSpatial">
       <div className="portrait-float">
         <img src="/assets/photo.jpg" alt="Dibyansu Gouda" />
-        <span>Odisha, IN · Builder</span>
+        <span>Dibyansu Gouda</span>
       </div>
-      <span ref={chipTopRef} className="float-chip fc-top">
-        FastAPI &middot; Groq Llama 3.3
-      </span>
-      <span ref={chipBotRef} className="float-chip fc-bot">
-        Next.js 16 &middot; Pandas
-      </span>
       <canvas
         ref={canvasRef}
         className="core3d-canvas"
