@@ -61,7 +61,7 @@ export function HeroBackdrop({ activeView, theme, accentRgb }: HeroBackdropProps
         const py = h * 0.48 + y * h * 0.42;
         ctx.globalAlpha = 0.08 + (i % 4) * 0.04;
         ctx.fillStyle =
-          i % 3 === 0 ? `rgb(${r},${g},${b})` : dark ? '#cbd5e1' : '#334155';
+          i % 3 === 0 ? `rgb(${r},${g},${b})` : dark ? '#d6d0c6' : '#44403C';
         ctx.beginPath();
         ctx.arc(px, py, 1.3 + (i % 2) * 0.7, 0, Math.PI * 2);
         ctx.fill();

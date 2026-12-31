@@ -180,8 +180,8 @@ export function MorphCore3D({
             : k === 1
               ? `rgb(${B[0]},${B[1]},${B[2]})`
               : dark
-                ? '#e2e8f0'
-                : '#1e293b';
+                ? '#ede8df'
+                : '#292524';
         ctx.beginPath();
         ctx.arc(x, y, (k === 2 ? 2.1 : 3.2) * f, 0, Math.PI * 2);
         ctx.fill();
