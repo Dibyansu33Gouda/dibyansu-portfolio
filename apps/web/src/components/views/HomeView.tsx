@@ -211,7 +211,7 @@ export function HomeView({
                 }}
               >
                 <span className="dot-live" />
-                3rd Sem CSE · NIST
+                4th Sem CSE · NIST
               </span>
               <span className="meta-pill">Berhampur, IN</span>
             </div>
@@ -704,7 +704,7 @@ export function HomeView({
               Quick Summary
             </div>
             <strong style={{ fontSize: 15 }}>
-              B.Tech CSE (3rd Sem) at NIST University &middot; Open to Python Backend &amp; Applied AI Internships
+              B.Tech CSE (4th Sem) at NIST University &middot; Open to Python Backend &amp; Applied AI Internships
             </strong>
           </div>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>

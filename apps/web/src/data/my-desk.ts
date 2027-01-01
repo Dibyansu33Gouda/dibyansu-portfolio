@@ -64,7 +64,7 @@ export const DESK_ITEMS: readonly DeskItemSpec[] = [
     label: 'Chai / Coffee Mug',
     title: 'Berhampur HQ · Live IST',
     description:
-      'NIST University (3rd Sem CSE). Open for AI & Backend internships.',
+      'NIST University (4th Sem CSE). Open for AI & Backend internships.',
     tag: 'IST Fuel',
     tooltipAnchor: { leftPct: 65, topPct: 80, align: 'right' },
   },

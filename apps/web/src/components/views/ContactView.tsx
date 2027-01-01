@@ -183,7 +183,7 @@ export function ContactView({
             <div>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
                 <strong style={{ fontSize: 16 }}>Direct Channels</strong>
-                <span style={{ fontSize: 12, color: 'var(--muted)' }}>B.Tech CSE · Sem 3 · NIST</span>
+                <span style={{ fontSize: 12, color: 'var(--muted)' }}>B.Tech CSE · Sem 4 · NIST</span>
               </div>
               <div style={{ display: 'grid', gap: 9, fontSize: 14 }}>
                 <div className="workflow-row">

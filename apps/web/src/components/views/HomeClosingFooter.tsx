@@ -100,7 +100,7 @@ export function HomeClosingFooter({
             <p className="home-closing-eyebrow">BERHAMPUR, ODISHA</p>
             <h2 className="home-closing-headline">Thanks for stopping by.</h2>
             <p className="home-closing-bio">
-              B.Tech CSE (3rd Sem) at NIST University, Berhampur. Building Python backends, SQL
+              B.Tech CSE (4th Sem) at NIST University, Berhampur. Building Python backends, SQL
               databases, and applied AI tools.
             </p>
           </div>

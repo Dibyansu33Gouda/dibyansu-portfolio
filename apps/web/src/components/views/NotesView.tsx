@@ -27,7 +27,7 @@ export function NotesView({ notes, initialNoteSlug, onTick }: NotesViewProps) {
           </div>
           <span className="meta-pill" style={{ color: 'var(--green)', background: 'var(--green-soft)' }}>
             <span className="dot-live" />
-            /now &middot; Sem 3 NIST
+            /now &middot; Sem 4 NIST
           </span>
         </div>
 

@@ -82,7 +82,7 @@ export interface PortfolioChunkSeed {
 
 export const OWNER_PROFILE = {
   name: 'Dibyansu Gouda',
-  role: 'B.Tech CSE · Sem 3 · NIST University · Applied AI & Full-Stack Engineer',
+  role: 'B.Tech CSE · Sem 4 · NIST University · Applied AI & Full-Stack Engineer',
   location: 'Berhampur, Odisha, India',
   email: 'babugoudaa44@gmail.com',
   github: 'https://github.com/Dibyansu33Gouda',
@@ -682,7 +682,7 @@ export const SEED_MILESTONES: SeedMilestone[] = [
     tag: '2025 – 2029 · Education',
     title: 'B.Tech CSE · NIST University',
     description:
-      'Berhampur, Odisha · 3rd Semester · Building core CS foundations in Python data pipelines, database schemas, and applied AI engineering.',
+      'Berhampur, Odisha · 4th Semester · Building core CS foundations in Python data pipelines, database schemas, and applied AI engineering.',
     footerLabel: 'Coursework: DSA, OOP, DBMS & Linear Algebra',
     tone: 'muted',
     sortOrder: 1,
