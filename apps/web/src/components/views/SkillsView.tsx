@@ -44,6 +44,8 @@ interface SkillsViewProps {
   dsaSnapshot: DsaSnapshotDto;
   constInfo: readonly (readonly [string, string])[];
   initialPillarId?: string | null;
+  companionsEnabled?: boolean;
+  onStageOpenChange?: (open: boolean) => void;
   onNavigate: (view: ViewId, itemSlug?: string) => void;
   onQuickLook?: (target: QuickLookTarget) => void;
   onTick: (freq?: number) => void;
@@ -236,6 +238,8 @@ export function SkillsView({
   dsaSnapshot,
   constInfo,
   initialPillarId,
+  companionsEnabled = true,
+  onStageOpenChange,
   onNavigate,
   onQuickLook,
   onTick,
@@ -375,6 +379,12 @@ export function SkillsView({
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     el.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
   };
+
+  const stageOpen = openPillarId !== null;
+  useEffect(() => {
+    onStageOpenChange?.(stageOpen);
+    return () => onStageOpenChange?.(false);
+  }, [stageOpen, onStageOpenChange]);
 
   const openOrSwitchPillar = useCallback(
     (pillarId: string, branchId: string | null = null, shouldScroll = false) => {
@@ -650,6 +660,7 @@ export function SkillsView({
                   pillar={activePillar}
                   selectedBranchId={selectedBranchId}
                   isClosing={closingPillarId === activePillar.id}
+                  companionsEnabled={companionsEnabled}
                   onSelectBranch={setSelectedBranchId}
                   onCollapse={handleCollapse}
                   onRetractComplete={handleRetractComplete}

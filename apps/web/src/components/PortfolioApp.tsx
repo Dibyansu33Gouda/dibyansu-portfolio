@@ -1,11 +1,13 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import dynamic from 'next/dynamic';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { HeroBackdrop } from '@/components/canvas/HeroBackdrop';
 import { Overlays, type ContextMenuState, type SheetState, type ToastMessage } from '@/components/chrome/Overlays';
 import { SideRail } from '@/components/chrome/SideRail';
 import { SpotlightModal } from '@/components/chrome/SpotlightModal';
 import { TopBar } from '@/components/chrome/TopBar';
+import { ViewTransitionOverlay, type ViewTransitionState } from '@/components/chrome/ViewTransitionOverlay';
 import { CertsView } from '@/components/views/CertsView';
 import { ContactView } from '@/components/views/ContactView';
 import { DsaView } from '@/components/views/DsaView';
@@ -13,13 +15,26 @@ import { HomeView } from '@/components/views/HomeView';
 import { NotesView } from '@/components/views/NotesView';
 import { ProjectsView } from '@/components/views/ProjectsView';
 import { SkillsView } from '@/components/views/SkillsView';
-import { hexToRgb, PALETTES, playTick } from '@/lib/ui-helpers';
+import {
+  getZoneSpec,
+  getZoneTheme,
+  hexToRgbTuple,
+  HOME_ZONE_ORDER,
+  resolveJourneyZone,
+  type HomeSectionId,
+} from '@/lib/journey-tints';
+import { playTick } from '@/lib/ui-helpers';
 import type {
   PortfolioOverviewPayload,
   QuickLookTarget,
   ThemeMode,
   ViewId,
 } from '@/types/portfolio';
+
+const RoamingNavCompanions = dynamic(
+  () => import('@/components/chrome/RoamingNavCompanions').then((m) => m.RoamingNavCompanions),
+  { ssr: false },
+);
 
 interface PortfolioAppProps {
   initialOverview: PortfolioOverviewPayload;
@@ -28,10 +43,19 @@ interface PortfolioAppProps {
 export function PortfolioApp({ initialOverview }: PortfolioAppProps) {
   const [overview, setOverview] = useState(initialOverview.data);
   const [activeView, setActiveView] = useState<ViewId>('home');
+  const [homeSectionId, setHomeSectionId] = useState<HomeSectionId>('heroSec');
   const [activeCaseSlug, setActiveCaseSlug] = useState<string | null>(null);
   const [activeNoteSlug, setActiveNoteSlug] = useState<string | null>(null);
   const [activeSkillPillar, setActiveSkillPillar] = useState<string | null>(null);
   const [theme, setTheme] = useState<ThemeMode>('light');
+  const [companionsEnabled, setCompanionsEnabled] = useState(true);
+  const [skillTreeOpen, setSkillTreeOpen] = useState(false);
+  const [warpNonce, setWarpNonce] = useState(0);
+  const [transition, setTransition] = useState<ViewTransitionState | null>(null);
+
+  const transitionTimersRef = useRef<number[]>([]);
+  const transitionSeqRef = useRef(0);
+  const pendingScrollIdRef = useRef<string | null>(null);
 
   const [spotOpen, setSpotOpen] = useState(false);
   const [spotMode, setSpotMode] = useState<'search' | 'ai'>('search');
@@ -52,10 +76,11 @@ export function PortfolioApp({ initialOverview }: PortfolioAppProps) {
     onOpen: () => {},
   });
 
-  const [aHex, bHex] = PALETTES.blue[theme];
+  const activeZone = resolveJourneyZone(activeView, homeSectionId);
+  const zoneTheme = getZoneTheme(activeZone, theme);
   const accentColors: [[number, number, number], [number, number, number]] = [
-    hexToRgb(aHex),
-    hexToRgb(bHex),
+    hexToRgbTuple(zoneTheme.accent),
+    hexToRgbTuple(zoneTheme.accent2),
   ];
 
   const onTick = useCallback((freq = 560) => {
@@ -79,15 +104,66 @@ export function PortfolioApp({ initialOverview }: PortfolioAppProps) {
     [onTick, addToast],
   );
 
-  // Sync CSS theme variables cleanly to :root
+  // Sync active theme and scroll/route zone onto <html> so CSS neutral ramp & accent tokens glide cleanly
   useEffect(() => {
     const root = document.documentElement;
     root.dataset.theme = theme;
-    root.style.setProperty('--accent', aHex);
-    root.style.setProperty('--accent-2', bHex);
-  }, [theme, aHex, bHex]);
+    root.dataset.zone = activeZone;
+  }, [theme, activeZone]);
 
-  // Trigger V7 entrance animations + silent Render pre-warm ping
+  // Unified Home scroll spy powering both SideRail and dynamic scroll-tint transitions
+  useEffect(() => {
+    if (activeView !== 'home') return;
+    let rafPending = false;
+    let rafId = 0;
+
+    function computeActiveSection() {
+      rafPending = false;
+      let current: HomeSectionId = 'heroSec';
+      if (window.scrollY >= 140) {
+        const cut = window.innerHeight * 0.38;
+        for (const id of HOME_ZONE_ORDER) {
+          const el = document.getElementById(id);
+          if (el && el.getBoundingClientRect().top <= cut) {
+            current = id;
+          }
+        }
+      }
+      setHomeSectionId((prev) => (prev === current ? prev : current));
+    }
+
+    function requestUpdate() {
+      if (rafPending) return;
+      rafPending = true;
+      rafId = requestAnimationFrame(computeActiveSection);
+    }
+
+    computeActiveSection();
+    window.addEventListener('scroll', requestUpdate, { passive: true });
+    window.addEventListener('resize', requestUpdate, { passive: true });
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', requestUpdate);
+      window.removeEventListener('resize', requestUpdate);
+    };
+  }, [activeView]);
+
+  // Execute deferred section scroll (e.g. "Live System Walkthrough") cleanly after view mounts
+  useEffect(() => {
+    const targetId = pendingScrollIdRef.current;
+    if (!targetId) return;
+    const rafId = requestAnimationFrame(() => {
+      const el = document.getElementById(targetId);
+      if (el) {
+        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        el.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
+        pendingScrollIdRef.current = null;
+      }
+    });
+    return () => cancelAnimationFrame(rafId);
+  }, [activeView]);
+
+  // Trigger entrance animations, silent Render pre-warm ping, and clear transition timers on unmount
   useEffect(() => {
     const raf1 = requestAnimationFrame(() => {
       requestAnimationFrame(() => {
@@ -95,20 +171,86 @@ export function PortfolioApp({ initialOverview }: PortfolioAppProps) {
       });
     });
     fetch('/api/health?warm=1').catch(() => {});
-    return () => cancelAnimationFrame(raf1);
+    return () => {
+      cancelAnimationFrame(raf1);
+      for (const timerId of transitionTimersRef.current) {
+        window.clearTimeout(timerId);
+      }
+      transitionTimersRef.current = [];
+    };
+  }, []);
+
+  const clearTransitionTimers = useCallback(() => {
+    for (const timerId of transitionTimersRef.current) {
+      window.clearTimeout(timerId);
+    }
+    transitionTimersRef.current = [];
   }, []);
 
   const navigateTo = useCallback(
     (view: ViewId, caseSlug?: string) => {
       onTick(560);
-      setActiveView(view);
-      setActiveCaseSlug(view === 'projects' && caseSlug ? caseSlug : null);
-      setActiveNoteSlug(view === 'notes' && caseSlug ? caseSlug : null);
-      setActiveSkillPillar(view === 'skills' && caseSlug ? caseSlug : null);
+      if (view !== 'home') {
+        pendingScrollIdRef.current = null;
+      }
       const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+      const applyTargetSlugs = () => {
+        setActiveCaseSlug(view === 'projects' && caseSlug ? caseSlug : null);
+        setActiveNoteSlug(view === 'notes' && caseSlug ? caseSlug : null);
+        setActiveSkillPillar(view === 'skills' && caseSlug ? caseSlug : null);
+      };
+
+      if (view === activeView) {
+        applyTargetSlugs();
+        if (!pendingScrollIdRef.current) {
+          window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+        }
+        return;
+      }
+
+      clearTransitionTimers();
+      setWarpNonce((n) => n + 1);
+
+      if (reduced) {
+        applyTargetSlugs();
+        setHomeSectionId('heroSec');
+        setActiveView(view);
+        setTransition(null);
+        window.scrollTo({ top: 0, behavior: 'auto' });
+        return;
+      }
+
+      const seq = transitionSeqRef.current + 1;
+      transitionSeqRef.current = seq;
+      const variant = seq % 2 === 1 ? 'curved' : 'curtain';
+      const targetSpec = getZoneSpec(resolveJourneyZone(view));
+      const IN_MS = 270;
+      const OUT_MS = 310;
+
+      setTransition({
+        key: seq,
+        variant,
+        phase: 'in',
+        kicker: `${targetSpec.index} · ${targetSpec.label}`,
+        title: targetSpec.label,
+        blurb: targetSpec.blurb,
+      });
+
+      const tSwap = window.setTimeout(() => {
+        applyTargetSlugs();
+        setHomeSectionId('heroSec');
+        setActiveView(view);
+        window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+        setTransition((prev) => (prev && prev.key === seq ? { ...prev, phase: 'out' } : prev));
+      }, IN_MS);
+
+      const tDone = window.setTimeout(() => {
+        setTransition((prev) => (prev && prev.key === seq ? null : prev));
+      }, IN_MS + OUT_MS);
+
+      transitionTimersRef.current = [tSwap, tDone];
     },
-    [onTick],
+    [activeView, clearTransitionTimers, onTick],
   );
 
   const openSpotSearch = useCallback(() => {
@@ -193,11 +335,19 @@ export function PortfolioApp({ initialOverview }: PortfolioAppProps) {
 
   return (
     <>
-      <HeroBackdrop activeView={activeView} theme={theme} accentRgb={accentColors[0]} />
+      <HeroBackdrop
+        activeView={activeView}
+        activeZone={activeZone}
+        warpNonce={warpNonce}
+        theme={theme}
+        accentRgb={accentColors[0]}
+      />
+      <ViewTransitionOverlay transition={transition} />
 
       <TopBar
         activeView={activeView}
         theme={theme}
+        companionsEnabled={companionsEnabled}
         email={overview.profile.email}
         githubUrl={overview.profile.github}
         mobileOpen={sheet.open && (sheet.mode === 'mobile' || sheet.mode === 'mobile-sub')}
@@ -205,6 +355,14 @@ export function PortfolioApp({ initialOverview }: PortfolioAppProps) {
         onToggleTheme={() => {
           onTick(480);
           setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+        }}
+        onToggleCompanions={() => {
+          onTick(620);
+          setCompanionsEnabled((prev) => {
+            const next = !prev;
+            addToast(next ? '✓ 3D studio companions active' : '✓ 3D studio companions hidden');
+            return next;
+          });
         }}
         onOpenSpot={openSpotSearch}
         onCopy={copyText}
@@ -215,14 +373,25 @@ export function PortfolioApp({ initialOverview }: PortfolioAppProps) {
           );
         }}
         onJumpWalkthrough={() => {
-          navigateTo('home');
-          window.setTimeout(() => {
-            document.getElementById('walkthroughSec')?.scrollIntoView({ behavior: 'smooth' });
-          }, 90);
+          pendingScrollIdRef.current = 'walkthroughSec';
+          if (activeView === 'home') {
+            const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            document
+              .getElementById('walkthroughSec')
+              ?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
+            pendingScrollIdRef.current = null;
+          } else {
+            navigateTo('home');
+          }
         }}
       />
 
-      <SideRail activeView={activeView} onTick={onTick} />
+      <SideRail activeView={activeView} activeSection={homeSectionId} onTick={onTick} />
+      <RoamingNavCompanions
+        activeView={activeView}
+        enabled={companionsEnabled}
+        suppressed={spotOpen || Boolean(quickLook) || sheet.open || (activeView === 'skills' && skillTreeOpen)}
+      />
 
       <main className="app-main">
         {activeView === 'home' && (
@@ -284,6 +453,8 @@ export function PortfolioApp({ initialOverview }: PortfolioAppProps) {
             dsaSnapshot={overview.dsa.snapshot}
             constInfo={overview.meta.const_info}
             initialPillarId={activeSkillPillar}
+            companionsEnabled={companionsEnabled}
+            onStageOpenChange={setSkillTreeOpen}
             onNavigate={navigateTo}
             onQuickLook={(target) => {
               onTick(620);

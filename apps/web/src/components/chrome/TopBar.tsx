@@ -17,11 +17,13 @@ const NAV_TABS: Array<{ id: ViewId; label: string }> = [
 interface TopBarProps {
   activeView: ViewId;
   theme: ThemeMode;
+  companionsEnabled: boolean;
   email: string;
   githubUrl: string;
   mobileOpen: boolean;
   onNavigate: (view: ViewId) => void;
   onToggleTheme: () => void;
+  onToggleCompanions: () => void;
   onOpenSpot: () => void;
   onCopy: (text: string, msg: string) => void;
   onToggleMobileMenu: () => void;
@@ -31,11 +33,13 @@ interface TopBarProps {
 export function TopBar({
   activeView,
   theme,
+  companionsEnabled,
   email,
   githubUrl,
   mobileOpen,
   onNavigate,
   onToggleTheme,
+  onToggleCompanions,
   onOpenSpot,
   onCopy,
   onToggleMobileMenu,
@@ -204,6 +208,22 @@ export function TopBar({
               </button>
             </div>
           </div>
+
+          <button
+            type="button"
+            className={`pill-btn icon-only${companionsEnabled ? ' companion-active' : ''}`}
+            id="companionsToggleBtn"
+            onClick={onToggleCompanions}
+            aria-label={companionsEnabled ? 'Hide 3D companions' : 'Show 3D companions'}
+            aria-pressed={companionsEnabled}
+            title={companionsEnabled ? '3D Companions: On' : '3D Companions: Off'}
+          >
+            <svg width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.85" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5 10V4l4 3.2c1-.45 2-.7 3-.7s2 .25 3 .7L19 4v6c1.3 1.4 2 3.1 2 5 0 3.3-4 5-9 5s-9-1.7-9-5c0-1.9.7-3.6 2-5Z" />
+              <circle cx="9.2" cy="14" r="1" fill="currentColor" />
+              <circle cx="14.8" cy="14" r="1" fill="currentColor" />
+            </svg>
+          </button>
 
           <button
             type="button"

@@ -14,6 +14,11 @@ import {
   type ReactNode,
 } from 'react';
 import * as THREE from 'three';
+import {
+  CatCharacter3D,
+  MouseCharacter3D,
+  type CompanionReaction,
+} from '@/components/canvas/StudioCompanions3D';
 import type {
   SkillBranchNode,
   SkillTreePillar,
@@ -39,6 +44,7 @@ export interface CapabilityTree3DProps {
   pillar: SkillTreePillar;
   selectedBranchId: string | null;
   isClosing: boolean;
+  companionsEnabled?: boolean;
   onSelectBranch: (branchId: string | null) => void;
   onCollapse: () => void;
   onRetractComplete: () => void;
@@ -752,11 +758,142 @@ function FiberBranchNode({
   );
 }
 
+interface TreeSidekickCompanionsProps {
+  pillar: SkillTreePillar;
+  selectedBranch: SkillBranchNode | null;
+  hoveredBranchId: string | null;
+  treeOffsetX: number;
+  isClosing: boolean;
+  isMobile: boolean;
+  reducedMotion: boolean;
+  growthTimeRef: React.MutableRefObject<number>;
+  retractTimeRef: React.MutableRefObject<number>;
+}
+
+function TreeSidekickCompanions({
+  pillar,
+  selectedBranch,
+  hoveredBranchId,
+  treeOffsetX,
+  isClosing,
+  isMobile,
+  reducedMotion,
+  growthTimeRef,
+  retractTimeRef,
+}: TreeSidekickCompanionsProps) {
+  const duoRef = useRef<THREE.Group | null>(null);
+  const padRef = useRef<THREE.Mesh | null>(null);
+
+  const hoveredBranch = useMemo(
+    () => pillar.branches.find((b) => b.id === hoveredBranchId) ?? null,
+    [pillar, hoveredBranchId],
+  );
+
+  const focusNode = selectedBranch ?? hoveredBranch;
+  const targetPos: [number, number, number] = selectedBranch
+    ? [
+        selectedBranch.position[0] + treeOffsetX - (isMobile ? 0.92 : 1.15),
+        Math.max(FLOOR_Y, selectedBranch.position[1] - 0.72),
+        selectedBranch.position[2] - 0.18,
+      ]
+    : isMobile
+      ? [-1.45, FLOOR_Y, 1.85]
+      : [-3.12, FLOOR_Y, 1.38];
+
+  const duoScale = selectedBranch ? (isMobile ? 0.66 : 0.76) : isMobile ? 0.74 : 1.08;
+  const isElevated = targetPos[1] > FLOOR_Y + 0.15;
+
+  const lookPos: [number, number, number] = focusNode
+    ? [focusNode.position[0] + treeOffsetX, focusNode.position[1], focusNode.position[2]]
+    : [pillar.rootPosition[0] + treeOffsetX, pillar.rootPosition[1], pillar.rootPosition[2]];
+
+  const pointVector: [number, number, number] = focusNode
+    ? [
+        lookPos[0] - targetPos[0],
+        lookPos[1] - targetPos[1],
+        lookPos[2] - targetPos[2],
+      ]
+    : [0.85, 0.35, 1.25];
+
+  const catReaction: CompanionReaction = isClosing
+    ? 'wave'
+    : selectedBranch
+      ? 'point'
+      : hoveredBranch
+        ? 'curious'
+        : 'wave';
+
+  const mouseReaction: CompanionReaction = isClosing
+    ? 'wave'
+    : selectedBranch
+      ? 'cheer'
+      : hoveredBranch
+        ? 'point'
+        : 'cheer';
+
+  useFrame((_, delta) => {
+    if (!duoRef.current) return;
+    const elapsed = growthTimeRef.current;
+    const reveal = reducedMotion
+      ? 1
+      : isClosing
+        ? Math.max(0, 1 - retractTimeRef.current / RETRACT_SEC)
+        : cubicEaseOut(Math.max(0, elapsed - 0.12) / 0.42);
+
+    const alpha = reducedMotion ? 1 : Math.min(1, delta * 5.2);
+    duoRef.current.position.x = THREE.MathUtils.lerp(duoRef.current.position.x, targetPos[0], alpha);
+    duoRef.current.position.y = THREE.MathUtils.lerp(duoRef.current.position.y, targetPos[1], alpha);
+    duoRef.current.position.z = THREE.MathUtils.lerp(duoRef.current.position.z, targetPos[2], alpha);
+    duoRef.current.scale.setScalar(
+      THREE.MathUtils.lerp(duoRef.current.scale.x, Math.max(0.0001, reveal * duoScale), 0.16),
+    );
+    if (padRef.current) {
+      padRef.current.visible = isElevated;
+    }
+  });
+
+  return (
+    <group
+      ref={duoRef}
+      position={targetPos}
+      scale={reducedMotion ? duoScale : 0.0001}
+    >
+      {/* Slim dark-titanium studio plinth pad shown when companions glide up beside upper nodes */}
+      <mesh ref={padRef} position={[0.04, -0.024, 0.04]} visible={false}>
+        <cylinderGeometry args={[0.74, 0.8, 0.042, 28]} />
+        <meshStandardMaterial
+          color="#1e2636"
+          metalness={0.85}
+          roughness={0.22}
+          envMapIntensity={1.6}
+        />
+      </mesh>
+      <pointLight position={[0.15, 1.65, 1.35]} intensity={1.7} distance={4.5} color="#f8fafc" />
+      <CatCharacter3D
+        position={[-0.36, 0, -0.06]}
+        scale={0.95}
+        reaction={catReaction}
+        pointVector={pointVector}
+        reducedMotion={reducedMotion}
+      />
+      <MouseCharacter3D
+        position={[0.38, 0, 0.14]}
+        scale={0.92}
+        reaction={mouseReaction}
+        pointVector={pointVector}
+        showCheese={Boolean(selectedBranch || hoveredBranch)}
+        reducedMotion={reducedMotion}
+      />
+    </group>
+  );
+}
+
 interface TreeSceneContentProps {
   pillar: SkillTreePillar;
   selectedBranchId: string | null;
   hoveredBranchId: string | null;
   isClosing: boolean;
+  companionsEnabled: boolean;
   isMobile: boolean;
   reducedMotion: boolean;
   onHoverBranch: (branchId: string | null) => void;
@@ -770,6 +907,7 @@ function TreeSceneContent({
   selectedBranchId,
   hoveredBranchId,
   isClosing,
+  companionsEnabled,
   isMobile,
   reducedMotion,
   onHoverBranch,
@@ -1091,6 +1229,20 @@ function TreeSceneContent({
         ))}
       </group>
 
+      {companionsEnabled && (
+        <TreeSidekickCompanions
+          pillar={pillar}
+          selectedBranch={selectedBranch}
+          hoveredBranchId={hoveredBranchId}
+          treeOffsetX={treeOffsetX}
+          isClosing={isClosing}
+          isMobile={isMobile}
+          reducedMotion={reducedMotion}
+          growthTimeRef={growthTimeRef}
+          retractTimeRef={retractTimeRef}
+        />
+      )}
+
       <OrbitControls
         ref={(inst) => {
           controlsRef.current = inst as unknown as {
@@ -1218,6 +1370,7 @@ export function CapabilityTree3D({
   pillar,
   selectedBranchId,
   isClosing,
+  companionsEnabled = true,
   onSelectBranch,
   onCollapse,
   onRetractComplete,
@@ -1386,6 +1539,7 @@ export function CapabilityTree3D({
                 selectedBranchId={selectedBranchId}
                 hoveredBranchId={hoveredBranchId}
                 isClosing={isClosing}
+                companionsEnabled={companionsEnabled}
                 isMobile={isMobile}
                 reducedMotion={reducedMotion}
                 onHoverBranch={setHoveredBranchId}
